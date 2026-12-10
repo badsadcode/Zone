@@ -19,6 +19,10 @@ tools\RUN_GAME.cmd     # run the game (bakes the world first if it is missing)
 The world pipeline: `python -I tools/tracer/trace.py` (map art → recipe, see [tools/tracer](tools/tracer/README.md)),
 then `dotnet run -c Release --project tools/WorldBaker` (recipe → terrain → `Game/world/wierna`, git-ignored).
 
+**BadWORLD:** open `zone.badworld-game.json` in BadWORLD (*Open game…*, then *Refresh* to export). Sculpt the terrain,
+move or add landmarks, leave notes; *Save* writes `Game/badworld/` and the game applies it at load (D12).
+`-- --badworldtest` reports what was applied.
+
 Or open `Game/project.godot` in Godot 4.8, press Build, then Run.
 
 Layout: `Core/` pure C# (world frame, recipe, rules), `Game/` the Godot project, `Tests/` headless tests,

@@ -1,0 +1,10 @@
+{
+  "format": "badworld.game/1",
+  "extends": "D:/Sage/BadWORLD/integrations/godot/godot.badworld-game.json",
+  "game": "zone",
+  "name": "Zone",
+  "world": "wierna",
+  "gameRoot": "Game",
+  "godot": "F:/Godot4.8/Godot_v4.8-stable_mono_win64_console.exe",
+  "overrides": "badworld/wierna.overrides.json"
+}

@@ -1,7 +1,10 @@
 using System.Collections.Generic;
 using System.Linq;
+using BadWorld.Bridge;
+using BadWorld.Godot;
 using Godot;
 using Zone.Design;
+using Zone.Game.BadWorld;
 using Zone.Game.World;
 using Zone.World;
 
@@ -22,6 +25,7 @@ public partial class Main : Node3D
 	private MapLayout? _layout;
 	private TerrainView? _terrain;
 	private bool _smoke;
+	private bool _badworldTest;
 	private string? _shotPath;
 	private int _frames;
 
@@ -31,21 +35,56 @@ public partial class Main : Node3D
 		_smoke = args.Contains("--smoke");
 		_shotPath = args.FirstOrDefault(a => a.StartsWith("--shot="))?["--shot=".Length..];
 
+		// BadWORLD (D12): exporting must see the world as the code makes it; playing applies Tom's changes.
+		var export = BadWorldExporter.FromCommandLine();
+		if (export is null) ZoneBadWorld.Load();
+		else BadWorldOverrides.Disable();
+		_badworldTest = args.Contains("--badworldtest");
+
 		_layout = MapLayout.Parse(FileAccess.GetFileAsString(LayoutPath));
 		var baked = ProjectSettings.GlobalizePath(BakedWorldPath);
 		if (System.IO.File.Exists(System.IO.Path.Combine(baked, "world.json")))
 		{
 			_terrain = new TerrainView { Name = "Terrain" };
 			AddChild(_terrain);
-			_terrain.Load(baked, GD.Load<Texture2D>(MapTexturePath));
+			_terrain.Load(baked, GD.Load<Texture2D>(MapTexturePath),
+				edits: export is null ? ZoneBadWorld.Heights : null, meshes: export is null);
 		}
 		else
 		{
 			GD.PrintErr($"No baked world at {baked}: showing the flat map. Bake it: dotnet run -c Release --project tools/WorldBaker");
 			AddChild(BuildGround());
 		}
+
+		if (export is not null)
+		{
+			if (_terrain?.Manifest is not { } manifest)
+			{
+				GD.PrintErr("[badworld] no baked world to export: run tools/WorldBaker first");
+				GetTree().Quit(1);
+				return;
+			}
+			// The recipe lives beside the Godot project (content/), read directly: export is a development tool.
+			var recipePath = System.IO.Path.GetFullPath(System.IO.Path.Combine(ProjectSettings.GlobalizePath("res://"), "..", "content", "world", "wierna", "wierna.world.json"));
+			ZoneBadWorld.Export(export, manifest, baked, WorldRecipe.Load(recipePath), _layout, _terrain.HeightAt);
+			GetTree().Quit(0);
+			return;
+		}
+
+		// Landmark pins, as generated or as Tom moved them; his deleted ones are gone, his new ones added.
 		foreach (var landmark in _layout.Landmarks)
-			AddChild(BuildPin(landmark, _terrain?.HeightAt(landmark.X, landmark.Z) ?? 0));
+		{
+			var at = new Vector3((float)landmark.X, _terrain?.HeightAt(landmark.X, landmark.Z) ?? 0, (float)landmark.Z);
+			var m = BadWorldMarkers.Resolve(ZoneBadWorld.LandmarkId(landmark.Id), new Transform3D(Basis.Identity, at),
+				ZoneBadWorld.Landmark.Id, new Dictionary<string, string> { ["label"] = ZoneBadWorld.Label(landmark.Id) });
+			if (m.Outcome == Outcome.Delete) continue;
+			AddChild(BuildPin(landmark.Id, m.Text("label", ZoneBadWorld.Label(landmark.Id)), m.Transform.Origin));
+		}
+		foreach (var m in BadWorldMarkers.Placed().Where(m => m.Type == ZoneBadWorld.Landmark.Id))
+		{
+			AddChild(BuildPin(m.Id, m.Text("label", "landmark"), m.Transform.Origin));
+			GD.Print($"[badworld] placed landmark {m.Id} at {m.Transform.Origin.X:0}, {m.Transform.Origin.Y:0}, {m.Transform.Origin.Z:0}");
+		}
 
 		if (!_smoke)
 		{
@@ -83,6 +122,28 @@ public partial class Main : Node3D
 		++_frames;
 		if (_smoke && _frames == 3)
 			RunSmoke();
+		if (_badworldTest && _frames == 3)
+		{
+			// --badworldtest: what Tom's overrides did this run; exit code = number of conflicts.
+			int conflicts = BadWorldReport.Print();
+			if (_terrain?.Manifest is { } m && ZoneBadWorld.Heights(m) is { } h)
+			{
+				// Prove the sculpting reached the ground the game uses: the biggest change, game vs baked tile.
+				var (gx, gz, d) = h.Blocks.SelectMany(b => Enumerable.Range(0, HeightEdits.Block * HeightEdits.Block)
+						.Select(k => (X: b.Bx * HeightEdits.Block + k % HeightEdits.Block, Z: b.Bz * HeightEdits.Block + k / HeightEdits.Block)))
+					.Select(c => (c.X, c.Z, D: h.Sample(c.X, c.Z))).MaxBy(c => System.Math.Abs(c.D));
+				double x = -m.SizeM / 2 + gx * m.Spacing, z = -m.SizeM / 2 + gz * m.Spacing;
+				int cells = m.Samples - 1, tx = System.Math.Min(gx / cells, m.Tiles - 1), tz = System.Math.Min(gz / cells, m.Tiles - 1);
+				var raw = Zone.Terrain.BakedWorld.ReadTile(System.IO.Path.Combine(ProjectSettings.GlobalizePath(BakedWorldPath),
+					Zone.Terrain.BakedManifest.HeightFile(tx, tz)), m.Samples, water: false)[(gz - tz * cells) * m.Samples + (gx - tx * cells)];
+				float game = _terrain.HeightAt(x, z);
+				bool ok = System.Math.Abs(game - raw - d) < 0.05;
+				GD.Print($"[badworldtest] ground reshaped in {h.BlockCount} areas; biggest change {d:+0.00;-0.00} m at ({x:0}, {z:0}): " +
+						 $"generated {raw:0.00} m, in game {game:0.00} m {(ok ? "(applied)" : "(NOT APPLIED)")}");
+				if (!ok) conflicts++;
+			}
+			GetTree().Quit(conflicts);
+		}
 		if (_shotPath is not null && _frames == 30)
 			TakeShot(_shotPath);
 	}
@@ -112,9 +173,9 @@ public partial class Main : Node3D
 		};
 	}
 
-	private static Node3D BuildPin(Landmark landmark, float ground)
+	private static Node3D BuildPin(string id, string label, Vector3 at)
 	{
-		var pin = new Node3D { Name = landmark.Id, Position = new Vector3((float)landmark.X, ground, (float)landmark.Z) };
+		var pin = new Node3D { Name = id.Replace(':', '_').Replace('/', '_'), Position = at };
 		pin.AddChild(new MeshInstance3D
 		{
 			Mesh = new CylinderMesh
@@ -126,7 +187,7 @@ public partial class Main : Node3D
 		});
 		pin.AddChild(new Label3D
 		{
-			Text = landmark.Id.Replace('_', ' '),
+			Text = label,
 			Billboard = BaseMaterial3D.BillboardModeEnum.Enabled,
 			FixedSize = true,
 			PixelSize = 0.0015f,

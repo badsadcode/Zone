@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using BadWorld.Bridge;
 using Godot;
 using Zone.Terrain;
 
@@ -17,10 +18,13 @@ public partial class TerrainView : Node3D
 
     /// <param name="dir">Absolute path of the baked world (Game/world/&lt;name&gt;).</param>
     /// <param name="step">Use every step-th sample (2 → 8 m between vertices).</param>
-    public void Load(string dir, Texture2D colour, int step = 2)
+    /// <param name="edits">Tom's height changes from BadWORLD for this terrain (D12), or null: added to every tile.</param>
+    /// <param name="meshes">False: heights only (the BadWORLD export needs no drawing).</param>
+    public void Load(string dir, Texture2D colour, int step = 2, Func<BakedManifest, HeightEdits?>? edits = null, bool meshes = true)
     {
         Manifest = BakedWorld.ReadManifest(dir);
         var m = Manifest;
+        var heightEdits = edits?.Invoke(m);
         var ground = new StandardMaterial3D { AlbedoTexture = colour, Roughness = 0.95f };
         var water = new StandardMaterial3D
         {
@@ -33,12 +37,14 @@ public partial class TerrainView : Node3D
         {
             var h = BakedWorld.ReadTile(System.IO.Path.Combine(dir, BakedManifest.HeightFile(tx, tz)), m.Samples, water: false);
             var w = BakedWorld.ReadTile(System.IO.Path.Combine(dir, BakedManifest.WaterFile(tx, tz)), m.Samples, water: true);
+            heightEdits?.AddTo(h, tx, tz, m.Samples);
             _heights[(tx, tz)] = h;
+            TileCount++;
+            if (!meshes) continue;
             var origin = new Vector3((float)(-m.SizeM / 2 + tx * m.TileM), 0, (float)(-m.SizeM / 2 + tz * m.TileM));
             AddChild(new MeshInstance3D { Name = $"Ground_{tx}_{tz}", Mesh = GroundMesh(h, m, step, tx, tz), Position = origin, MaterialOverride = ground });
             if (WaterMesh(w, h, m, step) is { } wm)
                 AddChild(new MeshInstance3D { Name = $"Water_{tx}_{tz}", Mesh = wm, Position = origin, MaterialOverride = water });
-            TileCount++;
         }
     }
 

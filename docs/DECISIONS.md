@@ -82,6 +82,26 @@ edges read as "orchard"; the built-up class is generous at shadowy forest edges.
   `hillshade.png` / `relief.png` previews. 4 m is enough for the concept; finer detail can come from a later revision.
 Everything is a knob in `TerrainSettings`, for "close, then tweak".
 
+## D12 — BadWORLD round-trip: terrain, splines, landmarks, traced places (11 Dec 2026)
+Following BadWORLD's GAME_INTEGRATION.md. Kit `2aaf377` installed by its `install.ps1` into `Game/src/BadWorld`
+(`Bridge/`, `Kit/`: never edited here). Zone's side is `Game/src/BadWorld/ZoneBadWorld.cs`.
+- **Profile** `zone.badworld-game.json` (repo root): `gameRoot` is `Game` (the Godot project), Godot 4.8 path
+  (the shared base still names 4.7.2), overrides at `Game/badworld/wierna.overrides.json` (inside the Godot project
+  so the game loads it as `res://`). The foundation is `Game/.badworld/foundation` (git-ignored).
+- **Export** (`--badworld-export=<dir>`): the baked tiles referenced in place (our format already is BadWORLD's:
+  uint16-le, −100 m, 0.05 m, 0 = dry); rivers, roads and rail as splines; landmarks and traced places as markers.
+  Byte-identical run to run (checked by hash). Never includes Tom's changes (`BadWorldOverrides.Disable`).
+- **Ids**: `zone:landmark/<layout id>`, `zone:place/<recipe place id>` (position-based, D10), `zone:river|road|rail/<id>`.
+- **What Tom can edit**: sculpt the terrain (added to every tile the game loads, so drawing, pins and later collision
+  follow); move, delete, relabel or add landmarks (pins follow, his height wins). Traced places are **locked**
+  (move, delete): their buildings will come from the outline, so a moved marker would mean nothing; notes on them work.
+- **Test mode** `--badworldtest` (with `--badworld-overrides=<scratch file>` for tests): the kit's report, plus the
+  biggest height change checked game-vs-baked-tile; exit code = conflicts.
+- **Proven** with a scratch `WorldDocument` script: landmark moved, landmark placed, 30 m mound sculpted, note left →
+  all applied, 0 conflicts; a stale edit (expected position off by 50 m) is skipped and reported as a conflict.
+Rules from BadWORLD: Tom's files (`*.overrides.json`, `CHANGES.md`, `*.heights.bin`, `badworld.groups.json`,
+`assets/badworld/`) are never edited, regenerated or deleted by Sage; kit changes go through the BadWORLD session.
+
 ## D9 — The atmosphere is built fresh
 The earlier projects' lighting and atmosphere code was deliberately not studied (Tom wants to see a fresh take).
 Their streaming, vegetation and simulation lessons are used freely.

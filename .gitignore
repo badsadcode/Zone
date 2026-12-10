@@ -10,3 +10,7 @@ obj/
 # Tools output
 out/
 build/
+
+# Python
+__pycache__/
+*.pyc

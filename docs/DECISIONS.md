@@ -46,6 +46,23 @@ Open until Tom decides.
 textures opt in (whether they become `StreamedTexture2D` on import or need an import option) is verified in M1;
 until then the setting is harmless.
 
+## D10 — The tracer: classified masks plus hand-guided lines, "close, then tweak" (Tom, 11 Dec 2026)
+Tom: precision is not the goal; get close, then tweak. So:
+- **Land cover** by nearest training patches (`tools/tracer/samples.json`) plus map rules (marsh only within ~235 m
+  of water, orchards only as big blocks, small water blobs are roofs). Plain k-means clustering was tried first and
+  gave muddy, meaningless groups.
+- **Rivers, roads and rail are guided**: a few hand waypoints per line (`guides.json`), routed along the water mask or
+  the drawn line. Fully automatic skeletons were tried first: 448 river fragments from the marsh, and the bridge cut
+  the Wierna in two. A dozen waypoints per line is cheap and is also the tweak knob.
+- **Places** are dense built-up areas with the traced roads cut out (otherwise roads chain every village into one).
+- **Positions from the art, sizes from reality**: the art draws houses ~30 m long and roads ~20 m wide. Road and rail
+  widths in the recipe are real ones (7/5/3.5 m roads); river widths are measured (the Wierna is drawn ~100 m wide).
+- Tooling is Python (numpy, scipy, scikit-image): offline only, never shipped. The recipe (`zone.world/1`) is plain
+  JSON read by `Core/World/WorldRecipe.cs`; tests check it is inside the basin and the drawn facts hold.
+- **Ids from position** (rounded to 50 m) for lakes and places, from the guide for lines, so a retrace keeps them.
+Known quirks, left for tweaking: works and hill compound are one place (they touch); autumn broadleaf stands at forest
+edges read as "orchard"; the built-up class is generous at shadowy forest edges.
+
 ## D9 — The atmosphere is built fresh
 The earlier projects' lighting and atmosphere code was deliberately not studied (Tom wants to see a fresh take).
 Their streaming, vegetation and simulation lessons are used freely.

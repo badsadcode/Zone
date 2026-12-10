@@ -1,0 +1,52 @@
+{
+  "comment": "Hand guides: rough waypoints in map pixels (2088 px map), listed downstream for water and in travel order for roads and rail. The tracer routes between consecutive waypoints along the mask (rivers) or the drawn line (roads, rail), so waypoints only need to be roughly right. Move or add waypoints to fix a route.",
+  "not_water": [[1430, 320, 1800, 560]],
+  "rail": {
+    "main_line": {
+      "name": "main line", "tracks": 2,
+      "points": [[1066, 0], [1100, 120], [1160, 260], [1220, 360], [1310, 430], [1420, 490], [1560, 540], [1700, 565], [1880, 590], [2087, 606]]
+    }
+  },
+  "roads": {
+    "valley_road": {
+      "name": "valley road", "class": "main",
+      "points": [[0, 1745], [120, 1810], [280, 1812], [420, 1790], [600, 1745], [645, 1715], [700, 1600], [800, 1552], [1000, 1520],
+                 [1074, 1529], [1223, 1350], [1491, 1277], [1554, 1238], [1566, 1044], [1641, 910], [1790, 805], [1924, 713], [2087, 698]]
+    },
+    "village_street": {
+      "name": "village street", "class": "local",
+      "points": [[1205, 285], [1210, 400], [1195, 490], [1160, 600], [1140, 650], [1119, 805], [1096, 954], [1044, 1066], [954, 1104], [865, 1111]]
+    },
+    "compound_road": {
+      "name": "compound road", "class": "local",
+      "points": [[1205, 285], [1260, 225], [1350, 210], [1460, 205], [1580, 200], [1670, 180]]
+    },
+    "east_road": {
+      "name": "east road", "class": "local",
+      "points": [[1342, 1305], [1506, 1402], [1715, 1491], [1864, 1581], [2087, 1655]]
+    },
+    "south_lane": {
+      "name": "south lane", "class": "track",
+      "points": [[640, 1745], [665, 1820], [710, 1920], [900, 1905], [990, 1950], [1080, 2050]]
+    }
+  },
+  "rivers": {
+    "wierna": {
+      "name": "Wierna",
+      "points": [[134, 0], [522, 358], [276, 567], [119, 880], [268, 1119], [45, 1387], [298, 1663], [641, 1715], [895, 1730],
+                 [1044, 1812], [1253, 1656], [1342, 1611], [1536, 1678], [1685, 1775], [1849, 1872], [1984, 1894], [2087, 1954]]
+    },
+    "village_brook": {
+      "name": "village brook",
+      "joins": "wierna",
+      "max_width_px": 3,
+      "points": [[1215, 492], [1178, 835], [1119, 1074], [954, 1119], [805, 1178], [716, 1283], [679, 1417], [641, 1536], [529, 1686]]
+    },
+    "west_brook": {
+      "name": "west brook",
+      "joins": "village_brook",
+      "max_width_px": 2,
+      "points": [[649, 701], [656, 880], [858, 999], [954, 1111]]
+    }
+  }
+}

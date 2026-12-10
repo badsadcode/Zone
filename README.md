@@ -13,8 +13,11 @@ Needs the **.NET 10 SDK** and **Godot 4.8 .NET** at `F:\Godot4.8\`.
 
 ```powershell
 tools\RUN_TESTS.cmd    # Core tests, game build, headless smoke: must pass before a push
-tools\RUN_GAME.cmd     # run the game
+tools\RUN_GAME.cmd     # run the game (bakes the world first if it is missing)
 ```
+
+The world pipeline: `python -I tools/tracer/trace.py` (map art → recipe, see [tools/tracer](tools/tracer/README.md)),
+then `dotnet run -c Release --project tools/WorldBaker` (recipe → terrain → `Game/world/wierna`, git-ignored).
 
 Or open `Game/project.godot` in Godot 4.8, press Build, then Run.
 

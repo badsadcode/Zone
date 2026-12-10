@@ -10,6 +10,9 @@ dotnet test Tests\Zone.Core.Tests -c Release --nologo -v q || goto :fail
 echo == Game build
 dotnet build Game\Zone.csproj --nologo -v q || goto :fail
 
+echo == Bake world
+dotnet run -c Release --project tools\WorldBaker || goto :fail
+
 echo == Import
 "%GODOT%" --headless --path Game --import || goto :fail
 

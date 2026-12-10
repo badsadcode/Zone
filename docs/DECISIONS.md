@@ -63,6 +63,25 @@ Tom: precision is not the goal; get close, then tweak. So:
 Known quirks, left for tweaking: works and hill compound are one place (they touch); autumn broadleaf stands at forest
 edges read as "orchard"; the built-up class is generous at shadowy forest edges.
 
+## D11 — Terrain derived from the recipe, baked to 4 m tiles (11 Dec 2026)
+`Core/Terrain/TerrainGenerator` (pure, deterministic, ~1.5 s for the basin) builds a 2049² grid at 4 m:
+- **Rivers set the level**: the Wierna falls from 196 m (north edge) to 180 m (east edge); brooks start 12 m above
+  the point where they join. The floodplain rises 2.5 m over the first ~120 m from the water, then 6 m per km.
+- **Drawn forest becomes hills**: forest share blurred over ~300 m drives broad fBm hills with ridges as an accent,
+  up to ~155 m above the valley, fading toward rivers. Pure ridged noise was tried first: wormy blobs.
+- **Continuity**: the nearest-river level jumps where the nearest point switches (upper/lower Wierna, a brook), which
+  drew dead-straight seams across the valley; away from the water the level and bank distance are blurred fields.
+- **Roads and rail run in valleys**: hills fade within ~450 m of them. Without it the drawn rail (along a forest edge)
+  needed a 60 m cutting. Lines get smoothed profiles (rail: 300 m window, 1.2 % grade limit), with cut-and-fill
+  sides sloping ~1:2 (up to 60 m wide). Settlements are smoothed.
+- **Channels and lakes are carved last**, so roads cross rivers as recorded **bridges** (deck ≥ water + 4 m;
+  under 12 m span a culvert; under 2 m only touching the bank, dropped). The tracer's river widths now use an 80th
+  percentile over 15 points, because the bridge itself pinched the measured width to 14 m.
+- **Baked** by `tools/WorldBaker` to `Game/world/wierna` (git-ignored; the gate and RUN_GAME bake it): 8×8 tiles of
+  257² uint16 (0.05 m steps from −100 m) for heights and water levels, a `zone.baked/1` manifest with the bridges, and
+  `hillshade.png` / `relief.png` previews. 4 m is enough for the concept; finer detail can come from a later revision.
+Everything is a knob in `TerrainSettings`, for "close, then tweak".
+
 ## D9 — The atmosphere is built fresh
 The earlier projects' lighting and atmosphere code was deliberately not studied (Tom wants to see a fresh take).
 Their streaming, vegetation and simulation lessons are used freely.

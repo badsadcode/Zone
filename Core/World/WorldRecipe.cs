@@ -42,7 +42,9 @@ public sealed record WorldRecipe
     public static WorldRecipe Load(string path) => Parse(File.ReadAllText(path));
 }
 
-public sealed record LandCoverInfo(string Image, IReadOnlyList<string> Classes);
+/// <summary>Land cover: <see cref="Raw"/> is gzipped bytes, one class index per map pixel, row 0 north.</summary>
+public sealed record LandCoverInfo(string Image, string Raw, [property: JsonPropertyName("size_px")] int[] SizePx,
+                                   IReadOnlyList<string> Classes);
 
 public sealed record RecipeLandmark(string Id, double[] Pos);
 

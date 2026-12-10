@@ -51,7 +51,9 @@ def extract(water_mask, guides):
         xy = lines.simplify([(c, r) for r, c in path], SIMPLIFY_PX)
         xy = lines.simplify(lines.chaikin(xy, 2), 0.3)
         widths = [max(float(dist[int(round(y)), int(round(x))]) * 2, MIN_WIDTH_PX) for x, y in xy]
-        widths = ndimage.median_filter(np.array(widths), size=5, mode="nearest")
+        # A bridge (or a misread pixel) breaks the mask and pinches the measured width; a high percentile over a
+        # stretch of the river ignores the pinch.
+        widths = ndimage.percentile_filter(np.array(widths), 80, size=15, mode="nearest")
         if "max_width_px" in g:   # the mask merges a brook with its wet banks; the guide knows better
             widths = np.minimum(widths, g["max_width_px"])
         widths = widths.tolist()

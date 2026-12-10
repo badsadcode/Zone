@@ -80,7 +80,7 @@ def main():
         "source": {"art": "design/wierna-basin-v2/Zone-Wierna-Basin-V2.webp", "art_version": layout["version"],
                    "size_px": [W, H], "metres_per_pixel": f.mpp},
         "size_m": WORLD_SIZE,
-        "landcover": {"image": "landcover.png", "classes": classify.CLASSES},
+        "landcover": {"image": "landcover.png", "raw": "landcover.u8.gz", "size_px": [W, H], "classes": classify.CLASSES},
         "landmarks": [{"id": k, "pos": f.xz(x - 0.5, y - 0.5)} for k, (x, y) in landmarks_px.items()],
         "rivers": [{"id": r["id"], "name": r["name"], "joins": r["joins"],
                     "points": [p + [round(w * f.mpp, 1)] for p, w in zip(f.line(r["points_px"]), r["width_px"])]}
@@ -109,6 +109,10 @@ def main():
     pal = Image.fromarray(land, mode="P")
     pal.putpalette(sum((list(classify.COLOURS[c]) for c in classify.CLASSES), []))
     pal.save(OUT / "landcover.png", optimize=True)
+    # The same classes as raw bytes (row-major, row 0 north), gzipped: trivial to read from C# without an image library.
+    import gzip
+    with gzip.GzipFile(OUT / "landcover.u8.gz", "wb", mtime=0) as gz:
+        gz.write(land.astype(np.uint8).tobytes())
     (OUT / "wierna.world.json").write_text(json.dumps(recipe, indent=1), encoding="utf-8")
     preview(rgb, land, rivers, lakes, lines_, found, landmarks_px).resize((PREVIEW_PX, PREVIEW_PX), Image.LANCZOS) \
         .save(OUT / "preview.jpg", quality=85)

@@ -1,0 +1,12 @@
+# Godot
+.godot/
+*.translation
+# .NET
+bin/
+obj/
+*.user
+.vs/
+.idea/
+# Tools output
+out/
+build/

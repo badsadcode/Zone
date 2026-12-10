@@ -1,0 +1,35 @@
+; Engine configuration file.
+; Godot 4.8 .NET, Forward+, Jolt (D1). Texture streaming on (D8).
+
+config_version=5
+
+[application]
+
+config/name="Zone"
+config/version="0.0.1"
+config/description="An open-world game in a fictional anomalous zone. Bad Ideas Works."
+run/main_scene="res://scenes/Main.tscn"
+config/features=PackedStringArray("4.8", "C#", "Forward Plus")
+config/use_custom_user_dir=true
+config/custom_user_dir_name="Zone"
+run/flush_stdout_on_print=true
+
+[display]
+
+window/size/viewport_width=1600
+window/size/viewport_height=900
+window/stretch/aspect="expand"
+
+[dotnet]
+
+project/assembly_name="Zone"
+project/solution_directory=".."
+
+[physics]
+
+3d/physics_engine="Jolt Physics"
+
+[rendering]
+
+renderer/rendering_method="forward_plus"
+textures/streaming/enabled=true

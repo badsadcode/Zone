@@ -1,0 +1,130 @@
+{
+  "version": 2,
+  "title": "Zone: Wierna Basin",
+  "size_px": [
+    2088,
+    2088
+  ],
+  "proposed_region_km": [
+    8,
+    8
+  ],
+  "source_region_layout_px": [
+    1254,
+    1254
+  ],
+  "individually_rendered_overlapping_views": {
+    "nw": [
+      1254,
+      1254
+    ],
+    "ne": [
+      1254,
+      1254
+    ],
+    "sw": [
+      1254,
+      1254
+    ],
+    "se": [
+      1254,
+      1254
+    ]
+  },
+  "tile_order": [
+    {
+      "image": "tiles/zone-v2-nw.webp",
+      "bounds_px": [
+        0,
+        0,
+        1044,
+        1044
+      ],
+      "offset_px": [
+        0,
+        0
+      ],
+      "size_px": [
+        1044,
+        1044
+      ]
+    },
+    {
+      "image": "tiles/zone-v2-ne.webp",
+      "bounds_px": [
+        1044,
+        0,
+        2088,
+        1044
+      ],
+      "offset_px": [
+        1044,
+        0
+      ],
+      "size_px": [
+        1044,
+        1044
+      ]
+    },
+    {
+      "image": "tiles/zone-v2-sw.webp",
+      "bounds_px": [
+        0,
+        1044,
+        1044,
+        2088
+      ],
+      "offset_px": [
+        0,
+        1044
+      ],
+      "size_px": [
+        1044,
+        1044
+      ]
+    },
+    {
+      "image": "tiles/zone-v2-se.webp",
+      "bounds_px": [
+        1044,
+        1044,
+        2088,
+        2088
+      ],
+      "offset_px": [
+        1044,
+        1044
+      ],
+      "size_px": [
+        1044,
+        1044
+      ]
+    }
+  ],
+  "orientation": "north at top by convention",
+  "tile_overlap_px": 0,
+  "type": "fictional aerial basemap art",
+  "reference_point_units": "UV, top-left 0,0",
+  "landmarks": {
+    "works_and_freight_siding": [
+      0.776,
+      0.204
+    ],
+    "hill_compound": [
+      0.694,
+      0.089
+    ],
+    "central_village": [
+      0.512,
+      0.464
+    ],
+    "glasshouses": [
+      0.176,
+      0.474
+    ],
+    "southwestern_bridge": [
+      0.315,
+      0.81
+    ]
+  }
+}

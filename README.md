@@ -1,0 +1,24 @@
+# Zone
+
+*Working title.* An open-world first-person game in a fictional anomalous zone, the **Wierna Basin**: factions, a
+living world, anomalies that break the rules, and light and weather doing the heavy lifting. From **Bad Ideas Works**.
+
+- Plan: [docs/TECH_PLAN.md](docs/TECH_PLAN.md) · decisions: [docs/DECISIONS.md](docs/DECISIONS.md) ·
+  borrowed code: [docs/PROVENANCE.md](docs/PROVENANCE.md)
+- Design master: [design/wierna-basin-v2/](design/wierna-basin-v2/) (Tom's map pack)
+
+## Running it
+
+Needs the **.NET 10 SDK** and **Godot 4.8 .NET** at `F:\Godot4.8\`.
+
+```powershell
+tools\RUN_TESTS.cmd    # Core tests, game build, headless smoke: must pass before a push
+tools\RUN_GAME.cmd     # run the game
+```
+
+Or open `Game/project.godot` in Godot 4.8, press Build, then Run.
+
+Layout: `Core/` pure C# (world frame, recipe, rules), `Game/` the Godot project, `Tests/` headless tests,
+`tools/` scripts, `design/` design masters, `docs/` plan and decisions.
+
+*Where bad ideas receive suspiciously serious engineering.*

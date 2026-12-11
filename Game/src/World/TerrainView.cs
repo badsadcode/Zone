@@ -31,7 +31,7 @@ public partial class TerrainView : Node3D
     private readonly Dictionary<(int, int), StaticBody3D> _colliders = new();
     private readonly HashSet<(int, int)> _building = new();
     private readonly ConcurrentQueue<((int, int) Tile, MeshArrays Arrays)> _ready = new();
-    private StandardMaterial3D? _ground;
+    private Material? _ground;
 
     /// <param name="dir">Absolute path of the baked world (Game/world/&lt;name&gt;).</param>
     /// <param name="edits">Tom's height changes from BadWORLD for this terrain (D12), or null: added to every tile.</param>
@@ -41,7 +41,13 @@ public partial class TerrainView : Node3D
         Manifest = BakedWorld.ReadManifest(dir);
         var m = Manifest;
         var heightEdits = edits?.Invoke(m);
-        _ground = new StandardMaterial3D { AlbedoTexture = colour, Roughness = 0.95f };
+        // D14: the terrain shader; the flat map-art material only if its textures are missing.
+        try { _ground = meshes ? GroundMaterial.Build(dir, colour) : null; }
+        catch (Exception ex)
+        {
+            GD.PushWarning($"[terrain] ground shader unavailable ({ex.Message}); drawing the map art alone");
+            _ground = new StandardMaterial3D { AlbedoTexture = colour, Roughness = 0.95f };
+        }
         var water = new StandardMaterial3D { AlbedoColor = new Color(0.10f, 0.16f, 0.17f), Roughness = 0.08f, Metallic = 0.1f };
         for (int tz = 0; tz < m.Tiles; tz++)
         for (int tx = 0; tx < m.Tiles; tx++)

@@ -133,7 +133,7 @@ public partial class Main : Node3D
 	{
 		var spec = args.FirstOrDefault(a => a.StartsWith("--start="))?["--start=".Length..];
 		var v = spec?.Split(',').Select(s => float.Parse(s, System.Globalization.CultureInfo.InvariantCulture)).ToArray()
-				?? [-1670f, 2751f, 39f];
+				?? DefaultStart();
 		_player = new PlayerController { Name = "Player", Terrain = _terrain, CaptureMouse = _shotPath is null };
 		if (_walkTest) _player.Autopilot = new Vector2(0, 1);
 		AddChild(_player);
@@ -142,6 +142,19 @@ public partial class Main : Node3D
 		// Colliders under the spawn now, not next frame.
 		_terrain.Focus(_player.GlobalPosition, _player.GlobalPosition);
 		_walkStart = _player.GlobalPosition;
+	}
+
+	/// <summary>60 m before the southern end of the (first) bridge, on its axis, facing across it. From the baked world,
+	/// so it follows the bridge when the map is retraced.</summary>
+	private float[] DefaultStart()
+	{
+		var b = _terrain!.Manifest!.Bridges.FirstOrDefault(x => x.Kind == "bridge");
+		if (b is null) return [0f, 0f, 0f];
+		// The southern end (larger z) is where the walk starts.
+		var (near, far) = b.From[1] > b.To[1] ? (b.From, b.To) : (b.To, b.From);
+		double dx = far[0] - near[0], dz = far[1] - near[1], len = System.Math.Sqrt(dx * dx + dz * dz);
+		float heading = (float)(System.Math.Atan2(dx, -dz) * 180 / System.Math.PI);
+		return [(float)(near[0] - dx / len * 60), (float)(near[1] - dz / len * 60), heading];
 	}
 
 	public override void _UnhandledInput(InputEvent e)
@@ -166,13 +179,15 @@ public partial class Main : Node3D
 		var p = _player.GlobalPosition;
 		float ground = _terrain!.HeightAt(p.X, p.Z);
 		_walkLowest = System.Math.Min(_walkLowest, p.Y - ground);
+		if (_player.Swimming && !_walkSwam)
+			GD.Print($"[walktest] first swimming at ({p.X:0.0}, {p.Y:0.00}, {p.Z:0.0}) after {_walkTime:0.0} s; water {_terrain.WaterAt(p.X, p.Z):0.00}, ground {ground:0.00}");
 		_walkSwam |= _player.Swimming;
 		if (_walkTime < WalkSeconds) return;
 		_walkTest = false;
 		float moved = new Vector2(p.X - _walkStart.X, p.Z - _walkStart.Z).Length();
 		var bridge = _terrain.Manifest!.Bridges.FirstOrDefault(b => b.Kind == "bridge");
 		// Past the far (north-east) end of the bridge: the walker crossed the Wierna on the deck.
-		bool crossed = bridge is not null && p.Z < bridge.From[1] - 10;
+		bool crossed = bridge is not null && p.Z < System.Math.Min(bridge.From[1], bridge.To[1]) - 10;
 		var failures = new List<string>();
 		if (_walkLowest < -0.6f) failures.Add($"sank {-_walkLowest:F2} m below the ground");
 		if (moved < 200) failures.Add($"only moved {moved:F0} m");

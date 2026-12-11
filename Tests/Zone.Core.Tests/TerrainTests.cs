@@ -109,7 +109,10 @@ public class TerrainTests
         }
     }
 
-    /// <summary>Steepest grade along a line, over 20 m steps (finer than that is noise from the 4 m grid).</summary>
+    /// <summary>
+    /// Steepest grade along a line's ground, over 20 m steps (finer than that is noise from the 4 m grid). Bridges and
+    /// their ramps are skipped: traffic is on the deck there, the ground under it is the carved river channel.
+    /// </summary>
     private static double MaxGrade(IReadOnlyList<double[]> pts)
     {
         double worst = 0;
@@ -117,6 +120,7 @@ public class TerrainTests
         float lastH = 0;
         foreach (var p in Walk(pts, 20))
         {
+            if (T.Bridges.Any(b => DistanceToSegment(p, b.From, b.To) < 25)) { last = null; continue; }
             float h = T.Height.Sample(p[0], p[1]);
             if (last is not null) worst = Math.Max(worst, Math.Abs(h - lastH) / 20);
             last = p; lastH = h;
@@ -136,6 +140,13 @@ public class TerrainTests
             carry = (carry - len) % step;
             if (carry < 0) carry += step;
         }
+    }
+
+    private static double DistanceToSegment(double[] p, double[] a, double[] b)
+    {
+        double bx = b[0] - a[0], bz = b[1] - a[1], len2 = bx * bx + bz * bz;
+        double t = len2 > 0 ? Math.Clamp(((p[0] - a[0]) * bx + (p[1] - a[1]) * bz) / len2, 0, 1) : 0;
+        return Math.Sqrt(Sq(p[0] - a[0] - t * bx) + Sq(p[1] - a[1] - t * bz));
     }
 
     private static double Sq(double v) => v * v;

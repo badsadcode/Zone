@@ -106,6 +106,12 @@ def main():
         recipe["places"].append(item)
 
     OUT.mkdir(parents=True, exist_ok=True)
+    # The art paints its roads and rail ~20 m wide; the game models them at their real width. Paint them out of the
+    # colour (inpainted from the surroundings) and give the land under them its neighbours' class (D14).
+    colour, land = remove_painted_lines(rgb, land, lines_)
+    Image.fromarray((colour * 255).astype(np.uint8)).save(OUT / "colour.webp", quality=92, method=6)
+    recipe["colour"] = "colour.webp"
+
     pal = Image.fromarray(land, mode="P")
     pal.putpalette(sum((list(classify.COLOURS[c]) for c in classify.CLASSES), []))
     pal.save(OUT / "landcover.png", optimize=True)
@@ -120,6 +126,52 @@ def main():
     print(f"wrote {OUT}: {len(recipe['rivers'])} rivers, {len(recipe['lakes'])} lakes, {len(recipe['roads'])} roads, "
           f"{len(recipe['rail'])} rail, {len(recipe['places'])} places "
           f"({sum(p['kind'] == 'settlement' for p in recipe['places'])} settlements)")
+
+
+PAINTED_ROAD_HALF_PX = 4.5   # the art's rail band, ~18 m wide at 3.92 m per pixel
+ROAD_SEARCH_HALF_PX = 9      # look this far either side of a traced road for its painted band
+
+
+def remove_painted_lines(rgb, land, lines_):
+    from scipy import ndimage
+    H, W, _ = rgb.shape
+    def near(lines, half):
+        img = Image.new("1", (W, H), 0)
+        d = ImageDraw.Draw(img)
+        for r in lines:
+            d.line([tuple(p) for p in r["points_px"]], fill=1, width=int(half * 2))
+        return np.asarray(img, dtype=bool)
+
+    # Roads: the pale, unsaturated pixels near the traced line, i.e. the painted band itself (and its bridge),
+    # grown a little to take its soft edge. Rail: a band around the line (the art draws it dark and busy).
+    lum = rgb.mean(-1)
+    sat = rgb.max(-1) - rgb.min(-1)
+    local = ndimage.uniform_filter(lum, 15)
+    pale = (lum > local + 0.04) & (sat < 0.10)
+    road_mask = near(lines_["roads"], ROAD_SEARCH_HALF_PX) & pale
+    road_mask = ndimage.binary_dilation(ndimage.binary_closing(road_mask, iterations=2), iterations=2)
+    road_mask |= near(lines_["roads"], 1.5)
+    mask = road_mask | near(lines_["rail"], PAINTED_ROAD_HALF_PX)
+    # Inpaint by normalised convolution at growing scales: each masked pixel takes the blurred colour of the
+    # unmasked pixels around it, the closest scale that has enough of them.
+    colour = rgb.copy()
+    known = (~mask).astype(np.float64)
+    filled = np.zeros(mask.shape, bool)
+    for sigma in (3, 6, 12, 24):
+        w = ndimage.gaussian_filter(known, sigma)
+        for c in range(3):
+            num = ndimage.gaussian_filter(rgb[..., c] * known, sigma)
+            take = mask & ~filled & (w > 0.15)
+            colour[..., c][take] = (num / np.maximum(w, 1e-6))[take]
+        filled |= mask & (w > 0.15)
+    # A little grain so the patch doesn't read as a smooth smear.
+    rng = np.random.default_rng(3)
+    colour[mask] += rng.normal(0, 0.012, (int(mask.sum()), 3))
+    colour = np.clip(colour, 0, 1)
+    # Land class under the band: the nearest class outside it.
+    _, (iy, ix) = ndimage.distance_transform_edt(mask, return_indices=True)
+    land = land[iy, ix]
+    return colour, land
 
 
 def preview(rgb, land, rivers, lakes, lines_, found, landmarks_px):

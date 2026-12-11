@@ -122,6 +122,30 @@ Rules from BadWORLD: Tom's files (`*.overrides.json`, `CHANGES.md`, `*.heights.b
   class are the first look task (an artistic call, with Tom). Water casts no shadow (a flat sheet at a grazing sun
   shadowed itself into stripes).
 
+## D14 — Ground: the map art's colour, per-class detail up close, modelled roads, rock on slopes (11 Dec 2026)
+Texture libraries checked: `F:\Codex\GameTextures_PBR` has PBR rock, bark, planks and masonry but **no ground**
+(grass, soil, mud, gravel, asphalt); `E:\AntiGrav\JustBadTEXTURES` has the vegetation we want later
+(Polish_Landscapes) and ground textures in JustBad's **tropical pixel-art** style (wrong for this basin). So:
+- **Colour** stays Tom's map art (it already has the basin's autumn palette), far and near.
+- **Detail** per land class (grass, forest floor, furrowed soil, marsh, gravel, asphalt, dirt track, riverbed):
+  greyscale, mid-grey on average, multiplied onto the colour; normal and roughness too; fades out 25 → 220 m.
+  **Placeholders** made by `tools/groundgen` (procedural, tileable, 512 px per 4 m). A proper ground set with the
+  same names replaces them without code changes.
+- **Rock** (`rock_cliff_rough_01` from GameTextures_PBR) on steep ground, triplanar with whiteout normals.
+- **Surface map** baked with the terrain (`surface.png`, 4 m): land class, nearest road's class, signed distance to
+  the road and rail edges. Distances are exact near lines (the grid distance stepped in 4 m stairs), so road edges
+  are crisp at any distance.
+- **The art's painted roads are painted out**: the art draws roads ~20 m wide and pale; with modelled 5–7 m roads
+  the band read as a white field. The tracer inpaints the pale pixels near each road (and a band along the rail)
+  from their surroundings (`colour.webp`) and gives the land under them its neighbours' class.
+- **Roads are now traced on the band's centre**: the fine ridge filter followed one edge of the art's 5 px band
+  (20 m off); roads use a coarser one (rail keeps the fine one: its tracks are thin).
+- Built-up land gets grass detail (villages are mostly gardens; gravel made them a boulder field).
+- The default start and the walk test now derive from the baked bridge (a 2° change after the retrace walked the
+  autopilot off the 8 m deck). The road-grade test skips bridges (under a deck the ground is the river channel).
+Shader: `Game/shaders/terrain.gdshader`; material and arrays: `Game/src/World/GroundMaterial.cs` (arrays built from
+PNGs at runtime: an exported build will need them as imported Texture2DArray resources).
+
 ## D9 — The atmosphere is built fresh
 The earlier projects' lighting and atmosphere code was deliberately not studied (Tom wants to see a fresh take).
 Their streaming, vegetation and simulation lessons are used freely.

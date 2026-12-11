@@ -22,6 +22,14 @@ foreach (var b in manifest.Bridges)
     Console.WriteLine($"  {b.Kind}: {b.RoadId} over {b.RiverId}, deck {b.Deck} m, " +
                       $"span {Math.Sqrt(Math.Pow(b.To[0] - b.From[0], 2) + Math.Pow(b.To[1] - b.From[1], 2)):F0} m");
 
+// What the ground is made of, for the terrain shader (D14).
+var surface = SurfaceMap.Build(recipe, land, result.Height, out int surfaceSize);
+Png.WriteRgb(Path.Combine(outDir, "surface.png"), surfaceSize, surfaceSize, surface);
+// The ground colour: the map art with its painted roads removed (the tracer's colour.webp).
+var colour = Path.Combine(Path.GetDirectoryName(Path.GetFullPath(recipePath))!, "colour.webp");
+if (File.Exists(colour)) File.Copy(colour, Path.Combine(outDir, "colour.webp"), overwrite: true);
+Console.WriteLine($"surface map {surfaceSize}² written");
+
 Previews.Write(outDir, result, land);
 Console.WriteLine($"previews written; total {clock.Elapsed.TotalSeconds:F1} s");
 

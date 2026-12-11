@@ -14,15 +14,17 @@ ROAD_WIDTH_M = {"main": 7.0, "local": 5.0, "track": 3.5}   # real widths, not th
 RAIL_TRACK_GAUGE_SPACING_M = 4.5
 
 
-def ridge_cost(lightness, dark):
-    r = sato(lightness, sigmas=[1, 2], black_ridges=dark)
+def ridge_cost(lightness, dark, sigmas):
+    r = sato(lightness, sigmas=sigmas, black_ridges=dark)
     r = r / (np.percentile(r, 99.5) + 1e-6)
     return (1.0 / (0.05 + np.clip(r, 0, 1))).astype(np.float64)
 
 
 def extract(rgb, guides):
     L = rgb.mean(-1)
-    pale, dark = ridge_cost(L, dark=False), ridge_cost(L, dark=True)
+    # Roads are drawn as pale bands ~5 px wide: a fine filter locks onto one edge of the band (20 m off), so roads
+    # use a coarser one. Rail tracks really are thin dark lines.
+    pale, dark = ridge_cost(L, dark=False, sigmas=[2, 3]), ridge_cost(L, dark=True, sigmas=[1, 2])
     out = {"roads": [], "rail": []}
     for kind, cost in (("roads", pale), ("rail", dark)):
         for rid, g in guides.get(kind, {}).items():

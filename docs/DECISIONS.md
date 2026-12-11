@@ -208,9 +208,21 @@ Built fresh (D9), for the Valheim idea: simple models, light and air doing the w
 - **Performance**: 128 m cells meant ~3000 draw calls and 37–44 fps. 256 m cells, foliage-only far LOD (trunks hide in
   the crown) and tree shadows within 120 m only: ~1000 draws, 84 fps in deep forest, 120 by the bridge (RTX 3080,
   1600×900, everything on).
-- **Not yet**: far forest beyond 750 m (impostors next: the hills look bald from afar), trunk collision, BadWORLD
+- **Not yet**: trunk collision, BadWORLD
   export of plants, grass blades.
 - Grass texture now repeats every 2 m (Tom: it looked too big).
+
+## D18 — Impostors: every tree as a far card, one texture array, ~80 draws for the basin (11 Dec 2026)
+- **Cards baked offline**: `-- --bake-impostors` (needs a window) renders each tree specimen's LOD0 from the side,
+  unlit, orthographic, into a 256 px transparent PNG (`Game/assets/flora/impostors`, 40 cards, 1.6 MB, committed),
+  plus each card's size in metres. Re-bake after re-packing the plants.
+- **Drawn as one MultiMesh per 1 km cell holding every tree in it** (all species: the cards are layers of one
+  `Texture2DArray`; per instance: layer, autumn, size). 682,670 cards in 80 cells.
+- **Shader** (`impostor.gdshader`): the card turns toward the camera about the vertical; the crown is lit as if round;
+  autumn colour from the map by the same rule as the 3D trees; cards nearer than 680 m collapse to nothing, and between
+  680 and 760 m they dither in where the 3D trees (to 750 m) end. No visible seam at ground level.
+- **Cost**: almost none. 117 fps by the bridge (was 120), 77 in deep forest (was 84), 132 looking over the whole basin
+  from 600 m up (RTX 3080, 1600×900). The far hills are forested now instead of bald.
 
 ## D9 — The atmosphere is built fresh
 The earlier projects' lighting and atmosphere code was deliberately not studied (Tom wants to see a fresh take).

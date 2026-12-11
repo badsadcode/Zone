@@ -46,6 +46,11 @@ public partial class Main : Node3D
 	public override void _Ready()
 	{
 		var args = OS.GetCmdlineUserArgs();
+		if (args.Contains("--bake-impostors"))
+		{
+			AddChild(new ImpostorBaker { Name = "ImpostorBaker" });
+			return;
+		}
 		if (args.FirstOrDefault(a => a.StartsWith("--chartest="))?["--chartest=".Length..] is { } charFile)
 		{
 			Zone.Game.Characters.CharacterCheck.Run(this, charFile);

@@ -29,6 +29,7 @@ public partial class VegetationView : Node3D
     public int PlantCount => _plants.Length;
     public int ActiveCells => _active.Count;
     public int VisibleInstances { get; private set; }
+    public ImpostorField? Impostors { get; private set; }
 
     private Plant[] _plants = [];
     private SpeciesAssets[] _species = [];
@@ -39,7 +40,7 @@ public partial class VegetationView : Node3D
     private int _cellsPerSide;
     private double _origin;
 
-    private sealed record SpeciesAssets(string Id, PlantLayer Layer, Mesh[][] Lods);   // [variant][lod]
+    private sealed record SpeciesAssets(string Id, PlantLayer Layer, float Autumn, Mesh[][] Lods);   // [variant][lod]
     private sealed record Batch(int Species, int Variant, PlantLayer Layer, float[] Buffer, int Count, Vector3 Centre);
     private sealed class Cell { public readonly List<(MultiMeshInstance3D Node, Batch Batch, int Lod)> Parts = new(); }
 
@@ -62,6 +63,10 @@ public partial class VegetationView : Node3D
         foreach (var (k, l) in lists) _cells[k] = l.ToArray();
         _species = LoadSpecies(macro);
         GD.Print($"[flora] {_plants.Length:N0} plants, {_species.Length} species, {_cells.Count} cells");
+        // Every tree as a far card (D18), where the 3D trees end.
+        Impostors = new ImpostorField { Name = "Impostors" };
+        AddChild(Impostors);
+        Impostors.Build(_plants, _species.Select(sp => (sp.Id, sp.Layer, sp.Autumn)).ToList(), macro, worldSize);
     }
 
     private (int, int) CellOf(double x, double z) =>
@@ -118,7 +123,7 @@ public partial class VegetationView : Node3D
                 variants[v] = lods;
                 scene.Free();
             }
-            result.Add(new SpeciesAssets(id, layer, variants));
+            result.Add(new SpeciesAssets(id, layer, autumn, variants));
         }
         return result.ToArray();
     }

@@ -23,6 +23,8 @@ public sealed record WorldRecipe
     public required IReadOnlyList<Road> Roads { get; init; }
     public required IReadOnlyList<Rail> Rail { get; init; }
     public required IReadOnlyList<Place> Places { get; init; }
+    /// <summary>Building sites (D19): roofs found in the art, and landmark buildings placed by hand.</summary>
+    public IReadOnlyList<RecipeBuilding> Buildings { get; init; } = [];
 
     private static readonly JsonSerializerOptions Options = new()
     {
@@ -63,3 +65,14 @@ public sealed record Rail(string Id, string Name, int Tracks, [property: JsonPro
 /// <summary>An area where buildings stand. Kind: settlement or farmstead. Id is stable while the place stays put.</summary>
 public sealed record Place(string Id, string Kind, double[] Centre, [property: JsonPropertyName("built_m2")] double BuiltM2,
                            IReadOnlyList<double[]> Outline, IReadOnlyList<string>? Landmarks);
+
+/// <summary>
+/// A building site (D19). Kind "roof" or "hall": found in the art, with the roof's size as drawn (the art draws
+/// buildings ~2.5× too big) and colour (red, grey, dark). Kind "guided": placed by hand in tools/tracer/guides.json,
+/// with a real size ([length along <see cref="Angle"/>, width]) and BadBuilding's style. Angle in radians from +X
+/// toward +Z. Place is the place it stands in, or null.
+/// </summary>
+public sealed record RecipeBuilding(string Id, double[] Pos, double Angle, string Kind, string? Place,
+                                    double? ArtLengthM = null, double? ArtWidthM = null, string? Roof = null,
+                                    double[]? SizeM = null, string? Style = null, int? Levels = null, string? Type = null,
+                                    int? StartYear = null, string? Preset = null);

@@ -30,22 +30,29 @@ var colour = Path.Combine(Path.GetDirectoryName(Path.GetFullPath(recipePath))!, 
 if (File.Exists(colour)) File.Copy(colour, Path.Combine(outDir, "colour.webp"), overwrite: true);
 Console.WriteLine($"surface map {surfaceSize}² written");
 
+// Settlements (D19): BadBuilding on the recipe's building sites.
+var site = new Zone.Vegetation.BakedFloraSite(result, surface, surfaceSize);
+var buildings = BuildingBake.Run(recipe, site, outDir);
+var footprints = new Zone.Buildings.FootprintIndex(buildings, 60);
+Console.WriteLine($"buildings done in {clock.Elapsed.TotalSeconds:F1} s");
+
 // Plants (D17): every lattice cell of the basin, by habitat; in parallel by strips, then in a fixed order.
 var floraPath = Path.Combine(Path.GetDirectoryName(Path.GetFullPath(recipePath))!, "..", "..", "vegetation", "flora.json");
 if (File.Exists(floraPath))
 {
     var species = Zone.Vegetation.FloraScatter.LoadSpecies(floraPath);
-    var site = new Zone.Vegetation.BakedFloraSite(result, surface, surfaceSize);
     double half = recipe.SizeM / 2;
     const int strips = 64;
     var parts = new List<Zone.Vegetation.Plant>[strips];
     Parallel.For(0, strips, s =>
     {
         double z0 = -half + s * recipe.SizeM / strips, z1 = z0 + recipe.SizeM / strips;
-        parts[s] = Zone.Vegetation.FloraScatter.Scatter(site, species, -half, z0, half, z1, 0x5A0E_F10A);
+        parts[s] = Zone.Vegetation.FloraScatter.Scatter(new SettledSite(site, footprints), species, -half, z0, half, z1, 0x5A0E_F10A);
     });
     // A cell can straddle a strip boundary only once (each strip owns the cells whose start is inside it).
+    // Nothing grows in a building; trees keep a few metres off its walls (D19).
     var plants = parts.SelectMany(p => p).DistinctBy(p => (p.Layer, p.CellX, p.CellZ))
+        .Where(p => !footprints.Covers(p.X, p.Z, p.Layer switch { Zone.Vegetation.PlantLayer.Tree => 4, Zone.Vegetation.PlantLayer.Shrub => 1.5, _ => 0.5 }))
         .OrderBy(p => p.Layer).ThenBy(p => p.CellZ).ThenBy(p => p.CellX).ToList();
     Zone.Vegetation.PlantFile.Write(Path.Combine(outDir, "plants.bin"), plants);
     Console.WriteLine($"plants: {plants.Count:N0} ({string.Join(", ", plants.GroupBy(p => p.Layer).Select(g => $"{g.Count():N0} {g.Key}"))}) in {clock.Elapsed.TotalSeconds:F1} s");
@@ -55,6 +62,22 @@ if (File.Exists(floraPath))
 
 Previews.Write(outDir, result, land);
 Console.WriteLine($"previews written; total {clock.Elapsed.TotalSeconds:F1} s");
+
+/// <summary>
+/// The land cover reads the gardens around houses as orchard, which grows trees as thick as a forest. Near a building
+/// (60 m) an orchard is a village garden (D19).
+/// </summary>
+internal sealed class SettledSite(Zone.Vegetation.IFloraSite inner, Zone.Buildings.FootprintIndex buildings) : Zone.Vegetation.IFloraSite
+{
+    public double Height(double x, double z) => inner.Height(x, z);
+    public int Class(double x, double z) => inner.Class(x, z) is var c && c == 5 && buildings.Covers(x, z, 60) ? 6 : c;
+    public double RoadEdge(double x, double z) => inner.RoadEdge(x, z);
+    public double RailEdge(double x, double z) => inner.RailEdge(x, z);
+    public double WaterDepth(double x, double z) => inner.WaterDepth(x, z);
+    public double WaterDistance(double x, double z) => inner.WaterDistance(x, z);
+    public double ForestShare(double x, double z) => inner.ForestShare(x, z);
+    public double Slope(double x, double z) => inner.Slope(x, z);
+}
 
 internal static class Previews
 {

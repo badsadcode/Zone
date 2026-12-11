@@ -11,13 +11,16 @@ living world, anomalies that break the rules, and light and weather doing the he
 
 Needs the **.NET 10 SDK** and **Godot 4.8 .NET** at `F:\Godot4.8\`.
 
+BadBuilding is a git submodule: clone with `--recursive`, or run `git submodule update --init` once.
+
 ```powershell
 tools\RUN_TESTS.cmd    # Core tests, game build, headless smoke: must pass before a push
 tools\RUN_GAME.cmd     # run the game (bakes the world first if it is missing)
 ```
 
 The world pipeline: `python -I tools/tracer/trace.py` (map art → recipe, see [tools/tracer](tools/tracer/README.md)),
-then `dotnet run -c Release --project tools/WorldBaker` (recipe → terrain → `Game/world/wierna`, git-ignored).
+then `dotnet run -c Release --project tools/WorldBaker` (recipe → terrain, buildings, plants → `Game/world/wierna`,
+git-ignored).
 
 **BadWORLD:** open `zone.badworld-game.json` in BadWORLD (*Open game…*, then *Refresh* to export). Sculpt the terrain,
 move or add landmarks, leave notes; *Save* writes `Game/badworld/` and the game applies it at load (D12).

@@ -33,6 +33,7 @@ public partial class Main : Node3D
 	private int _perfFrames;
 	private PlayerController? _player;
 	private VegetationView? _flora;
+	private BuildingView? _buildings;
 	private Zone.Game.Atmosphere.AtmosphereController? _atmosphere;
 	private FlyCamera? _fly;
 	private bool _walkTest, _walkSwam;
@@ -114,6 +115,11 @@ public partial class Main : Node3D
 
 		if (_terrain?.Manifest is { } baked2)
 			AddChild(BridgeDecks.Build(baked2, _terrain));
+
+		// Settlements (D19): BadBuilding's buildings, baked per cell.
+		_buildings = new BuildingView { Name = "Buildings" };
+		AddChild(_buildings);
+		_buildings.Load(baked);
 
 		// Plants (D17), drawn around the camera.
 		if (_terrain?.Manifest is { } baked3 && !_smoke && GroundMaterial.Macro is { } macroColour)
@@ -382,10 +388,20 @@ public partial class Main : Node3D
 			if (hv is < 180 or > 260) failures.Add($"central village at {hv:F1} m, expected valley floor 180–260 m");
 			terrain = $"{_terrain.TileCount}tiles village={hv:F1}m";
 		}
+		string roof = "none";
+		if (_buildings is null || _buildings.Buildings < 1000) failures.Add($"expected the settlements, got {_buildings?.Buildings ?? 0} buildings");
+		else if (_terrain is not null)
+		{
+			// The buildings are solid: a ray down onto the biggest one stops on its roof, well above the ground.
+			float ground = _terrain.HeightAt(_buildings.Probe.X, _buildings.Probe.Z);
+			float? hit = _buildings.ProbeHit();
+			roof = hit is { } h ? $"{h - ground:F1}m" : "miss";
+			if (hit is not { } top || top - ground < 3) failures.Add($"no solid building at {_buildings.Probe.Id} (hit {roof} above ground)");
+		}
 
 		var version = Engine.GetVersionInfo();
 		var line = $"ZONE_SMOKE godot={version["string"]} dotnet={System.Environment.Version} " +
-				   $"landmarks={_layout?.Landmarks.Count ?? 0} streaming=on terrain={terrain}";
+				   $"landmarks={_layout?.Landmarks.Count ?? 0} streaming=on terrain={terrain} buildings={_buildings?.Buildings ?? 0} roof={roof}";
 		if (failures.Count == 0)
 		{
 			GD.Print(line + " result=ok");

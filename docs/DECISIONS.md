@@ -224,6 +224,59 @@ Built fresh (D9), for the Valheim idea: simple models, light and air doing the w
 - **Cost**: almost none. 117 fps by the bridge (was 120), 77 in deep forest (was 84), 132 looking over the whole basin
   from 600 m up (RTX 3080, 1600×900). The far hills are forested now instead of bald.
 
+## D19 — Settlements: the art's roofs become BadBuilding buildings, merged per 256 m cell (11 Dec 2026)
+- **Where buildings stand comes from the art.** The map draws every house as a little roof. The tracer
+  (`tools/tracer/buildings.py`) finds compact patches of roof colour on built-up land, off the roads: red-brown tiles,
+  grey slate or sheet, dark tar. First it finds big halls (closed-up grey roofs), then ordinary roofs. Each patch
+  becomes a site in the recipe (`buildings`): position, its main axis, its size as drawn, its colour. Ids come from the
+  position at 10 m (`building@x,z`).
+- **Landmarks are placed by hand.** At the works the detection found yards, cars and coal heaps, and the
+  great halls came out in pieces. The works halls, the hill compound's blocks and a school are in
+  `tools/tracer/guides.json` (`buildings`), with real sizes and BadBuilding styles: industrial 1910–1970, brutalism,
+  civic. Automatic finds inside the places that hold them are dropped.
+- **Real sizes and types** (`Core/Buildings/SettlementPlanner`):
+  - The art draws buildings ~2.6× too big, so sizes are divided by that and clamped.
+  - Red roofs become houses (8–14 × 7–11 m). A third of the villages' houses use BadBuilding's wooden *podlasie*
+    preset, and 60% of the farmsteads' houses. This is a look choice and easy to change.
+  - Grey or dark roofs become barns (12–26 m), or sheds under 45 m².
+  - Halls become farm cowsheds.
+  - In the glasshouse place, grey roofs become greenhouses.
+  - The positions are as drawn, so the gardens grow to real size around the houses.
+  - Within 45 m of a road a building turns square to it, and BadBuilding gets the street, so it turns the front door
+    to it.
+  - Buildings are kept 2 m off roads (moved if they can be, up to 8 m) and 6 m off the rail.
+  - They are not built in or within 3 m of water, nor where the ground falls more than 2.5 m across the footprint.
+  - They don't overlap: hand-placed buildings win, then ids decide.
+  - Each building's seed is the FNV hash of its id.
+  - Result: 1,966 of 2,113 sites, namely 1,402 houses, 510 barns and sheds, 30 greenhouses, 12 cowsheds, 7 industrial
+    halls, 4 brutalist blocks and 1 school.
+- **BadBuilding is a git submodule** (`extern/BadBuilding`, pinned at `4f61a3b`). It is used as is, so improvements go
+  upstream and the pin moves (D6). The world baker references `BadBuilding.Core`. The ground under each corner goes in
+  as `Ground`, so BadBuilding builds the plinth and the terrain is not flattened.
+- **Merged per 256 m cell, two levels** (`buildings.bin`, gzipped):
+  - The detailed buildings: BadBuilding's LOD0, which is the same as its LOD1 today.
+  - The bare masses (LOD2).
+  - Each material's colour (sRGB) and roughness (metallic in the top bit) are packed into the vertex colour, so a
+    cell is one draw per level. `building.gdshader` adds patchy tone and streaks down the walls.
+  - The detailed buildings draw to 550 m and the masses beyond. The masses are also the collision, so the smoke
+    test checks that a ray stops on a roof.
+  - `buildings.json` indexes every building: id, place, position, size, style, levels, height.
+  - Per-building Noor Interchange GLBs come later, with interiors (D7). This file is a render bake, not an
+    interchange.
+- **Winding**: BadBuilding writes glTF's counter-clockwise front faces and Godot wants clockwise, so the game swaps
+  two corners per triangle. This applies to the collision faces too, which are one-sided.
+- **The ground and plants make room**:
+  - The tracer paints the detected roofs out of the ground colour, as it did with the roads. Otherwise grey ghosts
+    of the art's oversized roofs lay around the real buildings.
+  - No plant grows in a footprint; trees keep 4 m off the walls.
+  - The land cover reads village gardens as orchard, which grows trees as thick as a forest, so within 60 m of a
+    building an orchard counts as village.
+- **Cost**: 2.16 M triangles near and 24 k far. The bake adds ~8 s and the load ~1.4 s. 118 fps in the central
+  village (1,290 draws). The buildings file is 57 MB, git-ignored like the rest of the bake.
+- **Still open**: no interiors and no doors that open; the buildings are at real human size (the D7 question); no decay
+  yet; glasshouses use BadBuilding's farm greenhouse. Detection misses some roofs and finds a few non-roofs; fix
+  those with guides.
+
 ## D9 — The atmosphere is built fresh
 The earlier projects' lighting and atmosphere code was deliberately not studied (Tom wants to see a fresh take).
 Their streaming, vegetation and simulation lessons are used freely.

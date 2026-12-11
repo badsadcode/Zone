@@ -23,6 +23,8 @@ sys.path.insert(0, str(HERE))
 import classify  # noqa: E402
 import features  # noqa: E402
 import places  # noqa: E402
+import buildings  # noqa: E402
+from scipy import ndimage  # noqa: E402
 import roads  # noqa: E402
 import water  # noqa: E402
 
@@ -105,10 +107,52 @@ def main():
             item["landmarks"] = p["landmarks"]
         recipe["places"].append(item)
 
+    # Building sites from the art's roofs (D19), each tied to the place it stands in.
+    print("buildings...")
+    place_img = Image.new("I", (W, H), -1)
+    pd = ImageDraw.Draw(place_img)
+    for i, p in enumerate(found):
+        pd.polygon([tuple(q) for q in p["outline_px"]], fill=i)
+    place_ids = np.asarray(place_img)
+    def place_at(x, y):
+        k = int(place_ids[min(max(int(y), 0), H - 1), min(max(int(x), 0), W - 1)])
+        return recipe["places"][k]["id"] if k >= 0 else None
+    sites, roof_px = buildings.extract(rgb, land == classify.CLASSES.index("built"),
+                              [r["points_px"] for r in lines_["roads"] + lines_["rail"]], place_at)
+    recipe["buildings"] = []
+    for b in sites:
+        x, z = f.xz(b["x_px"], b["y_px"])
+        recipe["buildings"].append({"id": place_id("building", x, z).replace("@", "@") , "pos": [x, z],
+                                    "angle": round(b["angle"], 4), "art_length_m": round(b["length_px"] * f.mpp, 1),
+                                    "art_width_m": round(b["width_px"] * f.mpp, 1), "roof": b["roof"], "kind": b["kind"], "place": b["place"]})
+    # Guided landmark buildings (guides.json); automatic finds inside their places are dropped (yards, cars).
+    guided_places = set()
+    for g in guides.get("buildings", []):
+        gp = place_at(*g["at"])
+        if gp: guided_places.add(gp)
+    recipe["buildings"] = [b for b in recipe["buildings"] if b["place"] not in guided_places]
+    for g in guides.get("buildings", []):
+        x, z = f.xz(*g["at"])
+        item = {"id": g["id"], "pos": [x, z], "angle": round(np.radians(g["angle_deg"]), 4), "kind": "guided",
+                "place": place_at(*g["at"]), "size_m": g["size_m"], "style": g["style"], "levels": g.get("levels")}
+        for k in ("type", "start_year", "preset"):
+            if k in g: item[k] = g[k]
+        recipe["buildings"].append(item)
+    # Ids from position: two roofs within 50 m share a rounding cell, so ids use 10 m here.
+    for item in recipe["buildings"]:
+        if item["kind"] != "guided":
+            item["id"] = f"building@{int(round(item['pos'][0] / 10) * 10)},{int(round(item['pos'][1] / 10) * 10)}"
+    seen = {}
+    for item in recipe["buildings"]:
+        n = seen.get(item["id"], 0); seen[item["id"]] = n + 1
+        if n: item["id"] += f"#{n}"
+    print(f"  {len(recipe['buildings'])} building sites ({sum(1 for b in recipe['buildings'] if b['place'])} in places)")
+
     OUT.mkdir(parents=True, exist_ok=True)
     # The art paints its roads and rail ~20 m wide; the game models them at their real width. Paint them out of the
-    # colour (inpainted from the surroundings) and give the land under them its neighbours' class (D14).
-    colour, land = remove_painted_lines(rgb, land, lines_)
+    # colour (inpainted from the surroundings) and give the land under them its neighbours' class (D14). The art's
+    # roofs go too: the buildings stand there now, at their real size (D19).
+    colour, land = remove_painted_lines(rgb, land, lines_, ndimage.binary_dilation(roof_px, iterations=1))
     Image.fromarray((colour * 255).astype(np.uint8)).save(OUT / "colour.webp", quality=92, method=6)
     recipe["colour"] = "colour.webp"
 
@@ -119,8 +163,12 @@ def main():
     import gzip
     with gzip.GzipFile(OUT / "landcover.u8.gz", "wb", mtime=0) as gz:
         gz.write(land.astype(np.uint8).tobytes())
-    (OUT / "wierna.world.json").write_text(json.dumps(recipe, indent=1), encoding="utf-8")
-    preview(rgb, land, rivers, lakes, lines_, found, landmarks_px).resize((PREVIEW_PX, PREVIEW_PX), Image.LANCZOS) \
+    # Buildings one per line: there are thousands of them.
+    body = {k: v for k, v in recipe.items() if k != "buildings"}
+    text = json.dumps(body, indent=1)[:-2]
+    text += ',\n "buildings": [\n' + ",\n".join("  " + json.dumps(b) for b in recipe["buildings"]) + "\n ]\n}"
+    (OUT / "wierna.world.json").write_text(text, encoding="utf-8")
+    preview(rgb, land, rivers, lakes, lines_, found, landmarks_px, sites).resize((PREVIEW_PX, PREVIEW_PX), Image.LANCZOS) \
         .save(OUT / "preview.jpg", quality=85)
 
     print(f"wrote {OUT}: {len(recipe['rivers'])} rivers, {len(recipe['lakes'])} lakes, {len(recipe['roads'])} roads, "
@@ -132,7 +180,7 @@ PAINTED_ROAD_HALF_PX = 4.5   # the art's rail band, ~18 m wide at 3.92 m per pix
 ROAD_SEARCH_HALF_PX = 9      # look this far either side of a traced road for its painted band
 
 
-def remove_painted_lines(rgb, land, lines_):
+def remove_painted_lines(rgb, land, lines_, roofs):
     from scipy import ndimage
     H, W, _ = rgb.shape
     def near(lines, half):
@@ -152,6 +200,8 @@ def remove_painted_lines(rgb, land, lines_):
     road_mask = ndimage.binary_dilation(ndimage.binary_closing(road_mask, iterations=2), iterations=2)
     road_mask |= near(lines_["roads"], 1.5)
     mask = road_mask | near(lines_["rail"], PAINTED_ROAD_HALF_PX)
+    line_mask = mask.copy()
+    mask = mask | roofs
     # Inpaint by normalised convolution at growing scales: each masked pixel takes the blurred colour of the
     # unmasked pixels around it, the closest scale that has enough of them.
     colour = rgb.copy()
@@ -168,13 +218,13 @@ def remove_painted_lines(rgb, land, lines_):
     rng = np.random.default_rng(3)
     colour[mask] += rng.normal(0, 0.012, (int(mask.sum()), 3))
     colour = np.clip(colour, 0, 1)
-    # Land class under the band: the nearest class outside it.
-    _, (iy, ix) = ndimage.distance_transform_edt(mask, return_indices=True)
+    # Land class under the band: the nearest class outside it (roofs keep theirs: built).
+    _, (iy, ix) = ndimage.distance_transform_edt(line_mask, return_indices=True)
     land = land[iy, ix]
     return colour, land
 
 
-def preview(rgb, land, rivers, lakes, lines_, found, landmarks_px):
+def preview(rgb, land, rivers, lakes, lines_, found, landmarks_px, recipe_buildings_px=()):
     pal = np.array([classify.COLOURS[c] for c in classify.CLASSES], np.float32)
     img = Image.fromarray((0.35 * pal[land] + 0.65 * rgb * 255).astype(np.uint8))
     d = ImageDraw.Draw(img)
@@ -189,6 +239,11 @@ def preview(rgb, land, rivers, lakes, lines_, found, landmarks_px):
         d.line([tuple(q) for q in r["points_px"]], fill={"main": (230, 30, 30), "local": (250, 150, 0), "track": (160, 100, 50)}[r["class"]], width=4)
     for r in lines_["rail"]:
         d.line([tuple(q) for q in r["points_px"]], fill=(20, 20, 20), width=6)
+    for b in recipe_buildings_px:
+        c, s_ = np.cos(b["angle"]), np.sin(b["angle"])
+        hl, hw = b["length_px"] / 2, b["width_px"] / 2
+        corners = [(b["x_px"] + c * a - s_ * w, b["y_px"] + s_ * a + c * w) for a, w in ((-hl, -hw), (hl, -hw), (hl, hw), (-hl, hw))]
+        d.polygon(corners, outline=(255, 230, 0), width=1)
     for k, (x, y) in landmarks_px.items():
         d.ellipse([x - 12, y - 12, x + 12, y + 12], outline=(255, 0, 255), width=4)
         d.text((x + 16, y - 8), k, fill=(255, 255, 255))

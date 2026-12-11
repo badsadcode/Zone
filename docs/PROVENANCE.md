@@ -11,6 +11,7 @@ Where borrowed code and assets come from. One row per thing taken; add the row i
 | Zone texture packs `content/textures` (first) and `content/textures-direct` (Direct) | Tom | delivered 11 Dec 2026 | unpacked from his zips | Bad Ideas Works |
 | Character models `content/characters/*_rigged.glb` | Tom, made with BadCharacters | delivered 11 Dec 2026 | none | Bad Ideas Works |
 | Plants: 27 species × 2 specimens, LOD0–2 (`Game/assets/flora/*.glb`, repacked) | `E:\AntiGrav\JustBadTEXTURES\Polish_Landscapes\Varied` (Tom's) | as on disk, 11 Dec 2026 | three LODs merged into one GLB sharing textures (`tools/flora/pack_flora.py`) | Bad Ideas Works |
+| BadBuilding library (`extern/BadBuilding`, git submodule; the baker uses `BadBuilding.Core`) | [badsadcode/BadBuilding](https://github.com/badsadcode/BadBuilding) | `4f61a3b` | none (used as is; improvements go upstream, D6) | Bad Ideas Works |
 
 ## Planned (not yet brought in)
 
@@ -19,5 +20,4 @@ Where borrowed code and assets come from. One row per thing taken; add the row i
 | Terrain streaming (`WorldStreamer`, `TileBuilder`) | Thornwake_Rewrite (via BalticDrive) | nested LOD rings, worker builds, frame budgets |
 | World baker and baked tiles | DeadRecon (`tools/WorldBaker`, `BakedWorld`) | bake once, game never regenerates |
 | Tree field and impostors | Thornwake / BalticDrive (`TreeField`) | lattice trees, impostors, dithered hand-overs |
-| Building generation | BadBuilding (library) | settlements, works, hill compound |
 | Living world | BadFactions (library) | factions, squads, settlements |

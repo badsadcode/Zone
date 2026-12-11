@@ -1,0 +1,3 @@
+[submodule "extern/BadBuilding"]
+	path = extern/BadBuilding
+	url = https://github.com/badsadcode/BadBuilding.git

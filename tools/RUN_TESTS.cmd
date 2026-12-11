@@ -4,6 +4,9 @@ setlocal
 set GODOT=F:\Godot4.8\Godot_v4.8-stable_mono_win64_console.exe
 cd /d "%~dp0.."
 
+rem BadBuilding (D19) is a submodule: fetch it on a fresh clone.
+if not exist extern\BadBuilding\src\BadBuilding.Core git submodule update --init || goto :fail
+
 echo == Core tests
 dotnet test Tests\Zone.Core.Tests -c Release --nologo -v q || goto :fail
 

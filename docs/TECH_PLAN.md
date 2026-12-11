@@ -77,7 +77,9 @@ already covers most of the basin: houses and pitched roofs (D25, D26), Podlasie 
 buildings (D27), garages and shacks (D28), industrial in three eras with chimneys (D17), brutalism (D32), churches
 (D41, D43).
 
-Plots come from the recipe, so a building's id is stable through regeneration. **What Zone adds to BadBuilding**
+Plots come from the recipe, so a building's id is stable through regeneration. Done in M2 (D19): the art's roofs
+become sites, `Core/Buildings/SettlementPlanner` sizes and types them, the baker runs BadBuilding (a pinned git
+submodule) and merges them per 256 m cell. **What Zone adds to BadBuilding**
 (improvements go into BadBuilding, not forked here):
 
 1. **Interiors** for houses, farms and industrial buildings (today only the staircase block has them). The biggest job.

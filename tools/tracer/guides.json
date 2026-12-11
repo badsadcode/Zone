@@ -48,5 +48,20 @@
       "max_width_px": 2,
       "points": [[649, 701], [656, 880], [858, 999], [954, 1111]]
     }
-  }
+  },
+  "buildings_comment": "Landmark buildings placed by hand (D19): at = centre in map pixels, size_m = real length along the angle and width across, angle_deg 0 = length east-west, 90 = north-south. Inside the places that hold these, the automatic roof detection is not used (it found yards and cars).",
+  "buildings": [
+    {"id": "works_boiler_hall", "at": [1585, 383], "size_m": [55, 48], "angle_deg": 0, "style": "industrial", "levels": 2, "start_year": 1910},
+    {"id": "works_central_hall", "at": [1649, 432], "size_m": [110, 58], "angle_deg": 0, "style": "industrial", "levels": 1, "start_year": 1935},
+    {"id": "works_east_hall_w", "at": [1718, 410], "size_m": [90, 32], "angle_deg": 90, "style": "industrial", "levels": 1, "start_year": 1955},
+    {"id": "works_east_hall_e", "at": [1755, 410], "size_m": [90, 30], "angle_deg": 90, "style": "industrial", "levels": 1, "start_year": 1955},
+    {"id": "works_se_hall", "at": [1742, 498], "size_m": [65, 30], "angle_deg": 90, "style": "industrial", "levels": 1, "start_year": 1965},
+    {"id": "works_se_store", "at": [1777, 512], "size_m": [26, 18], "angle_deg": 90, "style": "industrial", "levels": 1, "start_year": 1970},
+    {"id": "works_north_sheds", "at": [1683, 358], "size_m": [50, 16], "angle_deg": 0, "style": "industrial", "levels": 1, "start_year": 1960},
+    {"id": "compound_institute", "at": [1474, 128], "size_m": [54, 44], "angle_deg": 0, "style": "brutalism", "levels": 4},
+    {"id": "compound_east_wing", "at": [1515, 171], "size_m": [55, 24], "angle_deg": 0, "style": "brutalism", "levels": 3},
+    {"id": "compound_north_wing", "at": [1550, 166], "size_m": [58, 26], "angle_deg": 90, "style": "brutalism", "levels": 3},
+    {"id": "compound_south_block", "at": [1495, 191], "size_m": [55, 24], "angle_deg": 0, "style": "brutalism", "levels": 2},
+    {"id": "compound_sw_block", "at": [1343, 207], "size_m": [44, 24], "angle_deg": 0, "style": "civic", "type": "school", "levels": 2}
+  ]
 }

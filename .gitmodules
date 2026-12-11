@@ -1,3 +1,6 @@
 [submodule "extern/BadBuilding"]
 	path = extern/BadBuilding
 	url = https://github.com/badsadcode/BadBuilding.git
+[submodule "extern/BadGun"]
+	path = extern/BadGun
+	url = https://github.com/badsadcode/BadGun.git

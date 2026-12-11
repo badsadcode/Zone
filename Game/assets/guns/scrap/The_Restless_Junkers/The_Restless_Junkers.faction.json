@@ -1,0 +1,426 @@
+{
+  "name": "The Restless Junkers",
+  "style": "scrap",
+  "seed": 1,
+  "color": "#3b7a9a",
+  "livery": "accent",
+  "insignia": {
+    "shape": "shield",
+    "emblem": 3
+  },
+  "paletteVariant": 3,
+  "params": {
+    "bulk": 0.45009776691440495,
+    "ornament": 0.054074996151030064,
+    "detail": 0.9288716252194718,
+    "smoothness": 0.5565793490037322,
+    "wear": 0.8271432960755192
+  },
+  "doctrine": {
+    "pistol": {
+      "frame": "nailgun",
+      "grip": "block",
+      "muzzle": "none",
+      "underbarrel": "none",
+      "sight": "none"
+    },
+    "longgun": {
+      "config": "standard",
+      "receiver": "welded",
+      "barrel": "plain",
+      "handguard": "plank",
+      "muzzle": "can",
+      "stock": "none",
+      "grip": "polymer",
+      "magazine": "banana",
+      "underbarrel": "wrapped",
+      "side": "none",
+      "bayonet": "none",
+      "sight": "tube"
+    },
+    "crossbow": {
+      "tiller": "sleek",
+      "prod": "recurve",
+      "stock": "pipe",
+      "grip": "plank",
+      "sight": "tube"
+    },
+    "bow": {
+      "bow": "pvc",
+      "arrow": "scrap",
+      "sight": "none"
+    }
+  },
+  "members": [
+    {
+      "archetype": "pistol",
+      "recipe": {
+        "archetype": "pistol",
+        "style": "scrap",
+        "seed": "1-pistol",
+        "family": 1,
+        "params": {
+          "bulk": 0.45009776691440495,
+          "ornament": 0.054074996151030064,
+          "detail": 0.9288716252194718,
+          "smoothness": 0.5565793490037322,
+          "wear": 0.8271432960755192
+        },
+        "paletteVariant": 3,
+        "palette": {
+          "Accent": "#3b7a9a"
+        },
+        "prefer": {
+          "frame": "nailgun",
+          "grip": "block",
+          "muzzle": "none",
+          "underbarrel": "none",
+          "sight": "none"
+        },
+        "insignia": {
+          "shape": "shield",
+          "emblem": 3
+        }
+      },
+      "parts": {
+        "frame": "nailgun",
+        "grip": "block",
+        "muzzle": "none",
+        "underbarrel": "none",
+        "sight": "none"
+      }
+    },
+    {
+      "archetype": "smg",
+      "recipe": {
+        "archetype": "smg",
+        "style": "scrap",
+        "seed": "1-smg",
+        "family": 1,
+        "params": {
+          "bulk": 0.45009776691440495,
+          "ornament": 0.054074996151030064,
+          "detail": 0.9288716252194718,
+          "smoothness": 0.5565793490037322,
+          "wear": 0.8271432960755192
+        },
+        "paletteVariant": 3,
+        "palette": {
+          "Accent": "#3b7a9a"
+        },
+        "prefer": {
+          "config": "standard",
+          "receiver": "welded",
+          "barrel": "plain",
+          "handguard": "plank",
+          "muzzle": "can",
+          "stock": "none",
+          "grip": "polymer",
+          "magazine": "banana",
+          "underbarrel": "wrapped",
+          "side": "none",
+          "bayonet": "none",
+          "sight": "tube"
+        },
+        "insignia": {
+          "shape": "shield",
+          "emblem": 3
+        }
+      },
+      "parts": {
+        "config": "standard",
+        "receiver": "welded",
+        "barrel": "plain",
+        "handguard": "plank",
+        "muzzle": "can",
+        "stock": "none",
+        "grip": "polymer",
+        "magazine": "banana",
+        "underbarrel": "wrapped",
+        "side": "none",
+        "bayonet": "none",
+        "sight": "tube"
+      }
+    },
+    {
+      "archetype": "rifle",
+      "recipe": {
+        "archetype": "rifle",
+        "style": "scrap",
+        "seed": "1-rifle",
+        "family": 1,
+        "params": {
+          "bulk": 0.45009776691440495,
+          "ornament": 0.054074996151030064,
+          "detail": 0.9288716252194718,
+          "smoothness": 0.5565793490037322,
+          "wear": 0.8271432960755192
+        },
+        "paletteVariant": 3,
+        "palette": {
+          "Accent": "#3b7a9a"
+        },
+        "prefer": {
+          "config": "standard",
+          "receiver": "welded",
+          "barrel": "plain",
+          "handguard": "plank",
+          "muzzle": "can",
+          "stock": "none",
+          "grip": "polymer",
+          "magazine": "banana",
+          "underbarrel": "wrapped",
+          "side": "none",
+          "bayonet": "none",
+          "sight": "tube"
+        },
+        "insignia": {
+          "shape": "shield",
+          "emblem": 3
+        }
+      },
+      "parts": {
+        "config": "standard",
+        "receiver": "welded",
+        "barrel": "plain",
+        "handguard": "plank",
+        "muzzle": "can",
+        "stock": "plank",
+        "grip": "polymer",
+        "magazine": "banana",
+        "underbarrel": "wrapped",
+        "side": "none",
+        "bayonet": "none",
+        "sight": "tube"
+      }
+    },
+    {
+      "archetype": "shotgun",
+      "recipe": {
+        "archetype": "shotgun",
+        "style": "scrap",
+        "seed": "1-shotgun",
+        "family": 1,
+        "params": {
+          "bulk": 0.45009776691440495,
+          "ornament": 0.054074996151030064,
+          "detail": 0.9288716252194718,
+          "smoothness": 0.5565793490037322,
+          "wear": 0.8271432960755192
+        },
+        "paletteVariant": 3,
+        "palette": {
+          "Accent": "#3b7a9a"
+        },
+        "prefer": {
+          "config": "standard",
+          "receiver": "welded",
+          "barrel": "plain",
+          "handguard": "plank",
+          "muzzle": "can",
+          "stock": "none",
+          "grip": "polymer",
+          "magazine": "banana",
+          "underbarrel": "wrapped",
+          "side": "none",
+          "bayonet": "none",
+          "sight": "tube"
+        },
+        "insignia": {
+          "shape": "shield",
+          "emblem": 3
+        }
+      },
+      "parts": {
+        "config": "standard",
+        "receiver": "welded",
+        "barrel": "plain",
+        "handguard": "pump",
+        "muzzle": "none",
+        "stock": "none",
+        "grip": "polymer",
+        "magazine": "tube",
+        "underbarrel": "none",
+        "side": "none",
+        "bayonet": "none",
+        "sight": "tube"
+      }
+    },
+    {
+      "archetype": "sniper",
+      "recipe": {
+        "archetype": "sniper",
+        "style": "scrap",
+        "seed": "1-sniper",
+        "family": 1,
+        "params": {
+          "bulk": 0.45009776691440495,
+          "ornament": 0.054074996151030064,
+          "detail": 0.9288716252194718,
+          "smoothness": 0.5565793490037322,
+          "wear": 0.8271432960755192
+        },
+        "paletteVariant": 3,
+        "palette": {
+          "Accent": "#3b7a9a"
+        },
+        "prefer": {
+          "config": "standard",
+          "receiver": "welded",
+          "barrel": "plain",
+          "handguard": "plank",
+          "muzzle": "can",
+          "stock": "none",
+          "grip": "polymer",
+          "magazine": "banana",
+          "underbarrel": "wrapped",
+          "side": "none",
+          "bayonet": "none",
+          "sight": "tube"
+        },
+        "insignia": {
+          "shape": "shield",
+          "emblem": 3
+        }
+      },
+      "parts": {
+        "config": "standard",
+        "receiver": "pipe",
+        "barrel": "fluted",
+        "handguard": "plank",
+        "muzzle": "can",
+        "stock": "none",
+        "grip": "polymer",
+        "magazine": "straight",
+        "underbarrel": "none",
+        "side": "none",
+        "bayonet": "none",
+        "sight": "scope"
+      }
+    },
+    {
+      "archetype": "lmg",
+      "recipe": {
+        "archetype": "lmg",
+        "style": "scrap",
+        "seed": "1-lmg",
+        "family": 1,
+        "params": {
+          "bulk": 0.45009776691440495,
+          "ornament": 0.054074996151030064,
+          "detail": 0.9288716252194718,
+          "smoothness": 0.5565793490037322,
+          "wear": 0.8271432960755192
+        },
+        "paletteVariant": 3,
+        "palette": {
+          "Accent": "#3b7a9a"
+        },
+        "prefer": {
+          "config": "standard",
+          "receiver": "welded",
+          "barrel": "plain",
+          "handguard": "plank",
+          "muzzle": "can",
+          "stock": "none",
+          "grip": "polymer",
+          "magazine": "banana",
+          "underbarrel": "wrapped",
+          "side": "none",
+          "bayonet": "none",
+          "sight": "tube"
+        },
+        "insignia": {
+          "shape": "shield",
+          "emblem": 3
+        }
+      },
+      "parts": {
+        "config": "standard",
+        "receiver": "welded",
+        "barrel": "plain",
+        "handguard": "plank",
+        "muzzle": "brake",
+        "stock": "plank",
+        "grip": "polymer",
+        "magazine": "banana",
+        "underbarrel": "none",
+        "side": "none",
+        "bayonet": "none",
+        "sight": "tube"
+      }
+    },
+    {
+      "archetype": "crossbow",
+      "recipe": {
+        "archetype": "crossbow",
+        "style": "scrap",
+        "seed": "1-crossbow",
+        "family": 1,
+        "params": {
+          "bulk": 0.45009776691440495,
+          "ornament": 0.054074996151030064,
+          "detail": 0.9288716252194718,
+          "smoothness": 0.5565793490037322,
+          "wear": 0.8271432960755192
+        },
+        "paletteVariant": 3,
+        "palette": {
+          "Accent": "#3b7a9a"
+        },
+        "prefer": {
+          "tiller": "sleek",
+          "prod": "recurve",
+          "stock": "pipe",
+          "grip": "plank",
+          "sight": "tube"
+        },
+        "insignia": {
+          "shape": "shield",
+          "emblem": 3
+        }
+      },
+      "parts": {
+        "tiller": "sleek",
+        "prod": "recurve",
+        "stock": "pipe",
+        "grip": "plank",
+        "sight": "tube"
+      }
+    },
+    {
+      "archetype": "bow",
+      "recipe": {
+        "archetype": "bow",
+        "style": "scrap",
+        "seed": "1-bow",
+        "family": 1,
+        "params": {
+          "bulk": 0.45009776691440495,
+          "ornament": 0.054074996151030064,
+          "detail": 0.9288716252194718,
+          "smoothness": 0.5565793490037322,
+          "wear": 0.8271432960755192
+        },
+        "paletteVariant": 3,
+        "palette": {
+          "Accent": "#3b7a9a"
+        },
+        "prefer": {
+          "bow": "pvc",
+          "arrow": "scrap",
+          "sight": "none"
+        },
+        "insignia": {
+          "shape": "shield",
+          "emblem": 3
+        }
+      },
+      "parts": {
+        "bow": "pvc",
+        "arrow": "scrap",
+        "sight": "none"
+      }
+    }
+  ]
+}

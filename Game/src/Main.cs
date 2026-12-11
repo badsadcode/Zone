@@ -37,7 +37,10 @@ public partial class Main : Node3D
 	private Zone.Game.Atmosphere.AtmosphereController? _atmosphere;
 	private FlyCamera? _fly;
 	private bool _walkTest, _walkSwam;
-	private int _treeTest = -1;   // --treetest: the tree walked into (D25)
+	private int _treeTest = -1;
+	private Zone.Game.Player.Weapon? _weapon;
+	private bool _gunTest;
+	private float _gunTime;   // --treetest: the tree walked into (D25)
 	private float _treeTime;
 	private double _walkTime;
 	private float _walkLowest = float.MaxValue;
@@ -133,7 +136,8 @@ public partial class Main : Node3D
 		}
 
 		_walkTest = args.Contains("--walktest");
-		if (args.Contains("--treetest")) _walkTest = true;   // the same autopilot, aimed at a tree (below)
+		if (args.Contains("--treetest")) _walkTest = true;
+		_gunTest = args.Contains("--guntest");   // the same autopilot, aimed at a tree (below)
 		if (_terrain is not null && !_smoke && !_badworldTest && (_walkTest || !args.Any(a => a.StartsWith("--cam=") || a == "--fly")))
 			SpawnPlayer(args);
 
@@ -164,7 +168,17 @@ public partial class Main : Node3D
 			_strikeAt = Arg("strike")?.Split(',').Select(v => double.Parse(v, System.Globalization.CultureInfo.InvariantCulture)).ToArray();
 			_fly = StartCamera(args);
 			AddChild(_fly);
-			if (_player is not null) _player.Eye.MakeCurrent();
+			if (_player is not null && args.Contains("--selfie"))
+			{
+				// --selfie: a camera 2.5 m in front of the player looking back at them (checking the body).
+				var cam = new Camera3D { Position = new Vector3(0, 0.75f, -2.5f), RotationDegrees = new Vector3(-8, 180, 0), Near = 0.05f };
+				_player.AddChild(cam);
+				cam.MakeCurrent();
+			}
+			else if (_player is not null) _player.Eye.MakeCurrent();
+			// --pitch=deg: the player's look pitch (looking down at your own body); --walk: walk forward (shots).
+			if (_player is not null && Arg("pitch") is { } pitch) _player.SetPitch(Mathf.DegToRad(float.Parse(pitch, System.Globalization.CultureInfo.InvariantCulture)));
+			if (_player is not null && args.Contains("--walk")) _player.Autopilot = new Vector2(0, 1);
 		}
 	}
 
@@ -186,6 +200,19 @@ public partial class Main : Node3D
 			var m = Zone.Characters.CharacterMetrics.FromGlb(model);
 			_player.SizeFrom(m);
 			GD.Print($"[player] sized from {System.IO.Path.GetFileName(model)}: {m.Height:0.00} m tall, eyes {m.Eye:0.00} m");
+			// True first person (D26): the same model is your body.
+			if (!_walkTest)
+			{
+				var body = new Zone.Game.Player.PlayerBody { Name = "Body" };
+				_player.AddChild(body);
+				if (body.Load(model, _player)) _player.Body = body;
+			}
+			// The gun (D27): --gun=style/type picks it (default a Vietnam-era rifle).
+			if (_player.Body is not null || args.Contains("--guntest"))
+			{
+				_weapon = new Zone.Game.Player.Weapon { Name = "Weapon" };
+				_player.WeaponMount = _weapon;
+			}
 		}
 		if (_walkTest) _player.Autopilot = new Vector2(0, 1);
 		// --treetest (D25): 6 m from a lone tree near the start, facing its trunk.
@@ -202,6 +229,15 @@ public partial class Main : Node3D
 		}
 		AddChild(_player);
 		_player.GlobalPosition = new Vector3(v[0], _terrain!.HeightAt(v[0], v[1]) + 0.3f, v[1]);
+		if (_weapon is not null)
+		{
+			_player.Eye.AddChild(_weapon);
+			_weapon.Setup(_player, _player.Body?.IK);
+			var gun = (args.FirstOrDefault(a => a.StartsWith("--gun="))?["--gun=".Length..] ?? "vietnam/rifle").Split('/');
+			if (!_weapon.Equip(gun[0], gun.Length > 1 ? gun[1] : "rifle")) GD.PushWarning($"[weapon] no gun {string.Join('/', gun)}");
+			_weapon.AimHeld = args.Contains("--aim");
+		}
+
 		_player.FaceHeading(v.Length > 2 ? v[2] : 0);
 		// Colliders under the spawn now, not next frame.
 		_terrain.Focus(_player.GlobalPosition, _player.GlobalPosition);
@@ -238,6 +274,7 @@ public partial class Main : Node3D
 	public override void _PhysicsProcess(double delta)
 	{
 		if (_treeTest >= 0 && _player is not null) { TreeTest(delta); return; }
+		if (_gunTest && _player is not null && _weapon is not null) { GunTest(delta); return; }
 		if (!_walkTest || _player is null) return;
 		// --walktest: walk the autopilot over the bridge and check nothing went wrong on the way.
 		_walkTime += delta;
@@ -260,6 +297,34 @@ public partial class Main : Node3D
 		if (!crossed) failures.Add("did not cross the bridge");
 		GD.Print($"ZONE_WALK moved={moved:F0}m lowest={_walkLowest:F2}m crossed={crossed} at=({p.X:0},{p.Y:0.0},{p.Z:0}) " +
 				 $"colliders={_terrain.ColliderTiles} detail={_terrain.DetailTiles} result={(failures.Count == 0 ? "ok" : "FAIL " + string.Join("; ", failures))}");
+		GetTree().Quit(failures.Count == 0 ? 0 : 1);
+	}
+
+	/// <summary>
+	/// --guntest (D27): the rifle at the hip, then a shot at the ground ahead. The gun must sit ahead of and below the
+	/// eye, the right hand on its grip (when the body is there), and the shot must hit.
+	/// </summary>
+	private void GunTest(double delta)
+	{
+		_gunTime += (float)delta;
+		if (_gunTime < 1.0f) { _player!.SetPitch(-0.35f); return; }
+		var w = _weapon!;
+		var eye = _player!.Eye.GlobalTransform;
+		var muzzle = eye.AffineInverse() * w.Socket("SOCKET_Muzzle");
+		w.Fire();
+		var failures = new List<string>();
+		if (muzzle.Z > -0.15f) failures.Add($"muzzle not ahead of the eye (z {muzzle.Z:F2})");
+		if (muzzle.Y > 0) failures.Add($"muzzle above the eye at the hip (y {muzzle.Y:F2})");
+		if (w.LastHit is null) failures.Add("the shot hit nothing");
+		string hand = "nobody";
+		if (w.HandGap is { } d)
+		{
+			// Measured after the skeleton's modifiers ran (the IK): see Weapon.HandGap.
+			hand = $"{d:F3}m";
+			if (d > 0.04f) failures.Add($"right hand {d:F3} m from the grip");
+		}
+		GD.Print($"ZONE_GUN gun={w.Style}/{w.Type} muzzle=({muzzle.X:F2},{muzzle.Y:F2},{muzzle.Z:F2}) hand={hand} " +
+				 $"hit={(w.LastHit is { } h ? $"{(h - eye.Origin).Length():F1}m" : "none")} result={(failures.Count == 0 ? "ok" : "FAIL " + string.Join("; ", failures))}");
 		GetTree().Quit(failures.Count == 0 ? 0 : 1);
 	}
 

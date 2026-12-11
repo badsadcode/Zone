@@ -417,6 +417,49 @@ Tom: "Textures are still way too big", and asked for hue variety.
 - **Tested in the gate:** `--treetest` puts the player 6 m from a lone tree near the start, walks at it for 5 s, and
   checks they moved, stopped at the bark (0.91 m from a 0.79 m trunk's centre) and didn't pass through.
 
+## D26 — True first person: you are the chibi (Tom, 11 Dec 2026)
+Tom chose the true body over floating arms or a hybrid.
+- **The character model is the player's body** (`Game/src/Player/PlayerBody`): the first model in `content/characters`
+  (made with BadCharacters), loaded at runtime with `GltfDocument`. It stands at the player's feet, turned 180°:
+  BadCharacters models face +Z (the toes are at +Z, the right hand at −X).
+- **Clips follow the movement** (an `AnimationTree`): idle, walk, run, sprint, backwards, strafes, crouch, crouch-walk,
+  fall and swim cross-fade (0.2 s). The playback rate matches the feet to the ground speed, scaled with the height.
+  When armed, a second layer filtered to the spine, arms and head blends in `RifleAim`.
+- **The camera is in the head.** The chibi head is a big double-sided cube: from inside it you saw only its inside.
+  The drawn body is single-sided, so from inside the head every face of it points away and vanishes, and a
+  shadow-only copy with the original material keeps the whole shadow. The eye sits at the front of the head (0.13 m
+  forward at 1 m), not its middle, so looking down clears the collar and shows your chest, boots and shadow.
+- New switches: `--selfie` (a camera in front of the player, looking back), `--pitch=deg`, `--walk`.
+- **Cost:** body and gun together ~0.9 ms (≈100 fps at the start, ~109 without). The shadow copy is ~0.3 ms of it;
+  the gun casts no shadow (it barely shows under the eye, and its parts drawn into every cascade cost ~0.4 ms), and
+  the muzzle-flash light is hidden between shots (an enabled light costs its range even at zero energy).
+
+## D27 — Guns from BadGun, held by chibi hands (Tom, 11 Dec 2026)
+- **Arsenals.** BadGun is a pinned submodule (`extern/BadGun`, `f36a707`). `tools/guns/make_guns.cmd` builds it and
+  writes one faction arsenal per style Tom chose into `Game/assets/guns/<style>/`: `scrap` (BadGun's "survivor"),
+  `vietnam`, `ww2`, and `modern` with wear 0.7. Each arsenal has a pistol, SMG, rifle, shotgun, sniper and LMG
+  (24 guns, 8.6 MB), deterministic by seed, with a manifest of sockets, clips and optic.
+- **The gun hangs off the eye** (`Game/src/Player/Weapon`), as in any first-person game, so the view stays steady
+  while the body animates.
+  - It is drawn at **0.6× BadGun's real size** (`Weapon.GunScale`): a real 1 m rifle on a 1 m chibi was the
+    chibi's own height. A look knob.
+  - At the hip the trigger hand sits low and right, within a chibi arm's 0.21 m reach. Aiming (right mouse) slides
+    the gun's `SOCKET_ADS` to the eye.
+- **The hands go onto the gun** (`ArmsIK`, Riverborn's two-bone solver). The right hand reaches the grip exactly.
+  With chibi arms the left hand can't reach a long gun's support grip and stretches toward it.
+- **Firing** (left mouse): a hitscan ray from the eye (8 pellets for a shotgun), recoil on a spring (the gun pushes
+  back and tips up, the view climbs a little), the gun's own `Fire` clip, a muzzle flash light, a gunshot synthesized
+  in code (no sound assets yet), and a mark where it hit. Fire rate and full-auto come per type. R plays the
+  gun's `Reload` clip (no ammo yet). 1–6 pick the type, F7 the next arsenal.
+- **Sights.**
+  - Iron sights and red dots zoom 1.35×; you look through the real sight.
+  - A magnifying optic (the manifest's magnification: 3×, 4×, 8×) hides the gun when fully aimed and shows a scope
+    view instead (black ring, crosshair), at its magnification. The optic geometry closes the tube, so drawing
+    through it would need a second render.
+  - BadGun's glass comes opaque; it is drawn see-through.
+- **Tested in the gate:** `--guntest` checks that the muzzle is ahead of and below the eye at the hip, the right hand
+  is on the grip (0.000 m, measured on `skeleton_updated`, after the IK), and a shot at the ground hits.
+
 ## D9 — The atmosphere is built fresh
 The earlier projects' lighting and atmosphere code was deliberately not studied (Tom wants to see a fresh take).
 Their streaming, vegetation and simulation lessons are used freely.

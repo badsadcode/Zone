@@ -30,6 +30,8 @@ Or open `Game/project.godot` in Godot 4.8, press Build, then Run.
 
 In the game: **WASD** walk, **Shift** sprint, **Ctrl** crouch, **Space** jump, mouse to look (**Esc** frees the mouse,
 click to take it back), **F8** fly camera (hold right mouse to look, WASD/QE, Shift faster).
+**Left mouse** fires, **right mouse** aims, **1–6** pistol / SMG / rifle / shotgun / sniper / LMG, **F7** the next arsenal,
+**R** reload. `-- --gun=scrap/smg` starts with that gun; `-- --selfie` looks at yourself.
 **[** / **]** an hour back or forward, **P** pause the clock, **F5** next weather. **F6** starts a surge. `-- --time=17 --weather=storm` to
 start at a moment; `-- --perf` measures frame time. You start south of the
 southwestern bridge; `-- --start=x,z,heading` starts elsewhere. `-- --water=<id>` tries a water look from `content/water/water.json`;

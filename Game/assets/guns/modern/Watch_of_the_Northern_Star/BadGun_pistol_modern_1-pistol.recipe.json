@@ -1,0 +1,31 @@
+{
+  "generator": "BadGun",
+  "version": "0.1.0",
+  "archetype": "pistol",
+  "style": "modern",
+  "seed": "1-pistol",
+  "family": 1,
+  "params": {
+    "bulk": 0.33005866014864294,
+    "ornament": 0.04055624711327255,
+    "detail": 0.7430973001755774,
+    "smoothness": 0.7751881994307042,
+    "wear": 0.7
+  },
+  "paletteVariant": 0,
+  "palette": {
+    "Accent": "#c8501e",
+    "Trim": "#9d4a29"
+  },
+  "prefer": {
+    "frame": "magnum",
+    "grip": "block",
+    "muzzle": "compensator",
+    "underbarrel": "none",
+    "sight": "none"
+  },
+  "insignia": {
+    "shape": "shield",
+    "emblem": 6
+  }
+}

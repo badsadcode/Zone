@@ -1,0 +1,348 @@
+{
+  "name": "Watch of the Northern Star",
+  "style": "modern",
+  "seed": 1,
+  "color": "#c8501e",
+  "livery": "trim",
+  "insignia": {
+    "shape": "shield",
+    "emblem": 6
+  },
+  "paletteVariant": 0,
+  "params": {
+    "bulk": 0.33005866014864294,
+    "ornament": 0.04055624711327255,
+    "detail": 0.7430973001755774,
+    "smoothness": 0.7751881994307042,
+    "wear": 0.7
+  },
+  "doctrine": {
+    "pistol": {
+      "frame": "magnum",
+      "grip": "block",
+      "muzzle": "compensator",
+      "underbarrel": "none",
+      "sight": "none"
+    },
+    "longgun": {
+      "config": "standard",
+      "receiver": "battle",
+      "barrel": "heavy",
+      "handguard": "railed",
+      "muzzle": "flash",
+      "stock": "none",
+      "grip": "ergo",
+      "magazine": "pullloop",
+      "underbarrel": "bipodgrip",
+      "side": "none",
+      "bayonet": "none",
+      "sight": "magnifier"
+    }
+  },
+  "members": [
+    {
+      "archetype": "pistol",
+      "recipe": {
+        "archetype": "pistol",
+        "style": "modern",
+        "seed": "1-pistol",
+        "family": 1,
+        "params": {
+          "bulk": 0.33005866014864294,
+          "ornament": 0.04055624711327255,
+          "detail": 0.7430973001755774,
+          "smoothness": 0.7751881994307042,
+          "wear": 0.7
+        },
+        "paletteVariant": 0,
+        "palette": {
+          "Accent": "#c8501e",
+          "Trim": "#9d4a29"
+        },
+        "prefer": {
+          "frame": "magnum",
+          "grip": "block",
+          "muzzle": "compensator",
+          "underbarrel": "none",
+          "sight": "none"
+        },
+        "insignia": {
+          "shape": "shield",
+          "emblem": 6
+        }
+      },
+      "parts": {
+        "frame": "magnum",
+        "grip": "block",
+        "muzzle": "compensator",
+        "underbarrel": "none",
+        "sight": "none"
+      }
+    },
+    {
+      "archetype": "smg",
+      "recipe": {
+        "archetype": "smg",
+        "style": "modern",
+        "seed": "1-smg",
+        "family": 1,
+        "params": {
+          "bulk": 0.33005866014864294,
+          "ornament": 0.04055624711327255,
+          "detail": 0.7430973001755774,
+          "smoothness": 0.7751881994307042,
+          "wear": 0.7
+        },
+        "paletteVariant": 0,
+        "palette": {
+          "Accent": "#c8501e",
+          "Trim": "#9d4a29"
+        },
+        "prefer": {
+          "config": "standard",
+          "receiver": "battle",
+          "barrel": "heavy",
+          "handguard": "railed",
+          "muzzle": "flash",
+          "stock": "none",
+          "grip": "ergo",
+          "magazine": "pullloop",
+          "underbarrel": "bipodgrip",
+          "side": "none",
+          "bayonet": "none",
+          "sight": "magnifier"
+        },
+        "insignia": {
+          "shape": "shield",
+          "emblem": 6
+        }
+      },
+      "parts": {
+        "config": "standard",
+        "receiver": "battle",
+        "barrel": "heavy",
+        "handguard": "railed",
+        "muzzle": "flash",
+        "stock": "none",
+        "grip": "ergo",
+        "magazine": "pullloop",
+        "underbarrel": "bipodgrip",
+        "side": "none",
+        "bayonet": "none",
+        "sight": "magnifier"
+      }
+    },
+    {
+      "archetype": "rifle",
+      "recipe": {
+        "archetype": "rifle",
+        "style": "modern",
+        "seed": "1-rifle",
+        "family": 1,
+        "params": {
+          "bulk": 0.33005866014864294,
+          "ornament": 0.04055624711327255,
+          "detail": 0.7430973001755774,
+          "smoothness": 0.7751881994307042,
+          "wear": 0.7
+        },
+        "paletteVariant": 0,
+        "palette": {
+          "Accent": "#c8501e",
+          "Trim": "#9d4a29"
+        },
+        "prefer": {
+          "config": "standard",
+          "receiver": "battle",
+          "barrel": "heavy",
+          "handguard": "railed",
+          "muzzle": "flash",
+          "stock": "none",
+          "grip": "ergo",
+          "magazine": "pullloop",
+          "underbarrel": "bipodgrip",
+          "side": "none",
+          "bayonet": "none",
+          "sight": "magnifier"
+        },
+        "insignia": {
+          "shape": "shield",
+          "emblem": 6
+        }
+      },
+      "parts": {
+        "config": "standard",
+        "receiver": "battle",
+        "barrel": "heavy",
+        "handguard": "railed",
+        "muzzle": "flash",
+        "stock": "collapsible",
+        "grip": "ergo",
+        "magazine": "pullloop",
+        "underbarrel": "bipodgrip",
+        "side": "none",
+        "bayonet": "none",
+        "sight": "magnifier"
+      }
+    },
+    {
+      "archetype": "shotgun",
+      "recipe": {
+        "archetype": "shotgun",
+        "style": "modern",
+        "seed": "1-shotgun",
+        "family": 1,
+        "params": {
+          "bulk": 0.33005866014864294,
+          "ornament": 0.04055624711327255,
+          "detail": 0.7430973001755774,
+          "smoothness": 0.7751881994307042,
+          "wear": 0.7
+        },
+        "paletteVariant": 0,
+        "palette": {
+          "Accent": "#c8501e",
+          "Trim": "#9d4a29"
+        },
+        "prefer": {
+          "config": "standard",
+          "receiver": "battle",
+          "barrel": "heavy",
+          "handguard": "railed",
+          "muzzle": "flash",
+          "stock": "none",
+          "grip": "ergo",
+          "magazine": "pullloop",
+          "underbarrel": "bipodgrip",
+          "side": "none",
+          "bayonet": "none",
+          "sight": "magnifier"
+        },
+        "insignia": {
+          "shape": "shield",
+          "emblem": 6
+        }
+      },
+      "parts": {
+        "config": "standard",
+        "receiver": "battle",
+        "barrel": "heavy",
+        "handguard": "pump",
+        "muzzle": "none",
+        "stock": "none",
+        "grip": "ergo",
+        "magazine": "tube",
+        "underbarrel": "none",
+        "side": "none",
+        "bayonet": "none",
+        "sight": "magnifier"
+      }
+    },
+    {
+      "archetype": "sniper",
+      "recipe": {
+        "archetype": "sniper",
+        "style": "modern",
+        "seed": "1-sniper",
+        "family": 1,
+        "params": {
+          "bulk": 0.33005866014864294,
+          "ornament": 0.04055624711327255,
+          "detail": 0.7430973001755774,
+          "smoothness": 0.7751881994307042,
+          "wear": 0.7
+        },
+        "paletteVariant": 0,
+        "palette": {
+          "Accent": "#c8501e",
+          "Trim": "#9d4a29"
+        },
+        "prefer": {
+          "config": "standard",
+          "receiver": "battle",
+          "barrel": "heavy",
+          "handguard": "railed",
+          "muzzle": "flash",
+          "stock": "none",
+          "grip": "ergo",
+          "magazine": "pullloop",
+          "underbarrel": "bipodgrip",
+          "side": "none",
+          "bayonet": "none",
+          "sight": "magnifier"
+        },
+        "insignia": {
+          "shape": "shield",
+          "emblem": 6
+        }
+      },
+      "parts": {
+        "config": "standard",
+        "receiver": "angular",
+        "barrel": "heavy",
+        "handguard": "railed",
+        "muzzle": "compensator",
+        "stock": "none",
+        "grip": "ergo",
+        "magazine": "pullloop",
+        "underbarrel": "none",
+        "side": "none",
+        "bayonet": "none",
+        "sight": "longrange"
+      }
+    },
+    {
+      "archetype": "lmg",
+      "recipe": {
+        "archetype": "lmg",
+        "style": "modern",
+        "seed": "1-lmg",
+        "family": 1,
+        "params": {
+          "bulk": 0.33005866014864294,
+          "ornament": 0.04055624711327255,
+          "detail": 0.7430973001755774,
+          "smoothness": 0.7751881994307042,
+          "wear": 0.7
+        },
+        "paletteVariant": 0,
+        "palette": {
+          "Accent": "#c8501e",
+          "Trim": "#9d4a29"
+        },
+        "prefer": {
+          "config": "standard",
+          "receiver": "battle",
+          "barrel": "heavy",
+          "handguard": "railed",
+          "muzzle": "flash",
+          "stock": "none",
+          "grip": "ergo",
+          "magazine": "pullloop",
+          "underbarrel": "bipodgrip",
+          "side": "none",
+          "bayonet": "none",
+          "sight": "magnifier"
+        },
+        "insignia": {
+          "shape": "shield",
+          "emblem": 6
+        }
+      },
+      "parts": {
+        "config": "standard",
+        "receiver": "battle",
+        "barrel": "heavy",
+        "handguard": "railed",
+        "muzzle": "birdcage",
+        "stock": "fixed",
+        "grip": "ergo",
+        "magazine": "extended",
+        "underbarrel": "none",
+        "side": "none",
+        "bayonet": "none",
+        "sight": "magnifier"
+      }
+    }
+  ]
+}

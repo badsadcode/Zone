@@ -14,6 +14,8 @@ Where borrowed code and assets come from. One row per thing taken; add the row i
 | BadBuilding library (`extern/BadBuilding`, git submodule; the baker uses `BadBuilding.Core`) | [badsadcode/BadBuilding](https://github.com/badsadcode/BadBuilding) | `4f61a3b` | none (used as is; improvements go upstream, D6) | Bad Ideas Works |
 | River water shader (`Game/shaders/river.gdshader`) | Tom's River ([badsadcode/river](https://github.com/badsadcode/river), `Game/Shaders/River.gdshader`), via Riverborn | `719efe6` | `world_origin` a plain uniform; an added sky-colour reflection term (D22) | Bad Ideas Works |
 | Procedural water textures (`Game/src/World/WaterTextures.cs`) | Tom's River (`Game/World/ProceduralTextures.cs`), via Riverborn | `719efe6` | namespace only | Bad Ideas Works |
+| Two-bone arm IK (`Game/src/Player/ArmsIK.cs`) | Riverborn (`Game/Canoe/PaddlerIK.cs`) | `effec85` | the paddle's chest twist left out; each hand optional (D27) | Bad Ideas Works |
+| BadGun generator (`extern/BadGun`, git submodule) and the guns it makes (`Game/assets/guns`, by `tools/guns/make_guns.cmd`) | [badsadcode/BadGun](https://github.com/badsadcode/BadGun) | `f36a707` | none (used as is; generated assets committed) | MIT |
 
 ## Planned (not yet brought in)
 

@@ -17,6 +17,9 @@ public partial class PlayerController : CharacterBody3D
     public float CrouchHeight { get; private set; } = 0.70f;
     public float Radius { get; private set; } = 0.22f;
     public float EyeBelowTop { get; private set; } = 0.14f;
+    /// <summary>The eye sits at the front of the (big, chibi) head, not its middle: looking down then clears the
+    /// collar and shows your body (D26).</summary>
+    public float EyeForward { get; private set; } = 0.13f;
     public float WalkSpeed { get; private set; } = 3.0f;
     public float SprintSpeed { get; private set; } = 5.5f;
     public float CrouchSpeed { get; private set; } = 1.4f;
@@ -31,6 +34,7 @@ public partial class PlayerController : CharacterBody3D
         float h = (float)m.Height, k = h / 1.0f;
         Height = h;
         EyeBelowTop = (float)(m.Height - m.Eye);
+        EyeForward = 0.13f * (float)m.Height;
         CrouchHeight = 0.70f * h;
         Radius = Mathf.Clamp((float)m.ShoulderHalfWidth + 0.09f * h, 0.12f, 0.5f);
         WalkSpeed = 3.0f * k; SprintSpeed = 5.5f * k; CrouchSpeed = 1.4f * k; SwimSpeed = 1.8f * k;
@@ -44,6 +48,19 @@ public partial class PlayerController : CharacterBody3D
     /// <summary>Movement input (x right, y forward, each -1..1) used instead of the keyboard when set.</summary>
     public Vector2? Autopilot { get; set; }
     public bool Swimming { get; private set; }
+    public bool Crouching => _crouching;
+    /// <summary>Sets the look's pitch (radians, up positive), as the mouse would.</summary>
+    public void SetPitch(float radians)
+    {
+        _pitch = Mathf.Clamp(radians, -1.5f, 1.5f);
+        Eye.Rotation = new Vector3(_pitch, 0, 0);
+    }
+    /// <summary>The player's own body (D26), when a character model was found.</summary>
+    public PlayerBody? Body { get; set; }
+    /// <summary>The gun on the eye (D27), set before the player enters the tree.</summary>
+    public Weapon? WeaponMount { get; set; }
+    /// <summary>The look's pitch (radians, up positive).</summary>
+    public float Pitch => _pitch;
     public Camera3D Eye { get; private set; } = null!;
 
     private CollisionShape3D _shape = null!;
@@ -57,7 +74,7 @@ public partial class PlayerController : CharacterBody3D
         _capsule = new CapsuleShape3D { Radius = Radius, Height = Height };
         _shape = new CollisionShape3D { Shape = _capsule, Position = new Vector3(0, Height / 2, 0) };
         AddChild(_shape);
-        Eye = new Camera3D { Position = new Vector3(0, Height - EyeBelowTop, 0), Near = 0.05f, Far = 20000f, Fov = 75 };
+        Eye = new Camera3D { Position = new Vector3(0, Height - EyeBelowTop, -EyeForward), Near = 0.03f, Far = 20000f, Fov = 75 };
         AddChild(Eye);
         FloorMaxAngle = Mathf.DegToRad(46);
         FloorSnapLength = 0.6f;
@@ -158,7 +175,7 @@ public partial class PlayerController : CharacterBody3D
         float h = want ? CrouchHeight : Height;
         _capsule.Height = h;
         _shape.Position = new Vector3(0, h / 2, 0);
-        Eye.Position = new Vector3(0, h - EyeBelowTop, 0);
+        Eye.Position = new Vector3(0, h - EyeBelowTop, -EyeForward);
     }
 }
 

@@ -1,0 +1,496 @@
+{
+  "noor_interchange": "0.4",
+  "id": "8af31d1f-d2bd-52c7-b898-6b4102d3e4d4",
+  "name": "BadGun_smg_modern_1-smg",
+  "kind": "prop",
+  "generator": {
+    "tool": "BadGun",
+    "version": "0.1.0",
+    "determinism": "same_platform"
+  },
+  "recipe": {
+    "file": "BadGun_smg_modern_1-smg.recipe.json",
+    "seed": 5834701054347232
+  },
+  "created": "2026-12-11T10:07:44.802Z",
+  "space": {
+    "up": "+Y",
+    "forward": "+Z",
+    "handedness": "right",
+    "units": "meters"
+  },
+  "bounds": {
+    "min": [
+      -0.0272,
+      -0.179,
+      -0.0504
+    ],
+    "max": [
+      0.0529,
+      0.1414,
+      0.4305
+    ]
+  },
+  "files": [
+    {
+      "path": "BadGun_smg_modern_1-smg.glb",
+      "role": "model"
+    },
+    {
+      "path": "BadGun_smg_modern_1-smg.recipe.json",
+      "role": "recipe"
+    },
+    {
+      "path": "BadGun_smg_modern_1-smg.json",
+      "role": "other"
+    }
+  ],
+  "collision": "generated",
+  "markers": {
+    "socket": 13
+  },
+  "tags": [
+    "weapon",
+    "modern",
+    "smg"
+  ],
+  "license": {
+    "spdx": "MIT",
+    "author": "Bad Ideas Works",
+    "attribution": ""
+  },
+  "validation": {
+    "gltf_validator": "not_run"
+  },
+  "badgun": {
+    "kind": "weapon",
+    "seed": "1-smg",
+    "pivot": "SOCKET_Hand_Grip (trigger hand on the grip)",
+    "weapon": {
+      "family": "smg",
+      "action": "auto",
+      "feed": {
+        "type": "box",
+        "capacity": 35,
+        "ammo": "pistol_9",
+        "detachable": true,
+        "magazine": "pistol_9_box_35"
+      },
+      "sights": {
+        "kind": "scope",
+        "magnification": 3
+      },
+      "mounts": {
+        "optic": "rail",
+        "muzzle": "thread",
+        "side": "rail",
+        "underbarrel": "rail",
+        "bayonet": "none"
+      },
+      "length": 0.4809,
+      "closest": {
+        "family": "smg",
+        "action": "auto",
+        "feed_type": "box",
+        "sights_kind": "scope"
+      },
+      "measure": {
+        "bore": 0.0064,
+        "muzzle_od": 0.0142,
+        "receiver_width": 0.0447,
+        "handguard_height": 0.0441,
+        "top_rail": {
+          "from": [
+            0,
+            0.0919,
+            -0.0131
+          ],
+          "to": [
+            0,
+            0.0919,
+            0.2239
+          ]
+        }
+      }
+    },
+    "sockets": [
+      {
+        "name": "SOCKET_Muzzle",
+        "position": [
+          0,
+          0.0523,
+          0.4305
+        ],
+        "forward": [
+          0,
+          0,
+          1
+        ],
+        "slot": "muzzle",
+        "accepts": []
+      },
+      {
+        "name": "SOCKET_Shoulder",
+        "position": [
+          0,
+          0.054,
+          -0.0311
+        ],
+        "forward": [
+          0,
+          0,
+          -1
+        ],
+        "slot": "shoulder",
+        "accepts": []
+      },
+      {
+        "name": "SOCKET_Optic",
+        "position": [
+          0,
+          0.0919,
+          0.1182
+        ],
+        "forward": [
+          0,
+          0,
+          1
+        ],
+        "slot": "optic",
+        "accepts": [
+          "weapon.attachment"
+        ],
+        "mount": "rail"
+      },
+      {
+        "name": "SOCKET_Optic_Rear",
+        "position": [
+          0,
+          0.1229,
+          0.0476
+        ],
+        "forward": [
+          0,
+          0,
+          1
+        ],
+        "slot": "optic_rear",
+        "accepts": []
+      },
+      {
+        "name": "SOCKET_ADS",
+        "position": [
+          0,
+          0.1229,
+          -0.0224
+        ],
+        "forward": [
+          0,
+          0,
+          1
+        ],
+        "slot": "ads",
+        "accepts": []
+      },
+      {
+        "name": "SOCKET_Hand_Grip",
+        "position": [
+          0,
+          0,
+          0
+        ],
+        "forward": [
+          0,
+          0,
+          1
+        ],
+        "slot": "hand_grip",
+        "accepts": []
+      },
+      {
+        "name": "SOCKET_Hand_Support",
+        "position": [
+          0,
+          0.0146,
+          0.2773
+        ],
+        "forward": [
+          0,
+          0,
+          1
+        ],
+        "slot": "hand_support",
+        "accepts": []
+      },
+      {
+        "name": "SOCKET_Underbarrel",
+        "position": [
+          0,
+          0.0302,
+          0.2773
+        ],
+        "forward": [
+          0,
+          0,
+          1
+        ],
+        "slot": "underbarrel",
+        "accepts": [
+          "weapon.attachment"
+        ],
+        "mount": "rail"
+      },
+      {
+        "name": "SOCKET_Side",
+        "position": [
+          -0.022,
+          0.0523,
+          0.2658
+        ],
+        "forward": [
+          0,
+          0,
+          1
+        ],
+        "slot": "side",
+        "accepts": [
+          "weapon.attachment"
+        ],
+        "mount": "rail"
+      },
+      {
+        "name": "SOCKET_Barrel_End",
+        "position": [
+          0,
+          0.0523,
+          0.3675
+        ],
+        "forward": [
+          0,
+          0,
+          1
+        ],
+        "slot": "muzzle",
+        "accepts": [
+          "weapon.attachment"
+        ],
+        "mount": "thread"
+      },
+      {
+        "name": "SOCKET_Bayonet",
+        "position": [
+          0,
+          0.0451,
+          0.2825
+        ],
+        "forward": [
+          0,
+          0,
+          1
+        ],
+        "slot": "bayonet",
+        "accepts": [],
+        "mount": "none"
+      },
+      {
+        "name": "SOCKET_Magazine",
+        "position": [
+          0,
+          0.0236,
+          0.1172
+        ],
+        "forward": [
+          0,
+          -1,
+          0
+        ],
+        "slot": "magazine",
+        "accepts": [
+          "weapon.magazine"
+        ]
+      },
+      {
+        "name": "SOCKET_Eject",
+        "position": [
+          -0.0264,
+          0.0563,
+          0.1182
+        ],
+        "forward": [
+          -1,
+          0.3,
+          -0.2
+        ],
+        "slot": "eject",
+        "accepts": []
+      }
+    ],
+    "parts": [
+      {
+        "name": "Receiver",
+        "kind": "receiver",
+        "variant": "battle",
+        "finish": "metal",
+        "finishByMaterial": {
+          "MAT_Body": "metal",
+          "MAT_Trim": "metal",
+          "MAT_Detail": "metal",
+          "MAT_Barrel": "metal",
+          "MAT_Accent": "polymer"
+        }
+      },
+      {
+        "name": "ChargingHandle",
+        "kind": "charging_handle",
+        "variant": "side-knob",
+        "finish": "polymer",
+        "finishByMaterial": {
+          "MAT_Detail": "metal",
+          "MAT_Grip": "polymer"
+        }
+      },
+      {
+        "name": "Trigger",
+        "kind": "trigger",
+        "variant": "blade",
+        "finish": "metal",
+        "finishByMaterial": {
+          "MAT_Detail": "metal"
+        }
+      },
+      {
+        "name": "Barrel",
+        "kind": "barrel",
+        "variant": "heavy",
+        "finish": "metal",
+        "finishByMaterial": {
+          "MAT_Barrel": "metal",
+          "MAT_Detail": "metal"
+        }
+      },
+      {
+        "name": "Handguard",
+        "kind": "handguard",
+        "variant": "railed",
+        "finish": "metal",
+        "finishByMaterial": {
+          "MAT_Body": "metal",
+          "MAT_Detail": "metal",
+          "MAT_Trim": "metal",
+          "MAT_Accent": "polymer"
+        }
+      },
+      {
+        "name": "Muzzle",
+        "kind": "muzzle",
+        "variant": "flash",
+        "finish": "metal",
+        "finishByMaterial": {
+          "MAT_Barrel": "metal"
+        }
+      },
+      {
+        "name": "Stock",
+        "kind": "stock",
+        "variant": "none",
+        "finish": "metal",
+        "finishByMaterial": {
+          "MAT_Detail": "metal"
+        }
+      },
+      {
+        "name": "Grip",
+        "kind": "grip",
+        "variant": "ergo",
+        "finish": "polymer",
+        "finishByMaterial": {
+          "MAT_Grip": "polymer",
+          "MAT_Accent": "polymer"
+        }
+      },
+      {
+        "name": "Magazine",
+        "kind": "magazine",
+        "variant": "pullloop",
+        "finish": "polymer",
+        "finishByMaterial": {
+          "MAT_Magazine": "polymer",
+          "MAT_Detail": "metal",
+          "MAT_Accent": "polymer"
+        }
+      },
+      {
+        "name": "Underbarrel",
+        "kind": "underbarrel",
+        "variant": "bipodgrip",
+        "finish": "polymer",
+        "finishByMaterial": {
+          "MAT_Detail": "metal",
+          "MAT_Trim": "metal",
+          "MAT_Grip": "polymer",
+          "MAT_Accent": "polymer"
+        }
+      },
+      {
+        "name": "Optic",
+        "kind": "optic",
+        "variant": "magnifier",
+        "role": "factory_scope",
+        "reticle": "scope",
+        "magnification": 3,
+        "finish": "metal",
+        "finishByMaterial": {
+          "MAT_Detail": "metal",
+          "MAT_Sight": "metal",
+          "MAT_Glass": "metal",
+          "MAT_Emissive": "metal",
+          "MAT_Trim": "metal",
+          "MAT_Grip": "polymer",
+          "MAT_Accent": "polymer"
+        }
+      }
+    ],
+    "materials": [
+      {
+        "name": "MAT_Body",
+        "finish": "metal"
+      },
+      {
+        "name": "MAT_Barrel",
+        "finish": "metal"
+      },
+      {
+        "name": "MAT_Grip",
+        "finish": "polymer"
+      },
+      {
+        "name": "MAT_Magazine",
+        "finish": "polymer"
+      },
+      {
+        "name": "MAT_Sight",
+        "finish": "metal"
+      },
+      {
+        "name": "MAT_Trim",
+        "finish": "metal"
+      },
+      {
+        "name": "MAT_Accent",
+        "finish": "polymer"
+      },
+      {
+        "name": "MAT_Detail",
+        "finish": "metal"
+      },
+      {
+        "name": "MAT_Glass",
+        "finish": "metal"
+      },
+      {
+        "name": "MAT_Emissive",
+        "finish": "metal"
+      }
+    ]
+  }
+}

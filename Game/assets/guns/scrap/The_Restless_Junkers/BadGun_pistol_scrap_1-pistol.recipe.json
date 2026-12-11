@@ -1,0 +1,30 @@
+{
+  "generator": "BadGun",
+  "version": "0.1.0",
+  "archetype": "pistol",
+  "style": "scrap",
+  "seed": "1-pistol",
+  "family": 1,
+  "params": {
+    "bulk": 0.45009776691440495,
+    "ornament": 0.054074996151030064,
+    "detail": 0.9288716252194718,
+    "smoothness": 0.5565793490037322,
+    "wear": 0.8271432960755192
+  },
+  "paletteVariant": 3,
+  "palette": {
+    "Accent": "#3b7a9a"
+  },
+  "prefer": {
+    "frame": "nailgun",
+    "grip": "block",
+    "muzzle": "none",
+    "underbarrel": "none",
+    "sight": "none"
+  },
+  "insignia": {
+    "shape": "shield",
+    "emblem": 3
+  }
+}

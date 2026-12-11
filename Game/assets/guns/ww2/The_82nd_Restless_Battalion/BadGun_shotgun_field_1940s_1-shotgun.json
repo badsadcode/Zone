@@ -1,0 +1,776 @@
+{
+  "generator": "BadGun",
+  "version": "0.1.0",
+  "name": "BadGun_shotgun_field_1940s_1-shotgun",
+  "recipe": {
+    "archetype": "shotgun",
+    "style": "ww2",
+    "seed": "1-shotgun",
+    "family": 1,
+    "params": {
+      "bulk": 0.3850684368400834,
+      "ornament": 0.054074996151030064,
+      "detail": 0.6502101376536302,
+      "smoothness": 0.8189852492883801,
+      "wear": 0.4463495965115726
+    },
+    "paletteVariant": 2,
+    "palette": {
+      "Accent": "#7a2a1d"
+    },
+    "prefer": {
+      "config": "standard",
+      "receiver": "stamped",
+      "barrel": "finned",
+      "handguard": "jacket",
+      "muzzle": "none",
+      "stock": "wire",
+      "grip": "polymer",
+      "magazine": "curved",
+      "underbarrel": "none",
+      "side": "none",
+      "bayonet": "none",
+      "sight": "scope"
+    },
+    "insignia": {
+      "shape": "triangle",
+      "emblem": 5
+    }
+  },
+  "resolved": {
+    "params": {
+      "length": 0.524,
+      "bulk": 0.385,
+      "ornament": 0.054,
+      "detail": 0.65,
+      "smoothness": 0.819,
+      "wear": 0.446
+    },
+    "parts": {
+      "config": "standard",
+      "receiver": "stamped",
+      "barrel": "plain",
+      "handguard": "pump",
+      "muzzle": "none",
+      "stock": "classic",
+      "grip": "polymer",
+      "magazine": "tube",
+      "underbarrel": "none",
+      "side": "none",
+      "bayonet": "none",
+      "sight": "irons"
+    },
+    "palette": "Field Grey"
+  },
+  "conventions": {
+    "units": "meters",
+    "up": "+Y",
+    "forward": "+Z (muzzle direction)",
+    "left": "+X (the ejection port is on the right, -X)",
+    "origin": "Trigger hand on the pistol grip (SOCKET_Hand_Grip)",
+    "uv": "Two UV sets. Tiling: a physical unwrap, 1 UV unit = 0.25 m, for tiling textures and trim sheets (islands may overlap). Atlas: every surface packed once into the 0..1 square with uniform texel density and no overlaps, for hand painting, baking and unique texture sets. See \"uv\" for which set is which.",
+    "materials": "One shared material per semantic slot (MAT_<Slot>); names are stable across regenerations",
+    "sockets": "Empty nodes named SOCKET_*; their +Z axis is the socket forward direction"
+  },
+  "materials": [
+    {
+      "name": "MAT_Body",
+      "slot": "Body",
+      "def": {
+        "label": "field-grey paint",
+        "color": "#54574b",
+        "metallic": 0.4,
+        "roughness": 0.7401714636860415
+      },
+      "finish": "metal"
+    },
+    {
+      "name": "MAT_Barrel",
+      "slot": "Barrel",
+      "def": {
+        "label": "blued steel",
+        "color": "#2a2d30",
+        "metallic": 0.9,
+        "roughness": 0.48034292737208306
+      },
+      "finish": "metal"
+    },
+    {
+      "name": "MAT_Grip",
+      "slot": "Grip",
+      "def": {
+        "label": "walnut",
+        "color": "#5e3b27",
+        "metallic": 0,
+        "roughness": 0.5669524394767359
+      },
+      "finish": "wood"
+    },
+    {
+      "name": "MAT_Stock",
+      "slot": "Stock",
+      "def": {
+        "label": "laminated beech",
+        "color": "#7b4e30",
+        "metallic": 0,
+        "roughness": 0.6102571955290623
+      },
+      "finish": "wood"
+    },
+    {
+      "name": "MAT_Trim",
+      "slot": "Trim",
+      "def": {
+        "label": "brass",
+        "color": "#ae8a41",
+        "metallic": 1,
+        "roughness": 0.43703817131975664
+      },
+      "finish": "metal"
+    },
+    {
+      "name": "MAT_Accent",
+      "slot": "Accent",
+      "def": {
+        "label": "leather sling",
+        "color": "#7a2a1d",
+        "metallic": 0,
+        "roughness": 0.6535619515813886
+      },
+      "finish": "furniture"
+    },
+    {
+      "name": "MAT_Detail",
+      "slot": "Detail",
+      "def": {
+        "label": "dark steel",
+        "color": "#222223",
+        "metallic": 0.9,
+        "roughness": 0.5669524394767359
+      },
+      "finish": "metal"
+    }
+  ],
+  "components": [
+    {
+      "name": "Receiver",
+      "kind": "receiver",
+      "variant": "stamped",
+      "parent": null,
+      "pivot": [
+        0,
+        0.0568,
+        0.0867
+      ],
+      "materials": [
+        "MAT_Body",
+        "MAT_Trim",
+        "MAT_Detail",
+        "MAT_Accent"
+      ],
+      "triangles": 1300
+    },
+    {
+      "name": "ChargingHandle",
+      "kind": "charging_handle",
+      "variant": "knob",
+      "parent": "Receiver",
+      "pivot": [
+        -0.0258,
+        0.0651,
+        0.1982
+      ],
+      "motion": {
+        "type": "translate",
+        "axis": [
+          0,
+          0,
+          -1
+        ],
+        "range": [
+          0,
+          0.08
+        ],
+        "purpose": "charge"
+      },
+      "materials": [
+        "MAT_Detail"
+      ],
+      "triangles": 80
+    },
+    {
+      "name": "Trigger",
+      "kind": "trigger",
+      "variant": "blade",
+      "parent": "Receiver",
+      "pivot": [
+        0,
+        0.0276,
+        0.0538
+      ],
+      "motion": {
+        "type": "rotate",
+        "axis": [
+          1,
+          0,
+          0
+        ],
+        "range": [
+          0,
+          0.3
+        ],
+        "purpose": "fire"
+      },
+      "materials": [
+        "MAT_Detail"
+      ],
+      "triangles": 44
+    },
+    {
+      "name": "Barrel",
+      "kind": "barrel",
+      "variant": "plain",
+      "parent": "Receiver",
+      "pivot": [
+        0,
+        0.0568,
+        0.2282
+      ],
+      "materials": [
+        "MAT_Barrel"
+      ],
+      "triangles": 104
+    },
+    {
+      "name": "Handguard",
+      "kind": "handguard",
+      "variant": "pump",
+      "parent": "Receiver",
+      "pivot": [
+        0,
+        0.0568,
+        0.2732
+      ],
+      "motion": {
+        "type": "translate",
+        "axis": [
+          0,
+          0,
+          -1
+        ],
+        "range": [
+          0,
+          0.08
+        ],
+        "purpose": "pump"
+      },
+      "materials": [
+        "MAT_Stock"
+      ],
+      "triangles": 532
+    },
+    {
+      "name": "Stock",
+      "kind": "stock",
+      "variant": "classic",
+      "parent": "Receiver",
+      "pivot": [
+        0,
+        0.0568,
+        -0.0413
+      ],
+      "materials": [
+        "MAT_Stock",
+        "MAT_Trim"
+      ],
+      "triangles": 264
+    },
+    {
+      "name": "Grip",
+      "kind": "grip",
+      "variant": "polymer",
+      "parent": "Receiver",
+      "pivot": [
+        0,
+        0.0276,
+        0.0278
+      ],
+      "materials": [
+        "MAT_Grip"
+      ],
+      "triangles": 164
+    },
+    {
+      "name": "Magazine",
+      "kind": "magazine",
+      "variant": "tube",
+      "parent": "Receiver",
+      "pivot": [
+        0,
+        0.0329,
+        0.2382
+      ],
+      "materials": [
+        "MAT_Barrel",
+        "MAT_Trim",
+        "MAT_Detail"
+      ],
+      "triangles": 242
+    },
+    {
+      "name": "Optic",
+      "kind": "optic",
+      "variant": "irons",
+      "parent": "Receiver",
+      "pivot": [
+        0,
+        0.0831,
+        0.1215
+      ],
+      "materials": [
+        "MAT_Detail"
+      ],
+      "triangles": 260
+    },
+    {
+      "name": "FrontSight",
+      "kind": "sight",
+      "variant": "bead",
+      "parent": "Barrel",
+      "pivot": [
+        0,
+        0.0669,
+        0.6049
+      ],
+      "materials": [
+        "MAT_Trim"
+      ],
+      "triangles": 48
+    },
+    {
+      "name": "HeatShield",
+      "kind": "heat_shield",
+      "variant": "perforated",
+      "parent": "Barrel",
+      "pivot": [
+        0,
+        0.0669,
+        0.4432
+      ],
+      "materials": [
+        "MAT_Body",
+        "MAT_Detail"
+      ],
+      "triangles": 404
+    }
+  ],
+  "sockets": [
+    {
+      "name": "SOCKET_Muzzle",
+      "parent": "Muzzle",
+      "position": [
+        0,
+        0.0568,
+        0.6169
+      ],
+      "forward": [
+        0,
+        0,
+        1
+      ],
+      "description": "Muzzle tip: projectiles, flashes, tracers."
+    },
+    {
+      "name": "SOCKET_Shoulder",
+      "parent": "Stock",
+      "position": [
+        0,
+        0.0063,
+        -0.3645
+      ],
+      "forward": [
+        0,
+        0,
+        -1
+      ],
+      "description": "Butt of the stock, where it meets the shoulder."
+    },
+    {
+      "name": "SOCKET_Optic",
+      "parent": "Receiver",
+      "position": [
+        0,
+        0.0831,
+        0.1215
+      ],
+      "forward": [
+        0,
+        0,
+        1
+      ],
+      "description": "Optic mount point on top of the weapon."
+    },
+    {
+      "name": "SOCKET_Optic_Rear",
+      "parent": "Optic",
+      "position": [
+        0,
+        0.0991,
+        -0.0133
+      ],
+      "forward": [
+        0,
+        0,
+        1
+      ],
+      "description": "Rear lens of the optic (or rear sight aperture) on the sight line; its distance to SOCKET_ADS is the eye relief."
+    },
+    {
+      "name": "SOCKET_ADS",
+      "parent": "Receiver",
+      "position": [
+        0,
+        0.0991,
+        -0.0833
+      ],
+      "forward": [
+        0,
+        0,
+        1
+      ],
+      "description": "Eye position when aiming down sights (place the camera here)."
+    },
+    {
+      "name": "SOCKET_Hand_Grip",
+      "parent": "Grip",
+      "position": [
+        0,
+        0,
+        0
+      ],
+      "forward": [
+        0,
+        0,
+        1
+      ],
+      "description": "Trigger hand on the pistol grip."
+    },
+    {
+      "name": "SOCKET_Hand_Support",
+      "parent": "Handguard",
+      "position": [
+        0,
+        0.0161,
+        0.3612
+      ],
+      "forward": [
+        0,
+        0,
+        1
+      ],
+      "description": "Support hand on the pump."
+    },
+    {
+      "name": "SOCKET_Underbarrel",
+      "parent": "Handguard",
+      "position": [
+        0,
+        0.0281,
+        0.3532
+      ],
+      "forward": [
+        0,
+        0,
+        1
+      ],
+      "description": "Underbarrel attachment mount (grip, launcher). Attachments hang down from here."
+    },
+    {
+      "name": "SOCKET_Side",
+      "parent": "Handguard",
+      "position": [
+        -0.0286,
+        0.0568,
+        0.3782
+      ],
+      "forward": [
+        0,
+        0,
+        1
+      ],
+      "description": "Right-side rail mount (light, laser). Side attachments are built already turned to this side."
+    },
+    {
+      "name": "SOCKET_Barrel_End",
+      "parent": "Barrel",
+      "position": [
+        0,
+        0.0568,
+        0.6169
+      ],
+      "forward": [
+        0,
+        0,
+        1
+      ],
+      "description": "Bare barrel tip: muzzle devices screw on here."
+    },
+    {
+      "name": "SOCKET_Bayonet",
+      "parent": "Barrel",
+      "position": [
+        0,
+        0.0223,
+        0.5319
+      ],
+      "forward": [
+        0,
+        0,
+        1
+      ],
+      "description": "Bayonet lug under the barrel: bayonets snap on here, blade toward +Z."
+    },
+    {
+      "name": "SOCKET_Magazine",
+      "parent": "Receiver",
+      "position": [
+        0,
+        0.0236,
+        0.1174
+      ],
+      "forward": [
+        0,
+        -1,
+        0
+      ],
+      "description": "Loading port: shells go in here."
+    },
+    {
+      "name": "SOCKET_Eject",
+      "parent": "Receiver",
+      "position": [
+        -0.0298,
+        0.0608,
+        0.1215
+      ],
+      "forward": [
+        -1,
+        0.3,
+        -0.2
+      ],
+      "description": "Ejection port on the right side: shell casings / heat vents."
+    }
+  ],
+  "bounds": {
+    "min": [
+      -0.0438,
+      -0.07,
+      -0.3645
+    ],
+    "max": [
+      0.05,
+      0.1041,
+      0.6169
+    ],
+    "size": [
+      0.0937,
+      0.1742,
+      0.9814
+    ]
+  },
+  "collision": {
+    "type": "box",
+    "center": [
+      0.0031,
+      0.0171,
+      0.1262
+    ],
+    "size": [
+      0.0937,
+      0.1742,
+      0.9814
+    ]
+  },
+  "uv": {
+    "tiling": "TEXCOORD_0",
+    "atlas": "TEXCOORD_1",
+    "charts": 882,
+    "coverage": 0.683,
+    "texelsPerMeter": {
+      "1024": 1299,
+      "2048": 2599
+    },
+    "padding": 4
+  },
+  "animations": [
+    {
+      "name": "Fire",
+      "description": "Pull the trigger and fire one shot.",
+      "duration": 0.32,
+      "events": {
+        "shot": 0.06
+      },
+      "parts": [
+        "Trigger"
+      ]
+    },
+    {
+      "name": "Cycle",
+      "description": "Rack the pump.",
+      "duration": 0.46,
+      "events": {
+        "back": 0.2,
+        "forward": 0.36
+      },
+      "parts": [
+        "Handguard"
+      ]
+    }
+  ],
+  "stats": {
+    "triangles": 3442,
+    "vertices": 5206,
+    "meshes": 11,
+    "primitives": 18,
+    "materials": 7
+  },
+  "loadout": {
+    "capacity": 7,
+    "slots": [
+      {
+        "slot": "optic",
+        "variant": "irons",
+        "socket": "SOCKET_Optic",
+        "fixed": true,
+        "stats": {
+          "magnification": 1,
+          "adsTime": 1,
+          "sway": 1
+        }
+      },
+      {
+        "slot": "muzzle",
+        "variant": "none",
+        "socket": "SOCKET_Barrel_End",
+        "fixed": true,
+        "stats": {
+          "suppressed": false,
+          "recoil": 1,
+          "flash": 1
+        }
+      },
+      {
+        "slot": "underbarrel",
+        "variant": "none",
+        "socket": "SOCKET_Underbarrel",
+        "fixed": false,
+        "stats": {
+          "recoil": 1,
+          "adsTime": 1
+        }
+      },
+      {
+        "slot": "side",
+        "variant": "none",
+        "socket": "SOCKET_Side",
+        "fixed": false,
+        "stats": {
+          "light": false,
+          "laser": false,
+          "hipSpread": 1
+        }
+      },
+      {
+        "slot": "bayonet",
+        "variant": "none",
+        "socket": "SOCKET_Bayonet",
+        "fixed": false,
+        "stats": {
+          "reach": 0,
+          "damage": 0,
+          "mobility": 1
+        }
+      },
+      {
+        "slot": "magazine",
+        "variant": "tube",
+        "socket": "SOCKET_Magazine",
+        "fixed": true,
+        "stats": {
+          "capacity": 7,
+          "reloadTime": 0.45,
+          "mobility": 1,
+          "reload": "single"
+        }
+      }
+    ],
+    "note": "Suggested gameplay stats, a starting point to tune. Multipliers are relative to the bare weapon (1 = unchanged); times in seconds, reach in meters, damage on a 100 hp scale."
+  },
+  "measure": {
+    "bore": 0.0091,
+    "muzzle_od": 0.0203,
+    "receiver_width": 0.0515,
+    "handguard_height": 0.0573,
+    "top_rail": {
+      "from": [
+        0,
+        0.0831,
+        -0.0233
+      ],
+      "to": [
+        0,
+        0.0831,
+        0.2382
+      ]
+    }
+  },
+  "interchange": {
+    "kind": "weapon",
+    "weapon": {
+      "family": "shotgun",
+      "action": "pump",
+      "feed": {
+        "type": "tube",
+        "capacity": 7,
+        "ammo": "shell_12",
+        "detachable": false
+      },
+      "sights": {
+        "kind": "bead",
+        "magnification": 1
+      },
+      "mounts": {
+        "optic": "dovetail",
+        "muzzle": "thread",
+        "side": "none",
+        "underbarrel": "none",
+        "bayonet": "lug"
+      },
+      "length": 0.9814,
+      "closest": {
+        "family": "shotgun",
+        "action": "pump",
+        "feed_type": "tube",
+        "sights_kind": "bead"
+      },
+      "measure": {
+        "bore": 0.0091,
+        "muzzle_od": 0.0203,
+        "receiver_width": 0.0515,
+        "handguard_height": 0.0573,
+        "top_rail": {
+          "from": [
+            0,
+            0.0831,
+            -0.0233
+          ],
+          "to": [
+            0,
+            0.0831,
+            0.2382
+          ]
+        }
+      }
+    }
+  }
+}

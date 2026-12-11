@@ -28,6 +28,9 @@ echo == Walk (autopilot over the bridge, physics faster than real time)
 echo == Trees (walk into a trunk: it must stop you at the bark)
 "%GODOT%" --headless --fixed-fps 60 --path Game -- --treetest || goto :fail
 
+echo == Gun (the rifle at the hip, the hand on its grip, a shot that hits)
+"%GODOT%" --headless --fixed-fps 60 --path Game -- --guntest || goto :fail
+
 echo == ALL PASSED
 exit /b 0
 

@@ -1,0 +1,37 @@
+{
+  "generator": "BadGun",
+  "version": "0.1.0",
+  "archetype": "lmg",
+  "style": "scrap",
+  "seed": "1-lmg",
+  "family": 1,
+  "params": {
+    "bulk": 0.45009776691440495,
+    "ornament": 0.054074996151030064,
+    "detail": 0.9288716252194718,
+    "smoothness": 0.5565793490037322,
+    "wear": 0.8271432960755192
+  },
+  "paletteVariant": 3,
+  "palette": {
+    "Accent": "#3b7a9a"
+  },
+  "prefer": {
+    "config": "standard",
+    "receiver": "welded",
+    "barrel": "plain",
+    "handguard": "plank",
+    "muzzle": "can",
+    "stock": "none",
+    "grip": "polymer",
+    "magazine": "banana",
+    "underbarrel": "wrapped",
+    "side": "none",
+    "bayonet": "none",
+    "sight": "tube"
+  },
+  "insignia": {
+    "shape": "shield",
+    "emblem": 3
+  }
+}

@@ -1,0 +1,37 @@
+{
+  "generator": "BadGun",
+  "version": "0.1.0",
+  "archetype": "smg",
+  "style": "ww2",
+  "seed": "1-smg",
+  "family": 1,
+  "params": {
+    "bulk": 0.3850684368400834,
+    "ornament": 0.054074996151030064,
+    "detail": 0.6502101376536302,
+    "smoothness": 0.8189852492883801,
+    "wear": 0.4463495965115726
+  },
+  "paletteVariant": 2,
+  "palette": {
+    "Accent": "#7a2a1d"
+  },
+  "prefer": {
+    "config": "standard",
+    "receiver": "stamped",
+    "barrel": "finned",
+    "handguard": "jacket",
+    "muzzle": "none",
+    "stock": "wire",
+    "grip": "polymer",
+    "magazine": "curved",
+    "underbarrel": "none",
+    "side": "none",
+    "bayonet": "none",
+    "sight": "scope"
+  },
+  "insignia": {
+    "shape": "triangle",
+    "emblem": 5
+  }
+}

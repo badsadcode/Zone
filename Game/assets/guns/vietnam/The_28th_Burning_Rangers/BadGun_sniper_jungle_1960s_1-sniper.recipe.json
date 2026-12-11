@@ -1,0 +1,38 @@
+{
+  "generator": "BadGun",
+  "version": "0.1.0",
+  "archetype": "sniper",
+  "style": "vietnam",
+  "seed": "1-sniper",
+  "family": 1,
+  "params": {
+    "bulk": 0.3850684368400834,
+    "ornament": 0.054074996151030064,
+    "detail": 0.6502101376536302,
+    "smoothness": 0.8189852492883801,
+    "wear": 0.5271432960755191
+  },
+  "paletteVariant": 2,
+  "palette": {
+    "Accent": "#2f4f7a",
+    "Trim": "#566168"
+  },
+  "prefer": {
+    "config": "standard",
+    "receiver": "stamped",
+    "barrel": "plain",
+    "handguard": "bare",
+    "muzzle": "flash",
+    "stock": "sporter",
+    "grip": "integral",
+    "magazine": "coupled",
+    "underbarrel": "none",
+    "side": "none",
+    "bayonet": "none",
+    "sight": "scope"
+  },
+  "insignia": {
+    "shape": "chevron",
+    "emblem": 5
+  }
+}

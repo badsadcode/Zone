@@ -1,0 +1,38 @@
+{
+  "generator": "BadGun",
+  "version": "0.1.0",
+  "archetype": "smg",
+  "style": "modern",
+  "seed": "1-smg",
+  "family": 1,
+  "params": {
+    "bulk": 0.33005866014864294,
+    "ornament": 0.04055624711327255,
+    "detail": 0.7430973001755774,
+    "smoothness": 0.7751881994307042,
+    "wear": 0.7
+  },
+  "paletteVariant": 0,
+  "palette": {
+    "Accent": "#c8501e",
+    "Trim": "#9d4a29"
+  },
+  "prefer": {
+    "config": "standard",
+    "receiver": "battle",
+    "barrel": "heavy",
+    "handguard": "railed",
+    "muzzle": "flash",
+    "stock": "none",
+    "grip": "ergo",
+    "magazine": "pullloop",
+    "underbarrel": "bipodgrip",
+    "side": "none",
+    "bayonet": "none",
+    "sight": "magnifier"
+  },
+  "insignia": {
+    "shape": "shield",
+    "emblem": 6
+  }
+}

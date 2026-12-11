@@ -1,0 +1,5 @@
+// How the characters are drawn (D7). BadCharacters makes them 1 m tall; the world is built at real human size, so the
+// game scales every character to this height, chibi proportions kept (the eye at ~86 % of it).
+{
+  "height_m": 1.75
+}

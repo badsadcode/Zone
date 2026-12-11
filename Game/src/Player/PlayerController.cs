@@ -28,17 +28,20 @@ public partial class PlayerController : CharacterBody3D
     public float SwimDepth { get; private set; } = 0.6f;   // water deeper than this over the feet: swimming
     public const float Gravity = 9.81f, Acceleration = 12f, AirControl = 2.5f;
 
-    /// <summary>Size the walker from a BadCharacters model; speeds scale with height (tuning knobs at 1 m).</summary>
+    /// <summary>
+    /// Size the walker from a BadCharacters model (drawn at the game's height, D7). Speeds are a person's, not scaled:
+    /// walk 3.5, sprint 6, crouch 1.6, swim 1.8 m/s, a 0.6 m jump (tuning knobs).
+    /// </summary>
     public void SizeFrom(Zone.Characters.CharacterMetrics m)
     {
-        float h = (float)m.Height, k = h / 1.0f;
+        float h = (float)m.Height;
         Height = h;
         EyeBelowTop = (float)(m.Height - m.Eye);
         EyeForward = 0.13f * (float)m.Height;
         CrouchHeight = 0.70f * h;
         Radius = Mathf.Clamp((float)m.ShoulderHalfWidth + 0.09f * h, 0.12f, 0.5f);
-        WalkSpeed = 3.0f * k; SprintSpeed = 5.5f * k; CrouchSpeed = 1.4f * k; SwimSpeed = 1.8f * k;
-        JumpSpeed = 3.5f * Mathf.Sqrt(k);   // jump height scales with size
+        WalkSpeed = 3.5f; SprintSpeed = 6.0f; CrouchSpeed = 1.6f; SwimSpeed = 1.8f;
+        JumpSpeed = 3.4f;
         SwimDepth = 0.6f * h;
     }
 

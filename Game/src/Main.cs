@@ -171,7 +171,7 @@ public partial class Main : Node3D
 			if (_player is not null && args.Contains("--selfie"))
 			{
 				// --selfie: a camera 2.5 m in front of the player looking back at them (checking the body).
-				var cam = new Camera3D { Position = new Vector3(0, 0.75f, -2.5f), RotationDegrees = new Vector3(-8, 180, 0), Near = 0.05f };
+				var cam = new Camera3D { Position = new Vector3(0, 0.75f, -2.5f) * _player.Height, RotationDegrees = new Vector3(-8, 180, 0), Near = 0.05f };
 				_player.AddChild(cam);
 				cam.MakeCurrent();
 			}
@@ -198,6 +198,15 @@ public partial class Main : Node3D
 		if (System.IO.Directory.Exists(chars) && System.IO.Directory.GetFiles(chars, "*.glb").OrderBy(f => f).FirstOrDefault() is { } model)
 		{
 			var m = Zone.Characters.CharacterMetrics.FromGlb(model);
+			// Drawn at the height in content/characters/characters.json (D7: the world is human-sized).
+			float scale = 1;
+			var settings = System.IO.Path.Combine(chars, "characters.json");
+			if (System.IO.File.Exists(settings))
+			{
+				var target = Zone.Characters.CharacterSettings.Load(settings).HeightM;
+				scale = (float)(target / m.Height);
+				m = m.ScaledTo(target);
+			}
 			_player.SizeFrom(m);
 			GD.Print($"[player] sized from {System.IO.Path.GetFileName(model)}: {m.Height:0.00} m tall, eyes {m.Eye:0.00} m");
 			// True first person (D26): the same model is your body.
@@ -205,7 +214,7 @@ public partial class Main : Node3D
 			{
 				var body = new Zone.Game.Player.PlayerBody { Name = "Body" };
 				_player.AddChild(body);
-				if (body.Load(model, _player)) _player.Body = body;
+				if (body.Load(model, _player, scale)) _player.Body = body;
 			}
 			// The gun (D27): --gun=style/type picks it (default a Vietnam-era rifle).
 			if (_player.Body is not null || args.Contains("--guntest"))

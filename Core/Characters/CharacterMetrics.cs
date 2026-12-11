@@ -14,6 +14,13 @@ public sealed record CharacterMetrics(double Height, double Neck, double Shoulde
     /// <summary>The eyes: halfway up the head (chibi heads are big, so lower than on adult proportions).</summary>
     public double Eye => Neck + (Height - Neck) * 0.5;
 
+    /// <summary>The same character drawn at another height (D7): every length scaled, proportions kept.</summary>
+    public CharacterMetrics ScaledTo(double height)
+    {
+        double k = height / Height;
+        return this with { Height = height, Neck = Neck * k, Shoulders = Shoulders * k, Hips = Hips * k, ShoulderHalfWidth = ShoulderHalfWidth * k };
+    }
+
     public static CharacterMetrics FromGlb(string path)
     {
         using var fs = File.OpenRead(path);
@@ -87,5 +94,18 @@ public sealed record CharacterMetrics(double Height, double Neck, double Shoulde
             if (acc.TryGetProperty("max", out var max)) top = Math.Max(top, max[1].GetDouble());
         }
         return top;
+    }
+}
+
+/// <summary>
+/// How big the characters are drawn (D7, content/characters/characters.json): BadCharacters makes 1 m chibis; the
+/// world is built at real human size, so the game scales them to <see cref="HeightM"/>, chibi proportions kept.
+/// </summary>
+public sealed record CharacterSettings(double HeightM)
+{
+    public static CharacterSettings Load(string path)
+    {
+        var options = new JsonSerializerOptions { PropertyNamingPolicy = JsonNamingPolicy.SnakeCaseLower, ReadCommentHandling = JsonCommentHandling.Skip };
+        return JsonSerializer.Deserialize<CharacterSettings>(File.ReadAllText(path), options) ?? throw new InvalidDataException($"{path} is empty.");
     }
 }

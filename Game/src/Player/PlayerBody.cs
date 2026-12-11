@@ -38,7 +38,7 @@ public partial class PlayerBody : Node3D
     ];
 
     /// <summary>Loads the model from a .glb outside the project and builds the animation tree. False: no body.</summary>
-    public bool Load(string glbPath, PlayerController player)
+    public bool Load(string glbPath, PlayerController player, float scale = 1)
     {
         _player = player;
         var doc = new GltfDocument();
@@ -50,6 +50,8 @@ public partial class PlayerBody : Node3D
         }
         // BadCharacters models face +Z (glTF: the toes are at +Z, the right hand at -X); the player looks down -Z.
         scene.RotationDegrees = new Vector3(0, 180, 0);
+        // Drawn at the game's character height (D7): BadCharacters makes them 1 m.
+        scene.Scale = Vector3.One * scale;
         AddChild(scene);
         Skeleton = Find<Skeleton3D>(scene);
         var anim = Find<AnimationPlayer>(scene);

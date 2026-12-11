@@ -27,4 +27,16 @@ public class CharacterMetricsTests
         Assert.Contains("Walk", m.Clips);
         Assert.Contains("Idle", m.Clips);
     }
+
+    [Fact]
+    public void Characters_are_drawn_at_the_set_height_with_their_proportions()
+    {
+        var settings = CharacterSettings.Load(Path.Combine(Dir, "characters.json"));
+        Assert.InRange(settings.HeightM, 1.2, 2.2);
+        var m = CharacterMetrics.FromGlb(Directory.GetFiles(Dir, "*.glb").OrderBy(f => f).First());
+        var big = m.ScaledTo(settings.HeightM);
+        Assert.Equal(settings.HeightM, big.Height, 6);
+        Assert.Equal(m.Eye / m.Height, big.Eye / big.Height, 6);
+        Assert.Equal(m.ShoulderHalfWidth / m.Height, big.ShoulderHalfWidth / big.Height, 6);
+    }
 }

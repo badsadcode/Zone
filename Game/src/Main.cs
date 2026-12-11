@@ -33,13 +33,18 @@ public partial class Main : Node3D
 	private double _walkTime;
 	private float _walkLowest = float.MaxValue;
 	private Vector3 _walkStart;
-	private const double WalkSeconds = 75;
+	private const double WalkSeconds = 100;   // at 3 m/s: start, ramp, span, ramp and off the far end
 	private string? _shotPath;
 	private int _frames;
 
 	public override void _Ready()
 	{
 		var args = OS.GetCmdlineUserArgs();
+		if (args.FirstOrDefault(a => a.StartsWith("--chartest="))?["--chartest=".Length..] is { } charFile)
+		{
+			Zone.Game.Characters.CharacterCheck.Run(this, charFile);
+			return;
+		}
 		_smoke = args.Contains("--smoke");
 		_shotPath = args.FirstOrDefault(a => a.StartsWith("--shot="))?["--shot=".Length..];
 
@@ -135,6 +140,15 @@ public partial class Main : Node3D
 		var v = spec?.Split(',').Select(s => float.Parse(s, System.Globalization.CultureInfo.InvariantCulture)).ToArray()
 				?? DefaultStart();
 		_player = new PlayerController { Name = "Player", Terrain = _terrain, CaptureMouse = _shotPath is null };
+		// D7: the player is the size BadCharacters makes the characters. Measured from the first model in
+		// content/characters (beside the Godot project, development builds); without one, the defaults (1 m).
+		var chars = System.IO.Path.GetFullPath(System.IO.Path.Combine(ProjectSettings.GlobalizePath("res://"), "..", "content", "characters"));
+		if (System.IO.Directory.Exists(chars) && System.IO.Directory.GetFiles(chars, "*.glb").OrderBy(f => f).FirstOrDefault() is { } model)
+		{
+			var m = Zone.Characters.CharacterMetrics.FromGlb(model);
+			_player.SizeFrom(m);
+			GD.Print($"[player] sized from {System.IO.Path.GetFileName(model)}: {m.Height:0.00} m tall, eyes {m.Eye:0.00} m");
+		}
 		if (_walkTest) _player.Autopilot = new Vector2(0, 1);
 		AddChild(_player);
 		_player.GlobalPosition = new Vector3(v[0], _terrain!.HeightAt(v[0], v[1]) + 0.3f, v[1]);

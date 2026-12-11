@@ -107,6 +107,7 @@ drives factions to shelter and is the lightning showcase.
 
 ## 5. Characters and guns
 
+- **Characters come from BadCharacterStudio** (`F:\Sage\BadCharacterStudio`, Tom: the improved version of BadCharacters), if we use BadCharacters models with animations. Their size sets the player's (D7); `--chartest=<glb>` checks one in Godot.
 - **BadCharacters**: chibi characters, 49 sockets and 197 clips (as of `3e86864`). Gaps: no LOD chain, no
   Noor manifest. Zone needs first-person arms, so it will drive both.
 - **BadGun**: gun generation that works with BadCharacters. Committed examples are stale; regenerate.

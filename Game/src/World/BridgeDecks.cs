@@ -1,11 +1,13 @@
+using System.Collections.Generic;
 using Godot;
 using Zone.Terrain;
 
 namespace Zone.Game.World;
 
 /// <summary>
-/// Placeholder decks for the bridges the terrain recorded (D11), so the Wierna can be crossed: a ramp up from each
-/// bank's road and a level span at the recorded deck height. Real bridges (BadBuilding or hand-made) replace these.
+/// Placeholder decks for the bridges the terrain recorded (D11), so the Wierna can be crossed: one continuous slab,
+/// a ramp up from each bank's road and a level span at the recorded deck height. One piece with one trimesh
+/// collider: separate boxes left lips at the joints that a 1 m character caught on (D13). Real bridges replace these.
 /// </summary>
 public static class BridgeDecks
 {
@@ -23,29 +25,48 @@ public static class BridgeDecks
             var dir = (to - from).Normalized();
             var a = from - dir * Ramp;
             var c = to + dir * Ramp;
-            a.Y = terrain.HeightAt(a.X, a.Z);
-            c.Y = terrain.HeightAt(c.X, c.Z);
+            // The ramps start a little under the ground, so there is no step up onto them.
+            a.Y = terrain.HeightAt(a.X, a.Z) - 0.05f;
+            c.Y = terrain.HeightAt(c.X, c.Z) - 0.05f;
             float deck = Mathf.Max((float)b.Deck, Mathf.Max(a.Y, c.Y));
             from.Y = to.Y = deck;
-            var bridge = new Node3D { Name = $"Bridge_{b.RoadId}_{b.RiverId}" };
-            bridge.AddChild(Slab(a, from, concrete));
-            bridge.AddChild(Slab(from, to, concrete));
-            bridge.AddChild(Slab(to, c, concrete));
-            root.AddChild(bridge);
+
+            var mesh = Slab([a, from, to, c], dir, concrete);
+            var body = new StaticBody3D { Name = $"Bridge_{b.RoadId}_{b.RiverId}" };
+            body.AddChild(new MeshInstance3D { Mesh = mesh });
+            body.AddChild(new CollisionShape3D { Shape = mesh.CreateTrimeshShape() });
+            root.AddChild(body);
         }
         return root;
     }
 
-    /// <summary>A slab whose top surface runs from <paramref name="p"/> to <paramref name="q"/>.</summary>
-    private static StaticBody3D Slab(Vector3 p, Vector3 q, Material material)
+    /// <summary>A slab whose top runs through <paramref name="path"/> (deck centre line), Width wide, Thickness deep.</summary>
+    private static ArrayMesh Slab(IReadOnlyList<Vector3> path, Vector3 dir, Material material)
     {
-        var basis = Basis.LookingAt(q - p, Vector3.Up);
-        var centre = (p + q) / 2 - basis.Y * (Thickness / 2);
-        // A little longer than the segment so joints have no gaps.
-        var size = new Vector3(Width, Thickness, p.DistanceTo(q) + 0.6f);
-        var body = new StaticBody3D { Transform = new Transform3D(basis, centre) };
-        body.AddChild(new MeshInstance3D { Mesh = new BoxMesh { Size = size, Material = material } });
-        body.AddChild(new CollisionShape3D { Shape = new BoxShape3D { Size = size } });
-        return body;
+        var side = new Vector3(-dir.Z, 0, dir.X) * (Width / 2);
+        var down = Vector3.Down * Thickness;
+        var st = new SurfaceTool();
+        st.Begin(Mesh.PrimitiveType.Triangles);
+        st.SetMaterial(material);
+        void Quad(Vector3 p0, Vector3 p1, Vector3 p2, Vector3 p3)
+        {
+            // Two triangles, wound so the face points the way the caller laid the corners out (clockwise = front).
+            st.AddVertex(p0); st.AddVertex(p1); st.AddVertex(p2);
+            st.AddVertex(p0); st.AddVertex(p2); st.AddVertex(p3);
+        }
+        for (int i = 0; i + 1 < path.Count; i++)
+        {
+            Vector3 p = path[i], q = path[i + 1];
+            Vector3 pl = p - side, pr = p + side, ql = q - side, qr = q + side;
+            Quad(pl, ql, qr, pr);                                  // top
+            Quad(pr + down, qr + down, ql + down, pl + down);      // bottom
+            Quad(pl + down, ql + down, ql, pl);                    // left side
+            Quad(pr, qr, qr + down, pr + down);                    // right side
+        }
+        Vector3 s = path[0], e = path[^1];
+        Quad(s - side, s + side, s + side + down, s - side + down); // end caps
+        Quad(e + side, e - side, e - side + down, e + side + down);
+        st.GenerateNormals();
+        return st.Commit();
     }
 }

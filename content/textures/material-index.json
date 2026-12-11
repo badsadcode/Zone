@@ -1,0 +1,1212 @@
+{
+  "title": "Zone: Wierna Basin Materials",
+  "texture_count": 100,
+  "resolution": [
+    512,
+    512
+  ],
+  "texture_role": "sRGB base color / albedo",
+  "wrap": "repeat on both axes",
+  "materials": [
+    {
+      "i": 1,
+      "group": "Ground",
+      "folder": "01-ground",
+      "name": "wet-clay-footpath",
+      "roughness_hint": 0.67,
+      "path": "01-ground/001-wet-clay-footpath.png",
+      "tile_edge_ratio": [
+        0.944,
+        1.132
+      ]
+    },
+    {
+      "i": 2,
+      "group": "Ground",
+      "folder": "01-ground",
+      "name": "black-peat",
+      "roughness_hint": 0.71,
+      "path": "01-ground/002-black-peat.png",
+      "tile_edge_ratio": [
+        0.982,
+        0.98
+      ]
+    },
+    {
+      "i": 3,
+      "group": "Ground",
+      "folder": "01-ground",
+      "name": "dried-flood-silt",
+      "roughness_hint": 0.6,
+      "path": "01-ground/003-dried-flood-silt.png",
+      "tile_edge_ratio": [
+        1.094,
+        1.031
+      ]
+    },
+    {
+      "i": 4,
+      "group": "Ground",
+      "folder": "01-ground",
+      "name": "ochre-rutted-dirt",
+      "roughness_hint": 0.78,
+      "path": "01-ground/004-ochre-rutted-dirt.png",
+      "tile_edge_ratio": [
+        0.962,
+        1.063
+      ]
+    },
+    {
+      "i": 5,
+      "group": "Ground",
+      "folder": "01-ground",
+      "name": "roadside-gravel",
+      "roughness_hint": 0.82,
+      "path": "01-ground/005-roadside-gravel.png",
+      "tile_edge_ratio": [
+        1.1,
+        0.965
+      ]
+    },
+    {
+      "i": 6,
+      "group": "Ground",
+      "folder": "01-ground",
+      "name": "compacted-yard-dust",
+      "roughness_hint": 0.78,
+      "path": "01-ground/006-compacted-yard-dust.png",
+      "tile_edge_ratio": [
+        0.997,
+        0.988
+      ]
+    },
+    {
+      "i": 7,
+      "group": "Ground",
+      "folder": "01-ground",
+      "name": "coal-stockpile-ground",
+      "roughness_hint": 0.78,
+      "path": "01-ground/007-coal-stockpile-ground.png",
+      "tile_edge_ratio": [
+        1.009,
+        1.002
+      ]
+    },
+    {
+      "i": 8,
+      "group": "Ground",
+      "folder": "01-ground",
+      "name": "orange-clay-bank",
+      "roughness_hint": 0.71,
+      "path": "01-ground/008-orange-clay-bank.png",
+      "tile_edge_ratio": [
+        0.425,
+        0.456
+      ]
+    },
+    {
+      "i": 9,
+      "group": "Ground",
+      "folder": "01-ground",
+      "name": "village-path-stones",
+      "roughness_hint": 0.87,
+      "path": "01-ground/009-village-path-stones.png",
+      "tile_edge_ratio": [
+        0.243,
+        0.326
+      ]
+    },
+    {
+      "i": 10,
+      "group": "Ground",
+      "folder": "01-ground",
+      "name": "muddy-bog-margin",
+      "roughness_hint": 0.48,
+      "path": "01-ground/010-muddy-bog-margin.png",
+      "tile_edge_ratio": [
+        0.935,
+        1.026
+      ]
+    },
+    {
+      "i": 11,
+      "group": "Vegetation",
+      "folder": "02-vegetation",
+      "name": "wet-verge-grass",
+      "roughness_hint": 0.82,
+      "path": "02-vegetation/011-wet-verge-grass.png",
+      "tile_edge_ratio": [
+        0.907,
+        0.835
+      ]
+    },
+    {
+      "i": 12,
+      "group": "Vegetation",
+      "folder": "02-vegetation",
+      "name": "trampled-brown-grass",
+      "roughness_hint": 0.87,
+      "path": "02-vegetation/012-trampled-brown-grass.png",
+      "tile_edge_ratio": [
+        1.054,
+        1.084
+      ]
+    },
+    {
+      "i": 13,
+      "group": "Vegetation",
+      "folder": "02-vegetation",
+      "name": "orchard-leaf-litter",
+      "roughness_hint": 0.7,
+      "path": "02-vegetation/013-orchard-leaf-litter.png",
+      "tile_edge_ratio": [
+        0.933,
+        1.07
+      ]
+    },
+    {
+      "i": 14,
+      "group": "Vegetation",
+      "folder": "02-vegetation",
+      "name": "oak-forest-duff",
+      "roughness_hint": 0.81,
+      "path": "02-vegetation/014-oak-forest-duff.png",
+      "tile_edge_ratio": [
+        1.175,
+        1.095
+      ]
+    },
+    {
+      "i": 15,
+      "group": "Vegetation",
+      "folder": "02-vegetation",
+      "name": "reed-bed-litter",
+      "roughness_hint": 0.84,
+      "path": "02-vegetation/015-reed-bed-litter.png",
+      "tile_edge_ratio": [
+        1.084,
+        1.0
+      ]
+    },
+    {
+      "i": 16,
+      "group": "Vegetation",
+      "folder": "02-vegetation",
+      "name": "marsh-moss",
+      "roughness_hint": 0.93,
+      "path": "02-vegetation/016-marsh-moss.png",
+      "tile_edge_ratio": [
+        0.921,
+        1.095
+      ]
+    },
+    {
+      "i": 17,
+      "group": "Vegetation",
+      "folder": "02-vegetation",
+      "name": "shade-moss-and-soil",
+      "roughness_hint": 0.76,
+      "path": "02-vegetation/017-shade-moss-and-soil.png",
+      "tile_edge_ratio": [
+        0.979,
+        1.041
+      ]
+    },
+    {
+      "i": 18,
+      "group": "Vegetation",
+      "folder": "02-vegetation",
+      "name": "sun-bleached-fallow",
+      "roughness_hint": 0.92,
+      "path": "02-vegetation/018-sun-bleached-fallow.png",
+      "tile_edge_ratio": [
+        1.013,
+        1.015
+      ]
+    },
+    {
+      "i": 19,
+      "group": "Vegetation",
+      "folder": "02-vegetation",
+      "name": "pine-needle-mat",
+      "roughness_hint": 0.88,
+      "path": "02-vegetation/019-pine-needle-mat.png",
+      "tile_edge_ratio": [
+        0.464,
+        0.405
+      ]
+    },
+    {
+      "i": 20,
+      "group": "Vegetation",
+      "folder": "02-vegetation",
+      "name": "grass-and-exposed-earth",
+      "roughness_hint": 0.83,
+      "path": "02-vegetation/020-grass-and-exposed-earth.png",
+      "tile_edge_ratio": [
+        1.009,
+        0.795
+      ]
+    },
+    {
+      "i": 21,
+      "group": "Stone",
+      "folder": "03-stone",
+      "name": "cold-limestone-outcrop",
+      "roughness_hint": 0.86,
+      "path": "03-stone/021-cold-limestone-outcrop.png",
+      "tile_edge_ratio": [
+        1.104,
+        0.906
+      ]
+    },
+    {
+      "i": 22,
+      "group": "Stone",
+      "folder": "03-stone",
+      "name": "river-rounded-pebbles",
+      "roughness_hint": 0.87,
+      "path": "03-stone/022-river-rounded-pebbles.png",
+      "tile_edge_ratio": [
+        0.904,
+        1.017
+      ]
+    },
+    {
+      "i": 23,
+      "group": "Stone",
+      "folder": "03-stone",
+      "name": "dark-slate-bedrock",
+      "roughness_hint": 0.89,
+      "path": "03-stone/023-dark-slate-bedrock.png",
+      "tile_edge_ratio": [
+        1.157,
+        1.016
+      ]
+    },
+    {
+      "i": 24,
+      "group": "Stone",
+      "folder": "03-stone",
+      "name": "yellow-sandstone-face",
+      "roughness_hint": 0.79,
+      "path": "03-stone/024-yellow-sandstone-face.png",
+      "tile_edge_ratio": [
+        1.082,
+        0.963
+      ]
+    },
+    {
+      "i": 25,
+      "group": "Stone",
+      "folder": "03-stone",
+      "name": "quarry-cut-limestone",
+      "roughness_hint": 0.85,
+      "path": "03-stone/025-quarry-cut-limestone.png",
+      "tile_edge_ratio": [
+        0.179,
+        0.354
+      ]
+    },
+    {
+      "i": 26,
+      "group": "Stone",
+      "folder": "03-stone",
+      "name": "grey-granite-setts",
+      "roughness_hint": 0.9,
+      "path": "03-stone/026-grey-granite-setts.png",
+      "tile_edge_ratio": [
+        0.999,
+        0.864
+      ]
+    },
+    {
+      "i": 27,
+      "group": "Stone",
+      "folder": "03-stone",
+      "name": "mossy-river-boulders",
+      "roughness_hint": 0.87,
+      "path": "03-stone/027-mossy-river-boulders.png",
+      "tile_edge_ratio": [
+        0.901,
+        1.002
+      ]
+    },
+    {
+      "i": 28,
+      "group": "Stone",
+      "folder": "03-stone",
+      "name": "white-chalk-scree",
+      "roughness_hint": 0.86,
+      "path": "03-stone/028-white-chalk-scree.png",
+      "tile_edge_ratio": [
+        1.06,
+        1.05
+      ]
+    },
+    {
+      "i": 29,
+      "group": "Stone",
+      "folder": "03-stone",
+      "name": "loose-rubble-limestone",
+      "roughness_hint": 0.8,
+      "path": "03-stone/029-loose-rubble-limestone.png",
+      "tile_edge_ratio": [
+        0.894,
+        1.052
+      ]
+    },
+    {
+      "i": 30,
+      "group": "Stone",
+      "folder": "03-stone",
+      "name": "dark-schist-fracture",
+      "roughness_hint": 0.8,
+      "path": "03-stone/030-dark-schist-fracture.png",
+      "tile_edge_ratio": [
+        0.996,
+        0.946
+      ]
+    },
+    {
+      "i": 31,
+      "group": "Brick and block",
+      "folder": "04-brick-block",
+      "name": "railway-red-brick",
+      "roughness_hint": 0.91,
+      "path": "04-brick-block/031-railway-red-brick.png",
+      "tile_edge_ratio": [
+        0.678,
+        0.997
+      ]
+    },
+    {
+      "i": 32,
+      "group": "Brick and block",
+      "folder": "04-brick-block",
+      "name": "soot-darkened-brick",
+      "roughness_hint": 0.89,
+      "path": "04-brick-block/032-soot-darkened-brick.png",
+      "tile_edge_ratio": [
+        1.055,
+        1.056
+      ]
+    },
+    {
+      "i": 33,
+      "group": "Brick and block",
+      "folder": "04-brick-block",
+      "name": "pale-silicate-brick",
+      "roughness_hint": 0.86,
+      "path": "04-brick-block/033-pale-silicate-brick.png",
+      "tile_edge_ratio": [
+        0.317,
+        0.461
+      ]
+    },
+    {
+      "i": 34,
+      "group": "Brick and block",
+      "folder": "04-brick-block",
+      "name": "cellar-clinker-brick",
+      "roughness_hint": 0.77,
+      "path": "04-brick-block/034-cellar-clinker-brick.png",
+      "tile_edge_ratio": [
+        0.348,
+        0.409
+      ]
+    },
+    {
+      "i": 35,
+      "group": "Brick and block",
+      "folder": "04-brick-block",
+      "name": "yellow-factory-brick",
+      "roughness_hint": 0.83,
+      "path": "04-brick-block/035-yellow-factory-brick.png",
+      "tile_edge_ratio": [
+        0.23,
+        0.404
+      ]
+    },
+    {
+      "i": 36,
+      "group": "Brick and block",
+      "folder": "04-brick-block",
+      "name": "rough-cinder-block",
+      "roughness_hint": 0.81,
+      "path": "04-brick-block/036-rough-cinder-block.png",
+      "tile_edge_ratio": [
+        0.521,
+        0.695
+      ]
+    },
+    {
+      "i": 37,
+      "group": "Brick and block",
+      "folder": "04-brick-block",
+      "name": "cracked-cinder-block",
+      "roughness_hint": 0.84,
+      "path": "04-brick-block/037-cracked-cinder-block.png",
+      "tile_edge_ratio": [
+        0.475,
+        0.701
+      ]
+    },
+    {
+      "i": 38,
+      "group": "Brick and block",
+      "folder": "04-brick-block",
+      "name": "limewashed-brick",
+      "roughness_hint": 0.76,
+      "path": "04-brick-block/038-limewashed-brick.png",
+      "tile_edge_ratio": [
+        0.249,
+        0.341
+      ]
+    },
+    {
+      "i": 39,
+      "group": "Brick and block",
+      "folder": "04-brick-block",
+      "name": "stone-rubble-wall",
+      "roughness_hint": 0.81,
+      "path": "04-brick-block/039-stone-rubble-wall.png",
+      "tile_edge_ratio": [
+        0.925,
+        0.894
+      ]
+    },
+    {
+      "i": 40,
+      "group": "Brick and block",
+      "folder": "04-brick-block",
+      "name": "damp-mossy-foundation",
+      "roughness_hint": 0.8,
+      "path": "04-brick-block/040-damp-mossy-foundation.png",
+      "tile_edge_ratio": [
+        0.541,
+        0.892
+      ]
+    },
+    {
+      "i": 41,
+      "group": "Concrete",
+      "folder": "05-concrete",
+      "name": "poured-concrete-grey",
+      "roughness_hint": 0.89,
+      "path": "05-concrete/041-poured-concrete-grey.png",
+      "tile_edge_ratio": [
+        0.982,
+        1.073
+      ]
+    },
+    {
+      "i": 42,
+      "group": "Concrete",
+      "folder": "05-concrete",
+      "name": "rain-darkened-concrete",
+      "roughness_hint": 0.83,
+      "path": "05-concrete/042-rain-darkened-concrete.png",
+      "tile_edge_ratio": [
+        1.043,
+        1.124
+      ]
+    },
+    {
+      "i": 43,
+      "group": "Concrete",
+      "folder": "05-concrete",
+      "name": "frost-spalled-concrete",
+      "roughness_hint": 0.87,
+      "path": "05-concrete/043-frost-spalled-concrete.png",
+      "tile_edge_ratio": [
+        0.956,
+        1.042
+      ]
+    },
+    {
+      "i": 44,
+      "group": "Concrete",
+      "folder": "05-concrete",
+      "name": "board-formed-concrete",
+      "roughness_hint": 0.85,
+      "path": "05-concrete/044-board-formed-concrete.png",
+      "tile_edge_ratio": [
+        0.321,
+        0.448
+      ]
+    },
+    {
+      "i": 45,
+      "group": "Concrete",
+      "folder": "05-concrete",
+      "name": "precast-panel-joints",
+      "roughness_hint": 0.75,
+      "path": "05-concrete/045-precast-panel-joints.png",
+      "tile_edge_ratio": [
+        0.565,
+        0.514
+      ]
+    },
+    {
+      "i": 46,
+      "group": "Concrete",
+      "folder": "05-concrete",
+      "name": "concrete-walkway-slabs",
+      "roughness_hint": 0.87,
+      "path": "05-concrete/046-concrete-walkway-slabs.png",
+      "tile_edge_ratio": [
+        0.406,
+        0.526
+      ]
+    },
+    {
+      "i": 47,
+      "group": "Concrete",
+      "folder": "05-concrete",
+      "name": "pitted-bunker-concrete",
+      "roughness_hint": 0.76,
+      "path": "05-concrete/047-pitted-bunker-concrete.png",
+      "tile_edge_ratio": [
+        0.965,
+        0.929
+      ]
+    },
+    {
+      "i": 48,
+      "group": "Concrete",
+      "folder": "05-concrete",
+      "name": "warehouse-floor-concrete",
+      "roughness_hint": 0.82,
+      "path": "05-concrete/048-warehouse-floor-concrete.png",
+      "tile_edge_ratio": [
+        0.975,
+        0.819
+      ]
+    },
+    {
+      "i": 49,
+      "group": "Concrete",
+      "folder": "05-concrete",
+      "name": "exposed-aggregate-concrete",
+      "roughness_hint": 0.8,
+      "path": "05-concrete/049-exposed-aggregate-concrete.png",
+      "tile_edge_ratio": [
+        0.884,
+        1.025
+      ]
+    },
+    {
+      "i": 50,
+      "group": "Concrete",
+      "folder": "05-concrete",
+      "name": "damp-concrete-with-moss",
+      "roughness_hint": 0.77,
+      "path": "05-concrete/050-damp-concrete-with-moss.png",
+      "tile_edge_ratio": [
+        1.196,
+        0.786
+      ]
+    },
+    {
+      "i": 51,
+      "group": "Plaster and paint",
+      "folder": "06-plaster-paint",
+      "name": "cold-white-limewash",
+      "roughness_hint": 0.89,
+      "path": "06-plaster-paint/051-cold-white-limewash.png",
+      "tile_edge_ratio": [
+        0.933,
+        0.991
+      ]
+    },
+    {
+      "i": 52,
+      "group": "Plaster and paint",
+      "folder": "06-plaster-paint",
+      "name": "pale-mint-clinic-plaster",
+      "roughness_hint": 0.86,
+      "path": "06-plaster-paint/052-pale-mint-clinic-plaster.png",
+      "tile_edge_ratio": [
+        1.169,
+        0.892
+      ]
+    },
+    {
+      "i": 53,
+      "group": "Plaster and paint",
+      "folder": "06-plaster-paint",
+      "name": "flaking-turquoise-wall",
+      "roughness_hint": 0.82,
+      "path": "06-plaster-paint/053-flaking-turquoise-wall.png",
+      "tile_edge_ratio": [
+        1.024,
+        0.94
+      ]
+    },
+    {
+      "i": 54,
+      "group": "Plaster and paint",
+      "folder": "06-plaster-paint",
+      "name": "smoke-stained-cream-wall",
+      "roughness_hint": 0.86,
+      "path": "06-plaster-paint/054-smoke-stained-cream-wall.png",
+      "tile_edge_ratio": [
+        0.844,
+        1.017
+      ]
+    },
+    {
+      "i": 55,
+      "group": "Plaster and paint",
+      "folder": "06-plaster-paint",
+      "name": "old-olive-stairwell-paint",
+      "roughness_hint": 0.83,
+      "path": "06-plaster-paint/055-old-olive-stairwell-paint.png",
+      "tile_edge_ratio": [
+        0.982,
+        0.901
+      ]
+    },
+    {
+      "i": 56,
+      "group": "Plaster and paint",
+      "folder": "06-plaster-paint",
+      "name": "chalk-blue-village-plaster",
+      "roughness_hint": 0.85,
+      "path": "06-plaster-paint/056-chalk-blue-village-plaster.png",
+      "tile_edge_ratio": [
+        0.986,
+        1.016
+      ]
+    },
+    {
+      "i": 57,
+      "group": "Plaster and paint",
+      "folder": "06-plaster-paint",
+      "name": "cracked-peach-render",
+      "roughness_hint": 0.82,
+      "path": "06-plaster-paint/057-cracked-peach-render.png",
+      "tile_edge_ratio": [
+        1.037,
+        0.973
+      ]
+    },
+    {
+      "i": 58,
+      "group": "Plaster and paint",
+      "folder": "06-plaster-paint",
+      "name": "exposed-render-undercoat",
+      "roughness_hint": 0.76,
+      "path": "06-plaster-paint/058-exposed-render-undercoat.png",
+      "tile_edge_ratio": [
+        0.963,
+        1.012
+      ]
+    },
+    {
+      "i": 59,
+      "group": "Plaster and paint",
+      "folder": "06-plaster-paint",
+      "name": "salt-bloom-on-plaster",
+      "roughness_hint": 0.84,
+      "path": "06-plaster-paint/059-salt-bloom-on-plaster.png",
+      "tile_edge_ratio": [
+        1.107,
+        0.976
+      ]
+    },
+    {
+      "i": 60,
+      "group": "Plaster and paint",
+      "folder": "06-plaster-paint",
+      "name": "water-damaged-white-plaster",
+      "roughness_hint": 0.84,
+      "path": "06-plaster-paint/060-water-damaged-white-plaster.png",
+      "tile_edge_ratio": [
+        1.134,
+        0.923
+      ]
+    },
+    {
+      "i": 61,
+      "group": "Metal",
+      "folder": "07-metal",
+      "name": "dull-milled-steel",
+      "roughness_hint": 0.78,
+      "path": "07-metal/061-dull-milled-steel.png",
+      "tile_edge_ratio": [
+        0.787,
+        0.975
+      ]
+    },
+    {
+      "i": 62,
+      "group": "Metal",
+      "folder": "07-metal",
+      "name": "wet-black-iron",
+      "roughness_hint": 0.82,
+      "path": "07-metal/062-wet-black-iron.png",
+      "tile_edge_ratio": [
+        1.001,
+        1.075
+      ]
+    },
+    {
+      "i": 63,
+      "group": "Metal",
+      "folder": "07-metal",
+      "name": "red-iron-oxide",
+      "roughness_hint": 0.86,
+      "path": "07-metal/063-red-iron-oxide.png",
+      "tile_edge_ratio": [
+        0.992,
+        1.1
+      ]
+    },
+    {
+      "i": 64,
+      "group": "Metal",
+      "folder": "07-metal",
+      "name": "flaked-green-enamel",
+      "roughness_hint": 0.76,
+      "path": "07-metal/064-flaked-green-enamel.png",
+      "tile_edge_ratio": [
+        0.853,
+        1.043
+      ]
+    },
+    {
+      "i": 65,
+      "group": "Metal",
+      "folder": "07-metal",
+      "name": "faded-blue-enamel",
+      "roughness_hint": 0.77,
+      "path": "07-metal/065-faded-blue-enamel.png",
+      "tile_edge_ratio": [
+        0.945,
+        0.85
+      ]
+    },
+    {
+      "i": 66,
+      "group": "Metal",
+      "folder": "07-metal",
+      "name": "safety-yellow-faded-enamel",
+      "roughness_hint": 0.78,
+      "path": "07-metal/066-safety-yellow-faded-enamel.png",
+      "tile_edge_ratio": [
+        0.912,
+        0.968
+      ]
+    },
+    {
+      "i": 67,
+      "group": "Metal",
+      "folder": "07-metal",
+      "name": "galvanized-sheet",
+      "roughness_hint": 0.81,
+      "path": "07-metal/067-galvanized-sheet.png",
+      "tile_edge_ratio": [
+        0.431,
+        0.554
+      ]
+    },
+    {
+      "i": 68,
+      "group": "Metal",
+      "folder": "07-metal",
+      "name": "rusted-corrugated-iron",
+      "roughness_hint": 0.84,
+      "path": "07-metal/068-rusted-corrugated-iron.png",
+      "tile_edge_ratio": [
+        1.023,
+        1.007
+      ]
+    },
+    {
+      "i": 69,
+      "group": "Metal",
+      "folder": "07-metal",
+      "name": "painted-corrugated-siding",
+      "roughness_hint": 0.79,
+      "path": "07-metal/069-painted-corrugated-siding.png",
+      "tile_edge_ratio": [
+        1.077,
+        1.145
+      ]
+    },
+    {
+      "i": 70,
+      "group": "Metal",
+      "folder": "07-metal",
+      "name": "workshop-diamond-plate",
+      "roughness_hint": 0.75,
+      "path": "07-metal/070-workshop-diamond-plate.png",
+      "tile_edge_ratio": [
+        0.985,
+        1.038
+      ]
+    },
+    {
+      "i": 71,
+      "group": "Wood",
+      "folder": "08-wood",
+      "name": "bare-grey-fence-planks",
+      "roughness_hint": 0.82,
+      "path": "08-wood/071-bare-grey-fence-planks.png",
+      "tile_edge_ratio": [
+        0.358,
+        0.539
+      ]
+    },
+    {
+      "i": 72,
+      "group": "Wood",
+      "folder": "08-wood",
+      "name": "black-wet-rail-sleeper",
+      "roughness_hint": 0.83,
+      "path": "08-wood/072-black-wet-rail-sleeper.png",
+      "tile_edge_ratio": [
+        0.827,
+        0.905
+      ]
+    },
+    {
+      "i": 73,
+      "group": "Wood",
+      "folder": "08-wood",
+      "name": "aged-pine-floorboards",
+      "roughness_hint": 0.81,
+      "path": "08-wood/073-aged-pine-floorboards.png",
+      "tile_edge_ratio": [
+        0.369,
+        0.935
+      ]
+    },
+    {
+      "i": 74,
+      "group": "Wood",
+      "folder": "08-wood",
+      "name": "reddish-oak-door-grain",
+      "roughness_hint": 0.83,
+      "path": "08-wood/074-reddish-oak-door-grain.png",
+      "tile_edge_ratio": [
+        1.064,
+        0.985
+      ]
+    },
+    {
+      "i": 75,
+      "group": "Wood",
+      "folder": "08-wood",
+      "name": "green-flaking-shutter",
+      "roughness_hint": 0.82,
+      "path": "08-wood/075-green-flaking-shutter.png",
+      "tile_edge_ratio": [
+        0.702,
+        0.536
+      ]
+    },
+    {
+      "i": 76,
+      "group": "Wood",
+      "folder": "08-wood",
+      "name": "blue-painted-cottage-planks",
+      "roughness_hint": 0.83,
+      "path": "08-wood/076-blue-painted-cottage-planks.png",
+      "tile_edge_ratio": [
+        0.368,
+        0.407
+      ]
+    },
+    {
+      "i": 77,
+      "group": "Wood",
+      "folder": "08-wood",
+      "name": "weathered-plywood",
+      "roughness_hint": 0.89,
+      "path": "08-wood/077-weathered-plywood.png",
+      "tile_edge_ratio": [
+        1.162,
+        0.982
+      ]
+    },
+    {
+      "i": 78,
+      "group": "Wood",
+      "folder": "08-wood",
+      "name": "dark-barn-siding",
+      "roughness_hint": 0.81,
+      "path": "08-wood/078-dark-barn-siding.png",
+      "tile_edge_ratio": [
+        0.367,
+        0.482
+      ]
+    },
+    {
+      "i": 79,
+      "group": "Wood",
+      "folder": "08-wood",
+      "name": "faded-white-painted-wood",
+      "roughness_hint": 0.78,
+      "path": "08-wood/079-faded-white-painted-wood.png",
+      "tile_edge_ratio": [
+        0.391,
+        0.55
+      ]
+    },
+    {
+      "i": 80,
+      "group": "Wood",
+      "folder": "08-wood",
+      "name": "end-grain-log-section",
+      "roughness_hint": 0.84,
+      "path": "08-wood/080-end-grain-log-section.png",
+      "tile_edge_ratio": [
+        0.16,
+        0.482
+      ]
+    },
+    {
+      "i": 81,
+      "group": "Interior",
+      "folder": "09-interior",
+      "name": "clinic-white-ceramic",
+      "roughness_hint": 0.85,
+      "path": "09-interior/081-clinic-white-ceramic.png",
+      "tile_edge_ratio": [
+        0.234,
+        0.318
+      ]
+    },
+    {
+      "i": 82,
+      "group": "Interior",
+      "folder": "09-interior",
+      "name": "ward-mint-ceramic",
+      "roughness_hint": 0.84,
+      "path": "09-interior/082-ward-mint-ceramic.png",
+      "tile_edge_ratio": [
+        0.244,
+        0.273
+      ]
+    },
+    {
+      "i": 83,
+      "group": "Interior",
+      "folder": "09-interior",
+      "name": "bathroom-blue-square-tile",
+      "roughness_hint": 0.77,
+      "path": "09-interior/083-bathroom-blue-square-tile.png",
+      "tile_edge_ratio": [
+        0.308,
+        0.295
+      ]
+    },
+    {
+      "i": 84,
+      "group": "Interior",
+      "folder": "09-interior",
+      "name": "cream-village-linoleum",
+      "roughness_hint": 0.83,
+      "path": "09-interior/084-cream-village-linoleum.png",
+      "tile_edge_ratio": [
+        0.978,
+        1.001
+      ]
+    },
+    {
+      "i": 85,
+      "group": "Interior",
+      "folder": "09-interior",
+      "name": "charcoal-speckled-lino",
+      "roughness_hint": 0.8,
+      "path": "09-interior/085-charcoal-speckled-lino.png",
+      "tile_edge_ratio": [
+        0.974,
+        0.976
+      ]
+    },
+    {
+      "i": 86,
+      "group": "Interior",
+      "folder": "09-interior",
+      "name": "old-rubber-mat",
+      "roughness_hint": 0.79,
+      "path": "09-interior/086-old-rubber-mat.png",
+      "tile_edge_ratio": [
+        0.956,
+        1.037
+      ]
+    },
+    {
+      "i": 87,
+      "group": "Interior",
+      "folder": "09-interior",
+      "name": "school-floor-ochre-checker",
+      "roughness_hint": 0.81,
+      "path": "09-interior/087-school-floor-ochre-checker.png",
+      "tile_edge_ratio": [
+        0.368,
+        0.331
+      ]
+    },
+    {
+      "i": 88,
+      "group": "Interior",
+      "folder": "09-interior",
+      "name": "faded-vinyl-wallpaper",
+      "roughness_hint": 0.84,
+      "path": "09-interior/088-faded-vinyl-wallpaper.png",
+      "tile_edge_ratio": [
+        0.902,
+        0.772
+      ]
+    },
+    {
+      "i": 89,
+      "group": "Interior",
+      "folder": "09-interior",
+      "name": "sackcloth-burlap",
+      "roughness_hint": 0.84,
+      "path": "09-interior/089-sackcloth-burlap.png",
+      "tile_edge_ratio": [
+        0.943,
+        1.04
+      ]
+    },
+    {
+      "i": 90,
+      "group": "Interior",
+      "folder": "09-interior",
+      "name": "green-utility-canvas",
+      "roughness_hint": 0.79,
+      "path": "09-interior/090-green-utility-canvas.png",
+      "tile_edge_ratio": [
+        0.926,
+        1.138
+      ]
+    },
+    {
+      "i": 91,
+      "group": "Infrastructure",
+      "folder": "10-infrastructure",
+      "name": "country-road-asphalt",
+      "roughness_hint": 0.83,
+      "path": "10-infrastructure/091-country-road-asphalt.png",
+      "tile_edge_ratio": [
+        0.94,
+        0.909
+      ]
+    },
+    {
+      "i": 92,
+      "group": "Infrastructure",
+      "folder": "10-infrastructure",
+      "name": "broken-asphalt-hairlines",
+      "roughness_hint": 0.89,
+      "path": "10-infrastructure/092-broken-asphalt-hairlines.png",
+      "tile_edge_ratio": [
+        1.114,
+        1.08
+      ]
+    },
+    {
+      "i": 93,
+      "group": "Infrastructure",
+      "folder": "10-infrastructure",
+      "name": "wet-road-shoulder",
+      "roughness_hint": 0.82,
+      "path": "10-infrastructure/093-wet-road-shoulder.png",
+      "tile_edge_ratio": [
+        0.978,
+        1.047
+      ]
+    },
+    {
+      "i": 94,
+      "group": "Infrastructure",
+      "folder": "10-infrastructure",
+      "name": "weathered-rail-ballast",
+      "roughness_hint": 0.85,
+      "path": "10-infrastructure/094-weathered-rail-ballast.png",
+      "tile_edge_ratio": [
+        1.008,
+        0.974
+      ]
+    },
+    {
+      "i": 95,
+      "group": "Infrastructure",
+      "folder": "10-infrastructure",
+      "name": "yard-oil-stained-tarmac",
+      "roughness_hint": 0.71,
+      "path": "10-infrastructure/095-yard-oil-stained-tarmac.png",
+      "tile_edge_ratio": [
+        0.991,
+        1.122
+      ]
+    },
+    {
+      "i": 96,
+      "group": "Infrastructure",
+      "folder": "10-infrastructure",
+      "name": "pedestrian-rectangular-pavers",
+      "roughness_hint": 0.85,
+      "path": "10-infrastructure/096-pedestrian-rectangular-pavers.png",
+      "tile_edge_ratio": [
+        0.984,
+        0.907
+      ]
+    },
+    {
+      "i": 97,
+      "group": "Infrastructure",
+      "folder": "10-infrastructure",
+      "name": "roofing-felt",
+      "roughness_hint": 0.82,
+      "path": "10-infrastructure/097-roofing-felt.png",
+      "tile_edge_ratio": [
+        0.891,
+        1.015
+      ]
+    },
+    {
+      "i": 98,
+      "group": "Infrastructure",
+      "folder": "10-infrastructure",
+      "name": "aged-red-clay-roof-tiles",
+      "roughness_hint": 0.86,
+      "path": "10-infrastructure/098-aged-red-clay-roof-tiles.png",
+      "tile_edge_ratio": [
+        0.601,
+        0.788
+      ]
+    },
+    {
+      "i": 99,
+      "group": "Infrastructure",
+      "folder": "10-infrastructure",
+      "name": "weathered-grey-fibre-cement",
+      "roughness_hint": 0.77,
+      "path": "10-infrastructure/099-weathered-grey-fibre-cement.png",
+      "tile_edge_ratio": [
+        1.025,
+        1.004
+      ]
+    },
+    {
+      "i": 100,
+      "group": "Infrastructure",
+      "folder": "10-infrastructure",
+      "name": "industrial-grate-painted",
+      "roughness_hint": 0.86,
+      "path": "10-infrastructure/100-industrial-grate-painted.png",
+      "tile_edge_ratio": [
+        0.607,
+        0.663
+      ]
+    }
+  ]
+}

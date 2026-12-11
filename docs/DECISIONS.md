@@ -39,7 +39,7 @@ their engine-free libraries. Code ported from games (Thornwake, DeadRecon, JustB
 ## D7 — Character height is decided before any building or level metrics
 Chibi proportions change what a door, a step, a window sill and waist-high cover mean. Decide the player's height
 and eye height first (M3 at the latest, before interiors), then check BadBuilding's openings and stairs against it.
-Open until Tom decides.
+**Decided (Tom, 11 Dec 2026): the height is whatever BadCharacters generates.** The game measures the character model at start (`Core/Characters/CharacterMetrics`: head-top socket, neck marker, shoulders) and sizes the player from it; the eye sits halfway up the head. Tom's four models (`content/characters/*_rigged.glb`, 269 clips each, 25-joint humanoid) are 1.00 m: hips 0.40 m, shoulders ±0.125 m at 0.65 m, neck ~0.73 m, eyes ~0.86 m. Speeds scale with height (walk 3.0, sprint 5.5 m/s at 1 m) and are tuning knobs. **Still open:** whether doors, steps and cover are built for these characters or stay at real human size. Decide before BadBuilding interiors.
 
 ## D8 — Texture streaming on from the start
 `rendering/textures/streaming/enabled=true`. Reason: retrofitting VRAM budgets late is painful. How imported

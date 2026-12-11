@@ -11,12 +11,32 @@ namespace Zone.Game.Player;
 /// </summary>
 public partial class PlayerController : CharacterBody3D
 {
-    // PLACEHOLDER proportions until the chibi character's height is decided (D7): an ordinary adult.
-    public const float Height = 1.75f, CrouchHeight = 1.1f, Radius = 0.32f, EyeBelowTop = 0.12f;
+    // The player is the size BadCharacters makes the characters (D7): set from a measured model with SizeFrom,
+    // before the node enters the tree. Defaults: Tom's models, 1.00 m (eyes 0.86 m, shoulders ±0.125 m).
+    public float Height { get; private set; } = 1.0f;
+    public float CrouchHeight { get; private set; } = 0.70f;
+    public float Radius { get; private set; } = 0.22f;
+    public float EyeBelowTop { get; private set; } = 0.14f;
+    public float WalkSpeed { get; private set; } = 3.0f;
+    public float SprintSpeed { get; private set; } = 5.5f;
+    public float CrouchSpeed { get; private set; } = 1.4f;
+    public float SwimSpeed { get; private set; } = 1.8f;
+    public float JumpSpeed { get; private set; } = 3.5f;
+    public float SwimDepth { get; private set; } = 0.6f;   // water deeper than this over the feet: swimming
+    public const float Gravity = 9.81f, Acceleration = 12f, AirControl = 2.5f;
 
-    public const float WalkSpeed = 4.2f, SprintSpeed = 7.5f, CrouchSpeed = 2.0f, SwimSpeed = 2.4f;
-    public const float JumpSpeed = 4.6f, Gravity = 9.81f, Acceleration = 12f, AirControl = 2.5f;
-    public const float SwimDepth = 1.3f;   // water deeper than this over the feet: swimming
+    /// <summary>Size the walker from a BadCharacters model; speeds scale with height (tuning knobs at 1 m).</summary>
+    public void SizeFrom(Zone.Characters.CharacterMetrics m)
+    {
+        float h = (float)m.Height, k = h / 1.0f;
+        Height = h;
+        EyeBelowTop = (float)(m.Height - m.Eye);
+        CrouchHeight = 0.70f * h;
+        Radius = Mathf.Clamp((float)m.ShoulderHalfWidth + 0.09f * h, 0.12f, 0.5f);
+        WalkSpeed = 3.0f * k; SprintSpeed = 5.5f * k; CrouchSpeed = 1.4f * k; SwimSpeed = 1.8f * k;
+        JumpSpeed = 3.5f * Mathf.Sqrt(k);   // jump height scales with size
+        SwimDepth = 0.6f * h;
+    }
 
     [Export] public float LookSensitivity = 0.0025f;
 

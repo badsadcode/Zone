@@ -31,6 +31,9 @@ echo == Trees (walk into a trunk: it must stop you at the bark)
 echo == Gun (the rifle at the hip, the hand on its grip, a shot that hits)
 "%GODOT%" --headless --fixed-fps 60 --path Game -- --guntest || goto :fail
 
+echo == House (walk through a two-storey house's front door; its stairs are solid)
+"%GODOT%" --headless --fixed-fps 60 --path Game -- --housetest || goto :fail
+
 echo == ALL PASSED
 exit /b 0
 

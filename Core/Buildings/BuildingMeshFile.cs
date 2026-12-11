@@ -13,13 +13,20 @@ public sealed class CellMesh
     public List<sbyte> Normals { get; } = [];
     public List<uint> Colours { get; } = [];
     public List<float> Uvs { get; } = [];
+    /// <summary>Which building of the cell each vertex belongs to (its index in <see cref="BuildingCell.Ids"/>): the game
+    /// hides one building when it draws it live (D28).</summary>
+    public List<float> Slots { get; } = [];
     public List<int> Indices { get; } = [];
     public int VertexCount => Positions.Count / 3;
 }
 
 /// <summary>A cell of the building grid: its level-of-detail meshes, index 0 the most detailed; the last one also
 /// serves as the collision shape (BadBuilding's bare mass, D19).</summary>
-public sealed record BuildingCell(int I, int J, IReadOnlyList<CellMesh> Lods);
+public sealed record BuildingCell(int I, int J, IReadOnlyList<CellMesh> Lods)
+{
+    /// <summary>The buildings in the cell, by slot (D28).</summary>
+    public IReadOnlyList<string> Ids { get; init; } = [];
+}
 
 /// <summary>
 /// <c>buildings.bin</c> (D19): every building cell of the world, gzipped. Header "ZBLD", version, cell size, count;
@@ -28,7 +35,7 @@ public sealed record BuildingCell(int I, int J, IReadOnlyList<CellMesh> Lods);
 public static class BuildingMeshFile
 {
     private const uint Magic = 0x444C425A;   // "ZBLD"
-    private const int Version = 1;
+    private const int Version = 2;   // 2: building slots (D28)
 
     public static void Write(string path, double cellSize, IReadOnlyList<BuildingCell> cells)
     {
@@ -38,7 +45,10 @@ public static class BuildingMeshFile
         w.Write(Magic); w.Write(Version); w.Write(cellSize); w.Write(cells.Count);
         foreach (var c in cells)
         {
-            w.Write(c.I); w.Write(c.J); w.Write(c.Lods.Count);
+            w.Write(c.I); w.Write(c.J);
+            w.Write(c.Ids.Count);
+            foreach (var id in c.Ids) w.Write(id);
+            w.Write(c.Lods.Count);
             foreach (var m in c.Lods)
             {
                 w.Write(m.VertexCount); w.Write(m.Indices.Count);
@@ -46,6 +56,7 @@ public static class BuildingMeshFile
                 foreach (var n in m.Normals) w.Write(n);
                 foreach (var col in m.Colours) w.Write(col);
                 foreach (var f in m.Uvs) w.Write(f);
+                for (int k = 0; k < m.VertexCount; k++) w.Write((ushort)(k < m.Slots.Count ? m.Slots[k] : 0));   // slot 0 if none given
                 foreach (var i in m.Indices) w.Write(i);
             }
         }
@@ -63,7 +74,10 @@ public static class BuildingMeshFile
         var cells = new List<BuildingCell>(count);
         for (int c = 0; c < count; c++)
         {
-            int i = r.ReadInt32(), j = r.ReadInt32(), lods = r.ReadInt32();
+            int i = r.ReadInt32(), j = r.ReadInt32();
+            var ids = new string[r.ReadInt32()];
+            for (int k = 0; k < ids.Length; k++) ids[k] = r.ReadString();
+            int lods = r.ReadInt32();
             var meshes = new List<CellMesh>(lods);
             for (int l = 0; l < lods; l++)
             {
@@ -73,10 +87,11 @@ public static class BuildingMeshFile
                 for (int k = 0; k < nv * 3; k++) m.Normals.Add(r.ReadSByte());
                 for (int k = 0; k < nv; k++) m.Colours.Add(r.ReadUInt32());
                 for (int k = 0; k < nv * 2; k++) m.Uvs.Add(r.ReadSingle());
+                for (int k = 0; k < nv; k++) m.Slots.Add(r.ReadUInt16());
                 for (int k = 0; k < ni; k++) m.Indices.Add(r.ReadInt32());
                 meshes.Add(m);
             }
-            cells.Add(new BuildingCell(i, j, meshes));
+            cells.Add(new BuildingCell(i, j, meshes) { Ids = ids });
         }
         return (cellSize, cells);
     }

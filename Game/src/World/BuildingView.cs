@@ -65,27 +65,42 @@ public partial class BuildingView : Node3D
                     VisibilityRangeBeginMargin = detailed ? 0 : 20,
                     VisibilityRangeEndMargin = detailed ? 20 : 0,
                 });
+                var inst = (MeshInstance3D)cell.GetChild(cell.GetChildCount() - 1);
+                for (int s = 0; s < cells[c].Ids.Count; s++)
+                {
+                    if (!_where.TryGetValue(cells[c].Ids[s], out var w)) _where[cells[c].Ids[s]] = w = new Place(s, new List<MeshInstance3D>(), null);
+                    w.Meshes.Add(inst);
+                }
                 if (!detailed)
                 {
-                    // The mass is the collision: walls and roofs, no doors yet (interiors are later, D7).
-                    var faces = Faces(cells[c].Lods[l]);
+                    // The mass is the collision, one shape per building so one can be switched off (D28: walking in).
                     var body = new StaticBody3D { Name = "Collision" };
-                    body.AddChild(new CollisionShape3D { Shape = new ConcavePolygonShape3D { Data = faces } });
+                    foreach (var (s, faces) in FacesBySlot(cells[c].Lods[l]))
+                    {
+                        var shape = new CollisionShape3D { Shape = new ConcavePolygonShape3D { Data = faces } };
+                        body.AddChild(shape);
+                        if (s < cells[c].Ids.Count) _where[cells[c].Ids[s]] = _where[cells[c].Ids[s]] with { Collision = shape };
+                    }
                     cell.AddChild(body);
                 }
             }
         }
-        var index = System.IO.Path.Combine(bakedDir, "buildings.json");
-        using (var doc = System.Text.Json.JsonDocument.Parse(System.IO.File.ReadAllText(index)))
-        {
-            var list = doc.RootElement.GetProperty("buildings");
-            Buildings = list.GetArrayLength();
-            // The biggest one, for the smoke test's collision probe.
-            var big = list.EnumerateArray().MaxBy(b => b.GetProperty("size")[0].GetDouble() * b.GetProperty("size")[1].GetDouble());
-            Probe = (big.GetProperty("pos")[0].GetSingle(), big.GetProperty("pos")[1].GetSingle(), big.GetProperty("id").GetString() ?? "");
-        }
+        var index = Zone.Buildings.BuildingIndex.Read(System.IO.Path.Combine(bakedDir, "buildings.json"));
+        Buildings = index.Count;
+        // The biggest one, for the smoke test's collision probe.
+        var big = index.MaxBy(b => b.Spec.Length * b.Spec.Width)!.Spec;
+        Probe = ((float)big.X, (float)big.Z, big.Id);
         Cells = cells.Count;
         GD.Print($"[buildings] {Buildings} buildings in {cells.Count} cells, {cells.Sum(c => c.Lods[0].Indices.Count / 3):N0} triangles, loaded in {clock.ElapsedMilliseconds} ms");
+    }
+
+    /// <summary>A vertex-coloured mesh as a Godot mesh with one material (shared with the live houses, D28).</summary>
+    public static ArrayMesh ToMesh(CellMesh m, Material material)
+    {
+        var mesh = new ArrayMesh();
+        mesh.AddSurfaceFromArrays(Mesh.PrimitiveType.Triangles, Arrays(m));
+        mesh.SurfaceSetMaterial(0, material);
+        return mesh;
     }
 
     private static Godot.Collections.Array Arrays(CellMesh m)
@@ -95,8 +110,10 @@ public partial class BuildingView : Node3D
         var nor = new Vector3[n];
         var col = new Color[n];
         var uv = new Vector2[n];
+        var slot = new Vector2[n];
         for (int v = 0; v < n; v++)
         {
+            slot[v] = new Vector2(m.Slots.Count > v ? m.Slots[v] : 0, 0);
             pos[v] = new Vector3(m.Positions[v * 3], m.Positions[v * 3 + 1], m.Positions[v * 3 + 2]);
             nor[v] = new Vector3(m.Normals[v * 3], m.Normals[v * 3 + 1], m.Normals[v * 3 + 2]) / 127f;
             uint c = m.Colours[v];
@@ -117,19 +134,38 @@ public partial class BuildingView : Node3D
         a[(int)Mesh.ArrayType.Normal] = nor;
         a[(int)Mesh.ArrayType.Color] = col;
         a[(int)Mesh.ArrayType.TexUV] = uv;
+        a[(int)Mesh.ArrayType.TexUV2] = slot;
         a[(int)Mesh.ArrayType.Index] = idx;
         return a;
     }
 
-    private static Vector3[] Faces(CellMesh m)
+    /// <summary>The mass's triangles grouped by building slot, wound clockwise like the drawn mesh (see Arrays):
+    /// Godot's collision faces are one-sided too.</summary>
+    private static IEnumerable<(int Slot, Vector3[] Faces)> FacesBySlot(CellMesh m)
     {
-        // Clockwise like the drawn mesh (see Arrays): Godot's collision faces are one-sided too.
-        var f = new Vector3[m.Indices.Count];
-        for (int k = 0; k < f.Length; k++)
+        var groups = new SortedDictionary<int, List<Vector3>>();
+        for (int t = 0; t + 2 < m.Indices.Count; t += 3)
         {
-            int v = m.Indices[k - k % 3 + (k % 3 == 0 ? 0 : 3 - k % 3)];
-            f[k] = new Vector3(m.Positions[v * 3], m.Positions[v * 3 + 1], m.Positions[v * 3 + 2]);
+            int s = m.Slots.Count > 0 ? (int)m.Slots[m.Indices[t]] : 0;
+            if (!groups.TryGetValue(s, out var l)) groups[s] = l = new List<Vector3>();
+            foreach (int k in new[] { 0, 2, 1 })
+            {
+                int v = m.Indices[t + k];
+                l.Add(new Vector3(m.Positions[v * 3], m.Positions[v * 3 + 1], m.Positions[v * 3 + 2]));
+            }
         }
-        return f;
+        foreach (var (s, l) in groups) yield return (s, l.ToArray());
+    }
+
+    /// <summary>Where a building is in the baked cells: its slot, the meshes it is drawn in, its collision.</summary>
+    private sealed record Place(int Slot, List<MeshInstance3D> Meshes, CollisionShape3D? Collision);
+    private readonly Dictionary<string, Place> _where = new();
+
+    /// <summary>Hides a building's baked copy (drawing and collision) while the game draws it live (D28), or shows it again.</summary>
+    public void SetLive(string id, bool live)
+    {
+        if (!_where.TryGetValue(id, out var w)) return;
+        foreach (var mi in w.Meshes) mi.SetInstanceShaderParameter("hidden_slot", live ? w.Slot : -1f);
+        if (w.Collision is not null) w.Collision.Disabled = live;
     }
 }

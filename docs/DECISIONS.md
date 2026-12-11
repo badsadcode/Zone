@@ -461,6 +461,40 @@ Tom chose the true body over floating arms or a hybrid.
 - **Tested in the gate:** `--guntest` checks that the muzzle is ahead of and below the eye at the hip, the right hand
   is on the grip (0.000 m, measured on `skeleton_updated`, after the IK), and a shot at the ground hits.
 
+## D28 — Houses you can walk into: rebuilt live, with BadBuilding's interiors (11 Dec 2026)
+Tom: "Yes, build and push".
+- **The interiors are BadBuilding's (its D45, pushed upstream as `f6c4754` and `6322202`)**, the house archetype added
+  for Zone:
+  - A hall from the front door to the back, rooms either side with doors onto it: living room and kitchen downstairs,
+    bedrooms and a bathroom up a straight flight with an open well and a rail.
+  - Furnished by NoorFengShui, with a threshold under the street door.
+  - Zone's submodule is pinned at `6322202`.
+- **The game rebuilds the house you approach.**
+  - `Core/Buildings/BadBuildingBridge` holds the BadBuilding request builder and the mesh packing, moved from the
+    baker so baker and game share them (Core now references `BadBuilding.Core`, which is engine-free).
+  - `buildings.json` keeps each building's full plan (corners, ground, street, preset...), so the game makes the
+    very building that was baked.
+  - `HouseInteriors`: within 20 m of a house, the house and its interior are generated on a worker (~20 ms) and
+    swapped in. Back out at 35 m.
+- **Swapping.**
+  - `buildings.bin` (version 2) tags every vertex with its building's slot in the cell (`UV2.x`). The building
+    shader collapses the slot named by a per-instance uniform, so the baked copy disappears.
+  - Collision is now one shape per building (the mass), so the live house's mass can be switched off.
+  - The live exterior leaves out its window panes (the interior's glass is drawn see-through) and its front door
+    leaf, so you see in and walk in.
+  - Physics: the interior's boxes and ramps.
+- **Light indoors.** The sky's ambient light doesn't reach in, and rooms were black.
+  - An interior reflection probe fixed it but cost ~2.5 ms and 500 MB of video memory.
+  - Instead the interior surfaces get a fill (`indoor_fill`, emission = albedo × the low sky's colour × 0.25, from
+    the atmosphere every frame), so rooms dim with the day; the sun through the windows and SSAO do the rest.
+  - Cost at a live house: ~91 fps (the start view ~97).
+- **Tested in the gate:** `--housetest` finds the nearest two-storey house with an interior, puts the player 4 m
+  outside its door, walks in (17 m, into the hall), and checks that a ray onto the middle of the flight lands on it
+  (0.67 of a storey up).
+- Also: `--shotframe=N` takes a shot later (with `--walk`, from inside).
+- **Not yet:** barns, halls and other buildings stay shut; doors don't open or close (open leaves); no attics or
+  cellars; the dev landmark labels show through walls.
+
 ## D9 — The atmosphere is built fresh
 The earlier projects' lighting and atmosphere code was deliberately not studied (Tom wants to see a fresh take).
 Their streaming, vegetation and simulation lessons are used freely.

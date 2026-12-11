@@ -3,6 +3,11 @@
 shader_type spatial;
 render_mode cull_back;
 
+// One building of the cell can be hidden (D28: the game draws it live, with its interior): its slot rides in UV2.x.
+instance uniform float hidden_slot = -1.0;
+// Indoors (D28): the light that fills a room from its windows, set from the sky each frame; 0 outside.
+uniform vec3 indoor_fill = vec3(0.0);
+
 varying vec3 world_pos;
 varying vec3 world_normal;
 
@@ -26,6 +31,7 @@ vec3 srgb_to_linear(vec3 c) {
 }
 
 void vertex() {
+	if (abs(UV2.x - hidden_slot) < 0.5) VERTEX = vec3(0.0);   // collapsed: nothing drawn
 	world_pos = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 	world_normal = (MODEL_MATRIX * vec4(NORMAL, 0.0)).xyz;
 }
@@ -42,6 +48,7 @@ void fragment() {
 	base *= 0.86 + 0.22 * patches;
 	base *= 1.0 - 0.12 * smoothstep(0.55, 0.9, streaks) * (1.0 - abs(normalize(world_normal).y));
 	ALBEDO = base;
+	EMISSION = base * indoor_fill;
 	ROUGHNESS = clamp(rough + 0.08 * (patches - 0.5), 0.02, 1.0);
 	METALLIC = metal;
 }

@@ -7,4 +7,8 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
   </PropertyGroup>
+  <ItemGroup>
+    <!-- BadBuilding (engine-free too), a pinned submodule (D19): the game rebuilds houses to walk into (D28). -->
+    <ProjectReference Include="..\extern\BadBuilding\src\BadBuilding.Core\BadBuilding.Core.csproj" />
+  </ItemGroup>
 </Project>

@@ -26,6 +26,7 @@ public partial class Main : Node3D
 	private MapLayout? _layout;
 	private TerrainView? _terrain;
 	private bool _smoke;
+	private int _shotFrame = 90;
 	private bool _badworldTest;
 	private bool _perf;
 	private double[]? _strikeAt;
@@ -34,6 +35,10 @@ public partial class Main : Node3D
 	private PlayerController? _player;
 	private VegetationView? _flora;
 	private BuildingView? _buildings;
+	private HouseInteriors? _houses;
+	private bool _houseTest;
+	private float _houseTime;
+	private (string Id, Vector3 Door, Vector3 Out)? _houseDoor;
 	private Zone.Game.Atmosphere.AtmosphereController? _atmosphere;
 	private FlyCamera? _fly;
 	private bool _walkTest, _walkSwam;
@@ -66,6 +71,8 @@ public partial class Main : Node3D
 		_perf = args.Contains("--perf");
 		if (_perf) DisplayServer.WindowSetVsyncMode(DisplayServer.VSyncMode.Disabled);   // measure headroom, not the cap
 		_shotPath = args.FirstOrDefault(a => a.StartsWith("--shot="))?["--shot=".Length..];
+		// --shotframe=N: take the shot at frame N (default 90), e.g. after walking somewhere with --walk.
+		if (args.FirstOrDefault(a => a.StartsWith("--shotframe="))?["--shotframe=".Length..] is { } sf) _shotFrame = int.Parse(sf);
 
 		// BadWORLD (D12): exporting must see the world as the code makes it; playing applies Tom's changes.
 		var export = BadWorldExporter.FromCommandLine();
@@ -125,6 +132,10 @@ public partial class Main : Node3D
 		_buildings = new BuildingView { Name = "Buildings" };
 		AddChild(_buildings);
 		_buildings.Load(baked);
+		// Houses you can walk into (D28): rebuilt live, with their interiors, as you come close.
+		_houses = new HouseInteriors { Name = "Houses" };
+		AddChild(_houses);
+		_houses.Load(baked, _buildings);
 
 		// Plants (D17), drawn around the camera.
 		// --noflora: the bare ground, for looking at terrain and water.
@@ -137,7 +148,9 @@ public partial class Main : Node3D
 
 		_walkTest = args.Contains("--walktest");
 		if (args.Contains("--treetest")) _walkTest = true;
-		_gunTest = args.Contains("--guntest");   // the same autopilot, aimed at a tree (below)
+		_gunTest = args.Contains("--guntest");
+		_houseTest = args.Contains("--housetest");
+		if (_houseTest) _walkTest = true;   // the autopilot body, no gun   // the same autopilot, aimed at a tree (below)
 		if (_terrain is not null && !_smoke && !_badworldTest && (_walkTest || !args.Any(a => a.StartsWith("--cam=") || a == "--fly")))
 			SpawnPlayer(args);
 
@@ -284,6 +297,7 @@ public partial class Main : Node3D
 	{
 		if (_treeTest >= 0 && _player is not null) { TreeTest(delta); return; }
 		if (_gunTest && _player is not null && _weapon is not null) { GunTest(delta); return; }
+		if (_houseTest && _player is not null && _houses is not null) { HouseTest(delta); return; }
 		if (!_walkTest || _player is null) return;
 		// --walktest: walk the autopilot over the bridge and check nothing went wrong on the way.
 		_walkTime += delta;
@@ -337,6 +351,59 @@ public partial class Main : Node3D
 		GetTree().Quit(failures.Count == 0 ? 0 : 1);
 	}
 
+	/// <summary>
+	/// --housetest (D28): 4 m outside the front door of the nearest house that has an interior, facing it; once the
+	/// house is live, walk in for 6 s. The walker must end up in one of its rooms.
+	/// </summary>
+	private void HouseTest(double delta)
+	{
+		_houseTime += (float)delta;
+		if (_houseDoor is null)
+		{
+			_player!.Autopilot = Vector2.Zero;
+			_houseDoor = _houses!.FindDoor(_player.GlobalPosition, minLevels: 2);   // a house with stairs
+			if (_houseDoor is not { } hd) { GD.Print("ZONE_HOUSE result=FAIL no house with an interior near the start"); GetTree().Quit(1); return; }
+			var at = hd.Door + hd.Out * 4f;
+			_player.GlobalPosition = at with { Y = _terrain!.HeightAt(at.X, at.Z) + 0.3f };
+			_player.FaceHeading((float)(System.Math.Atan2(-hd.Out.X, hd.Out.Z) * 180 / System.Math.PI));
+			_terrain.Focus(_player.GlobalPosition, _player.GlobalPosition);
+			_walkStart = _player.GlobalPosition;
+			_houseTime = 0;
+			return;
+		}
+		var door = _houseDoor.Value;
+		if (_houses!.LiveId != door.Id)
+		{
+			if (_houseTime > 10) { GD.Print($"ZONE_HOUSE result=FAIL {door.Id} never went live"); GetTree().Quit(1); }
+			return;
+		}
+		if (_player!.Autopilot == Vector2.Zero) { _player.Autopilot = new Vector2(0, 1); _houseTime = 0; }
+		if (_houseTime < 6) return;
+		var p = _player.GlobalPosition;
+		var local = p - _houses.LiveOrigin + Vector3.Up * 0.1f;
+		var room = _houses.LiveModel!.RoomAt(new System.Numerics.Vector3(local.X, local.Y, local.Z));
+		float walked = new Vector2(p.X - _walkStart.X, p.Z - _walkStart.Z).Length();
+		var failures = new List<string>();
+		if (room is null) failures.Add("not inside");
+		// The stairs: a ray down onto the middle of the flight lands about halfway between the floors.
+		var md = _houses.LiveModel;
+		string stairs = "none";
+		if (md.Levels > 1 && md.KeepOut.FirstOrDefault(k => k.Storey == 1) is var well && well != default)
+		{
+			var mid = md.Frame.P((well.Min.X + well.Max.X) * 0.5f, md.Floor + md.StoreyHeight + 1.5f, (well.Min.Y + well.Max.Y) * 0.5f);
+			var from = _houses.LiveOrigin + new Vector3(mid.X, mid.Y, mid.Z);
+			var hit = GetWorld3D().DirectSpaceState.IntersectRay(PhysicsRayQueryParameters3D.Create(from, from + Vector3.Down * 6, exclude: [_player.GetRid()]));
+			float rel = hit.Count > 0 ? (((Vector3)hit["position"]).Y - _houses.LiveOrigin.Y - md.Floor) / md.StoreyHeight : -1;
+			stairs = $"{rel:F2}";
+			if (rel < 0.3f || rel > 0.75f) failures.Add($"the flight's middle is at {rel:F2} of a storey (want ~0.5)");
+		}
+		else failures.Add("no stairs in a two-storey house");
+		bool ok = failures.Count == 0;
+		GD.Print($"ZONE_HOUSE house={door.Id} door=({door.Door.X:F1},{door.Door.Z:F1}) out=({door.Out.X:F2},{door.Out.Z:F2}) walked={walked:F1}m room={room?.Kind ?? "none"} rooms={md.Rooms.Count} " +
+				 $"levels={md.Levels} stairs={stairs} result={(ok ? "ok" : "FAIL " + string.Join("; ", failures))}");
+		GetTree().Quit(ok ? 0 : 1);
+	}
+
 	/// <summary>--treetest (D25): walk 5 s at a tree; the trunk must stop the walker at its bark.</summary>
 	private void TreeTest(double delta)
 	{
@@ -376,6 +443,7 @@ public partial class Main : Node3D
 			_terrain.Focus(view, body);
 			_flora?.Focus(view);
 			if (_player is not null) _flora?.FocusBody(_player.GlobalPosition);   // solid trunks (D25)
+			if (_player is not null) _houses?.Focus(_player.GlobalPosition);
 		}
 		if (_smoke && _frames == 3)
 			RunSmoke();
@@ -424,7 +492,7 @@ public partial class Main : Node3D
 		if (_strikeAt is { Length: 2 } so && _frames == 86 && GetViewport().GetCamera3D() is { } sc)
 			_atmosphere?.Lightning.Strike(sc.GlobalPosition, (so[0], so[1]));
 		// (90 frames: SDFGI and the volumetric fog need a moment to settle.)
-		if (_shotPath is not null && _frames == 90)
+		if (_shotPath is not null && _frames == _shotFrame)
 			TakeShot(_shotPath);
 	}
 

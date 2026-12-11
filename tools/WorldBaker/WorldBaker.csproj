@@ -8,7 +8,5 @@
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="..\..\Core\Zone.Core.csproj" />
-    <!-- BadBuilding, pinned as a git submodule (D19); improvements go upstream (D6). -->
-    <ProjectReference Include="..\..\extern\BadBuilding\src\BadBuilding.Core\BadBuilding.Core.csproj" />
   </ItemGroup>
 </Project>

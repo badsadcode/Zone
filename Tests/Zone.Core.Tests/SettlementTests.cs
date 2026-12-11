@@ -96,11 +96,12 @@ public class SettlementTests
         m.Normals.AddRange([0, 127, 0, 0, 127, 0, -127, 0, 0]);
         m.Colours.AddRange([0xFF102030u, 1, 2]);
         m.Uvs.AddRange([0, 0, 1, 0, 0, 1]);
+        m.Slots.AddRange([0, 1, 1]);
         m.Indices.AddRange([0, 1, 2]);
         var path = Path.GetTempFileName();
         try
         {
-            BuildingMeshFile.Write(path, 256, [new BuildingCell(-3, 7, [m, new CellMesh()])]);
+            BuildingMeshFile.Write(path, 256, [new BuildingCell(-3, 7, [m, new CellMesh()]) { Ids = ["a", "b"] }]);
             var (size, cells) = BuildingMeshFile.Read(path);
             Assert.Equal(256, size);
             var c = Assert.Single(cells);
@@ -109,6 +110,8 @@ public class SettlementTests
             Assert.Equal(m.Normals, c.Lods[0].Normals);
             Assert.Equal(m.Colours, c.Lods[0].Colours);
             Assert.Equal(m.Indices, c.Lods[0].Indices);
+            Assert.Equal(m.Slots, c.Lods[0].Slots);
+            Assert.Equal(["a", "b"], c.Ids);
             Assert.Empty(c.Lods[1].Indices);
         }
         finally { File.Delete(path); }

@@ -404,6 +404,19 @@ Tom: "Textures are still way too big", and asked for hue variety.
   `sat_variety`, `value_variety`, `antitile`).
 - **Cost:** none measurable (107 fps in the central village, as before).
 
+## D25 — Solid tree trunks near the player (11 Dec 2026)
+- **Measured from the models.** `tools/flora/pack_flora.py` cuts each specimen's LOD0 wood with a plane 0.8 m up and
+  writes the trunk's centre (trunks lean: the oak's is 15 cm off its origin) and median radius into `flora.json`
+  (`trunk_m`). It measures by cutting triangles, not by picking vertices, because a trunk that is one long cylinder
+  has no vertices at 0.8 m (the Scots pine read as 0). The models' trunks are thick (beech and spruce 0.53 m, an old
+  sessile oak 0.77 m); the colliders follow the models.
+- **Only trees.** Shrubs and reeds you push through.
+- **Around the player** (`VegetationView.FocusBody`): a cylinder (3 m tall) at every tree trunk within 40 m, turned
+  and scaled with its plant. Rechecked every 3 m of movement; colliders are added and dropped as trees come and go
+  (10 m of hysteresis), on one static body.
+- **Tested in the gate:** `--treetest` puts the player 6 m from a lone tree near the start, walks at it for 5 s, and
+  checks they moved, stopped at the bark (0.91 m from a 0.79 m trunk's centre) and didn't pass through.
+
 ## D9 — The atmosphere is built fresh
 The earlier projects' lighting and atmosphere code was deliberately not studied (Tom wants to see a fresh take).
 Their streaming, vegetation and simulation lessons are used freely.

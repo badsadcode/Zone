@@ -37,6 +37,8 @@ public partial class Main : Node3D
 	private Zone.Game.Atmosphere.AtmosphereController? _atmosphere;
 	private FlyCamera? _fly;
 	private bool _walkTest, _walkSwam;
+	private int _treeTest = -1;   // --treetest: the tree walked into (D25)
+	private float _treeTime;
 	private double _walkTime;
 	private float _walkLowest = float.MaxValue;
 	private Vector3 _walkStart;
@@ -131,6 +133,7 @@ public partial class Main : Node3D
 		}
 
 		_walkTest = args.Contains("--walktest");
+		if (args.Contains("--treetest")) _walkTest = true;   // the same autopilot, aimed at a tree (below)
 		if (_terrain is not null && !_smoke && !_badworldTest && (_walkTest || !args.Any(a => a.StartsWith("--cam=") || a == "--fly")))
 			SpawnPlayer(args);
 
@@ -185,6 +188,18 @@ public partial class Main : Node3D
 			GD.Print($"[player] sized from {System.IO.Path.GetFileName(model)}: {m.Height:0.00} m tall, eyes {m.Eye:0.00} m");
 		}
 		if (_walkTest) _player.Autopilot = new Vector2(0, 1);
+		// --treetest (D25): 6 m from a lone tree near the start, facing its trunk.
+		if (args.Contains("--treetest") && _flora is not null)
+		{
+			var near = new Vector3(v[0], 0, v[1]);
+			_treeTest = _flora.LoneTree(near, 600, 8);
+			if (_treeTest >= 0)
+			{
+				var (c, _) = _flora.Trunk(_treeTest);
+				var dir = new Vector3(c.X - v[0], 0, c.Z - v[1]).Normalized();
+				v = [c.X - dir.X * 6, c.Z - dir.Z * 6, (float)(System.Math.Atan2(dir.X, -dir.Z) * 180 / System.Math.PI)];
+			}
+		}
 		AddChild(_player);
 		_player.GlobalPosition = new Vector3(v[0], _terrain!.HeightAt(v[0], v[1]) + 0.3f, v[1]);
 		_player.FaceHeading(v.Length > 2 ? v[2] : 0);
@@ -222,6 +237,7 @@ public partial class Main : Node3D
 
 	public override void _PhysicsProcess(double delta)
 	{
+		if (_treeTest >= 0 && _player is not null) { TreeTest(delta); return; }
 		if (!_walkTest || _player is null) return;
 		// --walktest: walk the autopilot over the bridge and check nothing went wrong on the way.
 		_walkTime += delta;
@@ -247,6 +263,25 @@ public partial class Main : Node3D
 		GetTree().Quit(failures.Count == 0 ? 0 : 1);
 	}
 
+	/// <summary>--treetest (D25): walk 5 s at a tree; the trunk must stop the walker at its bark.</summary>
+	private void TreeTest(double delta)
+	{
+		_flora!.FocusBody(_player!.GlobalPosition);
+		_treeTime += (float)delta;
+		if (_treeTime < 5) return;
+		var (c, r) = _flora.Trunk(_treeTest);
+		var p = _player.GlobalPosition;
+		float dist = new Vector2(p.X - c.X, p.Z - c.Z).Length();
+		float moved = new Vector2(p.X - _walkStart.X, p.Z - _walkStart.Z).Length();
+		var failures = new List<string>();
+		if (moved < 3) failures.Add($"only moved {moved:F1} m");
+		if (dist < r + _player.Radius - 0.05f) failures.Add($"inside the trunk ({dist:F2} m from its centre, radius {r:F2})");
+		if (dist > r + _player.Radius + 0.5f) failures.Add($"stopped {dist - r - _player.Radius:F2} m short of the bark");
+		GD.Print($"ZONE_TREE trunk_r={r:F2}m dist={dist:F2}m moved={moved:F1}m colliders={_flora.TrunkColliders} " +
+				 $"result={(failures.Count == 0 ? "ok" : "FAIL " + string.Join("; ", failures))}");
+		GetTree().Quit(failures.Count == 0 ? 0 : 1);
+	}
+
 	/// <summary><c>--cam=x,y,z,pitch,yaw</c> places the camera (for repeatable shots); default looks over the village.</summary>
 	private static FlyCamera StartCamera(string[] args)
 	{
@@ -266,6 +301,7 @@ public partial class Main : Node3D
 			var body = _smoke && _terrain.BrookProbe() is { } bp ? bp.Point : _player?.GlobalPosition ?? view;
 			_terrain.Focus(view, body);
 			_flora?.Focus(view);
+			if (_player is not null) _flora?.FocusBody(_player.GlobalPosition);   // solid trunks (D25)
 		}
 		if (_smoke && _frames == 3)
 			RunSmoke();

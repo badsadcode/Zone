@@ -89,6 +89,51 @@ def merge(lod_paths):
     return out, bytes(buffer)
 
 
+def _accessor(j, binary, index):
+    import numpy as np
+    acc = j["accessors"][index]
+    view = j["bufferViews"][acc["bufferView"]]
+    start = view.get("byteOffset", 0) + acc.get("byteOffset", 0)
+    comps = {"SCALAR": 1, "VEC2": 2, "VEC3": 3, "VEC4": 4}[acc["type"]]
+    dtype = {5126: np.float32, 5125: np.uint32, 5123: np.uint16, 5121: np.uint8}[acc["componentType"]]
+    size = np.dtype(dtype).itemsize * comps
+    stride = view.get("byteStride", size)
+    raw = np.frombuffer(binary, dtype=np.uint8, count=stride * (acc["count"] - 1) + size, offset=start)
+    rows = np.lib.stride_tricks.as_strided(raw, shape=(acc["count"], size), strides=(stride, 1))
+    return rows.copy().view(dtype).reshape(acc["count"], comps)
+
+
+def trunk_radius(path, height=0.8):
+    """The trunk at 0.8 m up, for collision (D25): [x, z, radius] in metres, the centre relative to the plant's
+    origin (trunks lean). The wood triangles are cut by that plane; the centre is the cut points' median and the radius
+    their median distance from it (low branches spread further but are few at that height). [0, 0, 0] when no wood
+    reaches that height (reeds)."""
+    import numpy as np
+    j, binary = read_glb(path)
+    rs = []
+    for mesh in j["meshes"]:
+        for prim in mesh["primitives"]:
+            mat = j["materials"][prim["material"]]["name"].lower() if "material" in prim else ""
+            if "wood" not in mat or "indices" not in prim:
+                continue
+            pos = _accessor(j, binary, prim["attributes"]["POSITION"])
+            tri = _accessor(j, binary, prim["indices"]).reshape(-1, 3)
+            a, b, c = pos[tri[:, 0]], pos[tri[:, 1]], pos[tri[:, 2]]
+            for p0, p1 in ((a, b), (b, c), (c, a)):
+                y0, y1 = p0[:, 1] - height, p1[:, 1] - height
+                cross = (y0 * y1) < 0
+                t = (y0[cross] / (y0[cross] - y1[cross]))[:, None]
+                q = p0[cross] + (p1[cross] - p0[cross]) * t
+                rs.append(q)
+    q = np.concatenate(rs) if rs else np.zeros((0, 3))
+    q = q[np.hypot(q[:, 0], q[:, 2]) < 2.0]
+    if not len(q):
+        return [0.0, 0.0, 0.0]
+    cx, cz = float(np.median(q[:, 0])), float(np.median(q[:, 2]))
+    r = float(np.median(np.hypot(q[:, 0] - cx, q[:, 2] - cz)))
+    return [round(cx, 3), round(cz, 3), round(r, 3)]
+
+
 def main():
     cfg = json.loads(re.sub(r"^\s*//.*$", "", (ROOT / "content" / "vegetation" / "flora.json").read_text(encoding="utf-8"), flags=re.M))
     src = pathlib.Path(cfg["source"])
@@ -97,7 +142,7 @@ def main():
     table = []
     total = 0
     for sp in cfg["species"]:
-        heights = []
+        heights, trunks = [], []
         for v in "AB":
             lods = [src / sp["dir"] / f"{sp['id']}_{v}_LOD{n}.glb" for n in range(3)]
             j, binary = merge(lods)
@@ -105,9 +150,10 @@ def main():
             write_glb(dest, j, binary)
             total += dest.stat().st_size
             heights.append(float(catalog[f"{sp['dir']}/{sp['id']}_{v}_LOD0.glb"]["height_m"]))
-        table.append({"id": sp["id"], "layer": sp["layer"], "autumn": sp["autumn"], "height_m": heights,
+            trunks.append(trunk_radius(lods[0]))
+        table.append({"id": sp["id"], "layer": sp["layer"], "autumn": sp["autumn"], "height_m": heights, "trunk_m": trunks,
                       "common_name": catalog[f"{sp['dir']}/{sp['id']}_A_LOD0.glb"]["common_name"]})
-        print(f"{sp['id']}: {heights[0]:.1f} / {heights[1]:.1f} m")
+        print(f"{sp['id']}: {heights[0]:.1f} / {heights[1]:.1f} m, trunk r {trunks[0][2]:.2f} / {trunks[1][2]:.2f} m")
     (OUT / "flora.json").write_text(json.dumps({"species": table}, indent=1), encoding="utf-8")
     print(f"{len(table)} species, {len(table) * 2} files, {total / 1048576:.1f} MB")
 

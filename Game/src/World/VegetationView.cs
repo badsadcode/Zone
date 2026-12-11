@@ -40,7 +40,7 @@ public partial class VegetationView : Node3D
     private int _cellsPerSide;
     private double _origin;
 
-    private sealed record SpeciesAssets(string Id, PlantLayer Layer, float Autumn, Mesh[][] Lods);   // [variant][lod]
+    private sealed record SpeciesAssets(string Id, PlantLayer Layer, float Autumn, Mesh[][] Lods, Vector3[] Trunks);   // [variant][lod]; trunk x, z, radius per variant
     private sealed record Batch(int Species, int Variant, PlantLayer Layer, float[] Buffer, int Count, Vector3 Centre);
     private sealed class Cell { public readonly List<(MultiMeshInstance3D Node, Batch Batch, int Lod)> Parts = new(); }
 
@@ -69,6 +69,99 @@ public partial class VegetationView : Node3D
         Impostors.Build(_plants, _species.Select(sp => (sp.Id, sp.Layer, sp.Autumn)).ToList(), macro, worldSize);
     }
 
+    // ---------------------------------------------------------------- trunk collision (D25)
+
+    /// <summary>Trees get a solid trunk within this of the body; shrubs and reeds you push through.</summary>
+    public const float TrunkRange = 40f;
+    public int TrunkColliders => _trunks.Count;
+    private readonly Dictionary<int, CollisionShape3D> _trunks = new();
+    private StaticBody3D? _trunkBody;
+    private Vector3 _trunkAt = new(float.MaxValue, 0, 0);
+
+    /// <summary>
+    /// Keeps a cylinder at every tree trunk near <paramref name="body"/> (the player): added as trees come within
+    /// <see cref="TrunkRange"/>, dropped beyond it plus 10 m. Rechecked every 3 m of movement.
+    /// </summary>
+    public void FocusBody(Vector3 body)
+    {
+        if (_species.Length == 0 || (body - _trunkAt).LengthSquared() < 9) return;
+        _trunkAt = body;
+        if (_trunkBody is null)
+        {
+            _trunkBody = new StaticBody3D { Name = "Trunks" };
+            AddChild(_trunkBody);
+        }
+        var want = new HashSet<int>();
+        int ci = Math.Clamp((int)((body.X - _origin) / CellSize), 0, _cellsPerSide - 1);
+        int cj = Math.Clamp((int)((body.Z - _origin) / CellSize), 0, _cellsPerSide - 1);
+        for (int dj = -1; dj <= 1; dj++)
+        for (int di = -1; di <= 1; di++)
+        {
+            if (!_cells.TryGetValue((ci + di, cj + dj), out var list)) continue;
+            foreach (int i in list)
+            {
+                var p = _plants[i];
+                if (p.Layer != PlantLayer.Tree) continue;
+                float dx = p.X - body.X, dz = p.Z - body.Z;
+                if (dx * dx + dz * dz < TrunkRange * TrunkRange) want.Add(i);
+                else if (_trunks.ContainsKey(i) && dx * dx + dz * dz < (TrunkRange + 10) * (TrunkRange + 10)) want.Add(i);
+            }
+        }
+        foreach (var gone in _trunks.Keys.Where(k => !want.Contains(k)).ToList())
+        {
+            _trunks[gone].QueueFree();
+            _trunks.Remove(gone);
+        }
+        foreach (int i in want)
+        {
+            if (_trunks.ContainsKey(i)) continue;
+            var p = _plants[i];
+            var t = _species[p.Species].Trunks[Math.Min((int)p.Variant, 1)];
+            if (t.Z <= 0.01f) continue;
+            // The trunk's centre turns and scales with the plant (as its mesh does); 3 m tall, sunk 0.5 m.
+            var offset = new Basis(Vector3.Up, p.Yaw) * new Vector3(t.X, 0, t.Y) * p.Scale;
+            var shape = new CollisionShape3D
+            {
+                Shape = new CylinderShape3D { Radius = t.Z * p.Scale, Height = 3f },
+                Position = new Vector3(p.X, p.Y + 1f, p.Z) + offset,
+            };
+            _trunkBody.AddChild(shape);
+            _trunks[i] = shape;
+        }
+    }
+
+    /// <summary>A tree's trunk: its centre on the ground and radius (as the colliders place it).</summary>
+    public (Vector3 Centre, float Radius) Trunk(int i)
+    {
+        var p = _plants[i];
+        var t = _species[p.Species].Trunks[Math.Min((int)p.Variant, 1)];
+        var offset = new Basis(Vector3.Up, p.Yaw) * new Vector3(t.X, 0, t.Y) * p.Scale;
+        return (new Vector3(p.X, p.Y, p.Z) + offset, t.Z * p.Scale);
+    }
+
+    /// <summary>The thickest tree within <paramref name="reach"/> of a point that stands alone (nothing else within
+    /// <paramref name="clear"/>): for tests. -1 if none.</summary>
+    public int LoneTree(Vector3 near, float reach, float clear)
+    {
+        var trees = new List<int>();
+        int ci = Math.Clamp((int)((near.X - _origin) / CellSize), 0, _cellsPerSide - 1);
+        int cj = Math.Clamp((int)((near.Z - _origin) / CellSize), 0, _cellsPerSide - 1);
+        for (int dj = -3; dj <= 3; dj++)
+        for (int di = -3; di <= 3; di++)
+            if (_cells.TryGetValue((ci + di, cj + dj), out var list))
+                trees.AddRange(list.Where(i => _plants[i].Layer == PlantLayer.Tree
+                    && new Vector2(_plants[i].X - near.X, _plants[i].Z - near.Z).Length() < reach));
+        int best = -1; float bestR = 0.2f;
+        foreach (int i in trees)
+        {
+            var (c, r) = Trunk(i);
+            if (r <= bestR) continue;
+            bool alone = !_cells[CellOf(c.X, c.Z)].Any(j => j != i && new Vector2(_plants[j].X - c.X, _plants[j].Z - c.Z).Length() < clear);
+            if (alone) { best = i; bestR = r; }
+        }
+        return best;
+    }
+
     private (int, int) CellOf(double x, double z) =>
         (Math.Clamp((int)((x - _origin) / CellSize), 0, _cellsPerSide - 1), Math.Clamp((int)((z - _origin) / CellSize), 0, _cellsPerSide - 1));
 
@@ -87,6 +180,9 @@ public partial class VegetationView : Node3D
             var layer = e.GetProperty("layer").GetString() switch { "shrub" => PlantLayer.Shrub, "reed" => PlantLayer.Reed, _ => PlantLayer.Tree };
             float autumn = e.GetProperty("autumn").GetSingle();
             var heights = e.GetProperty("height_m").EnumerateArray().Select(h => h.GetSingle()).ToArray();
+            var trunks = e.TryGetProperty("trunk_m", out var tm)
+                ? tm.EnumerateArray().Select(t => new Vector3(t[0].GetSingle(), t[1].GetSingle(), t[2].GetSingle())).ToArray()
+                : new[] { Vector3.Zero, Vector3.Zero };
             var variants = new Mesh[2][];
             for (int v = 0; v < 2; v++)
             {
@@ -123,7 +219,7 @@ public partial class VegetationView : Node3D
                 variants[v] = lods;
                 scene.Free();
             }
-            result.Add(new SpeciesAssets(id, layer, autumn, variants));
+            result.Add(new SpeciesAssets(id, layer, autumn, variants, trunks));
         }
         return result.ToArray();
     }

@@ -25,6 +25,9 @@ echo == Smoke
 echo == Walk (autopilot over the bridge, physics faster than real time)
 "%GODOT%" --headless --fixed-fps 60 --path Game -- --walktest || goto :fail
 
+echo == Trees (walk into a trunk: it must stop you at the bark)
+"%GODOT%" --headless --fixed-fps 60 --path Game -- --treetest || goto :fail
+
 echo == ALL PASSED
 exit /b 0
 

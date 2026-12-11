@@ -19,6 +19,8 @@ public partial class BuildingView : Node3D
 
     public int Buildings { get; private set; }
     public int Cells { get; private set; }
+    /// <summary>How abandoned the buildings are on average (D29: BadBuilding's decay).</summary>
+    public double MeanDecay { get; private set; }
     /// <summary>A building's centre and id: something solid to probe.</summary>
     public (float X, float Z, string Id) Probe { get; private set; }
 
@@ -87,6 +89,7 @@ public partial class BuildingView : Node3D
         }
         var index = Zone.Buildings.BuildingIndex.Read(System.IO.Path.Combine(bakedDir, "buildings.json"));
         Buildings = index.Count;
+        MeanDecay = index.Count > 0 ? index.Average(e => e.Spec.Decay) : 0;
         // The biggest one, for the smoke test's collision probe.
         var big = index.MaxBy(b => b.Spec.Length * b.Spec.Width)!.Spec;
         Probe = ((float)big.X, (float)big.Z, big.Id);

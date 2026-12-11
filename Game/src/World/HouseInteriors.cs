@@ -119,7 +119,7 @@ public partial class HouseInteriors : Node3D
         var glass = new CellMesh();
         foreach (var m in b.Modules.Where(m => (m.Lods & 1) != 0))
             BuildingMeshes.Append(outside, m.Mesh, b.Materials, System.Numerics.Vector3.Zero, 0, (role, c) =>
-                role != "glass" && role != "balcony_door"
+                role != "glass" && role != "balcony_door" && role != BadBuilding.Generation.Decay.Void
                 && !(role is "door" or "frame" && door.Any(d => System.Numerics.Vector3.Distance(d with { Y = 0 }, c with { Y = 0 }) < 1.0f && c.Y < d.Y + 2.6f)));
         BuildingMeshes.Append(opaque, model.Mesh, model.Materials, System.Numerics.Vector3.Zero, 0, (role, _) => !IsGlass(model, role));
         BuildingMeshes.Append(glass, model.Mesh, model.Materials, System.Numerics.Vector3.Zero, 0, (role, _) => IsGlass(model, role));

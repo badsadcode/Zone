@@ -495,6 +495,26 @@ Tom: "Yes, build and push".
 - **Not yet:** barns, halls and other buildings stay shut; doors don't open or close (open leaves); no attics or
   cellars; the dev landmark labels show through walls.
 
+## D29 — The Zone decays: BadBuilding's abandonment, set per place (11 Dec 2026)
+Tom: "Yes, decay next".
+- **The decay is BadBuilding's (its D46, pushed upstream as `17f1c63`; Zone's submodule is pinned there)**:
+  - Panes broken (a dark void, shards in the corners) or boarded over; doors missing or boarded.
+  - Roofs fallen in (ragged holes with a few rafters left), grime on every material.
+  - Inside: grimier rooms, missing door leaves, looted furniture, rubble and loose boards on the floors, and an open
+    ceiling with a heap of rubble under each roof hole.
+  - It works by role, so every style decays.
+- **How abandoned** (`SettlementPlanner.DecayOf`): each place has its own level, seeded by its id, from rough (0.35) to
+  ruined (0.95); each building varies ±0.15 around it; outside any place 0.7. Across the basin 0.2–1.0, mean 0.61.
+  It goes into the spec, the request and `buildings.json`, so the live houses (D28) decay exactly as baked.
+- The live house leaves out the exterior's `void` quads as well as its panes, so you see into the rooms through the
+  broken windows. Boards and shards stay.
+- **Cost.** The bake has 3.39 M detailed triangles (was 2.0 M; roof holes are split finely only around the hole,
+  after a first try split whole slopes and made 70 M) and ~13 s. No measurable change in frame time: 121 fps in
+  the central village, 104 at the start. ~120 MB more video memory.
+- The smoke test checks that the buildings are 0.3–0.9 abandoned on average.
+- **Open (Tom's call):** how ruined the Zone should be. The 0.35–0.95 range per place is one knob in
+  `SettlementPlanner.DecayOf`. Later, factions living somewhere (M4) should mend their places (low decay).
+
 ## D9 — The atmosphere is built fresh
 The earlier projects' lighting and atmosphere code was deliberately not studied (Tom wants to see a fresh take).
 Their streaming, vegetation and simulation lessons are used freely.

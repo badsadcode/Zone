@@ -571,6 +571,7 @@ public partial class Main : Node3D
 		}
 		string roof = "none";
 		if (_buildings is null || _buildings.Buildings < 1000) failures.Add($"expected the settlements, got {_buildings?.Buildings ?? 0} buildings");
+		else if (_buildings.MeanDecay is < 0.3 or > 0.9) failures.Add($"buildings {_buildings.MeanDecay:F2} abandoned on average (D29: expected most of the Zone in decay)");
 		else if (_terrain is not null)
 		{
 			// The buildings are solid: a ray down onto the biggest one stops on its roof, well above the ground.
@@ -594,7 +595,7 @@ public partial class Main : Node3D
 
 		var version = Engine.GetVersionInfo();
 		var line = $"ZONE_SMOKE godot={version["string"]} dotnet={System.Environment.Version} " +
-				   $"landmarks={_layout?.Landmarks.Count ?? 0} streaming=on terrain={terrain} buildings={_buildings?.Buildings ?? 0} roof={roof} brook={brook}";
+				   $"landmarks={_layout?.Landmarks.Count ?? 0} streaming=on terrain={terrain} buildings={_buildings?.Buildings ?? 0} decay={_buildings?.MeanDecay ?? 0:F2} roof={roof} brook={brook}";
 		if (failures.Count == 0)
 		{
 			GD.Print(line + " result=ok");

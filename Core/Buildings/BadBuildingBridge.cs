@@ -47,6 +47,7 @@ public static class BuildingRequests
             Levels = s.Levels,
             Preset = s.Preset,
             StartYear = s.StartYear,
+            Decay = (float)s.Decay,
             FromOsm = false,
             Neighbours = neighbours,
             Streets = s.Street is { } st ? [new StreetLine(st.Select(p => Local(p.X, p.Z)).ToList(), (float)s.StreetHalfWidth)] : [],
@@ -124,7 +125,7 @@ public static class BuildingIndex
         id = s.Id, place = s.Place, x = s.X, z = s.Z, angle = s.Angle, length = s.Length, width = s.Width,
         spec_style = s.Style, type = s.Type, spec_levels = s.Levels, preset = s.Preset, start_year = s.StartYear,
         corners = s.Corners.Select(c => new[] { c.X, c.Z }), ground = s.Ground,
-        street = s.Street?.Select(p => new[] { p.X, p.Z }), street_half = s.StreetHalfWidth,
+        street = s.Street?.Select(p => new[] { p.X, p.Z }), street_half = s.StreetHalfWidth, decay = s.Decay,
         style, levels, height = Math.Round(height, 1), cell = new[] { cell.I, cell.J },
     };
 
@@ -142,7 +143,8 @@ public static class BuildingIndex
                 b.GetProperty("angle").GetDouble(), b.GetProperty("length").GetDouble(), b.GetProperty("width").GetDouble(),
                 Str(b, "spec_style")!, Str(b, "type"), Int(b, "spec_levels"), Str(b, "preset"), Int(b, "start_year"),
                 Pts(b.GetProperty("corners")), b.GetProperty("ground").EnumerateArray().Select(g => g.GetDouble()).ToList(),
-                b.TryGetProperty("street", out var st) && st.ValueKind == JsonValueKind.Array ? Pts(st) : null, b.GetProperty("street_half").GetDouble());
+                b.TryGetProperty("street", out var st) && st.ValueKind == JsonValueKind.Array ? Pts(st) : null, b.GetProperty("street_half").GetDouble(),
+                b.TryGetProperty("decay", out var dc) ? dc.GetDouble() : 0);
             var cell = b.GetProperty("cell");
             list.Add(new Entry(spec, Str(b, "style") ?? spec.Style, Int(b, "levels") ?? 1, b.GetProperty("height").GetDouble(), cell[0].GetInt32(), cell[1].GetInt32()));
         }

@@ -12,7 +12,7 @@ public sealed record BuildingSpec(
     string Id, ulong Seed, string? Place, double X, double Z, double Angle, double Length, double Width,
     string Style, string? Type, int? Levels, string? Preset, int? StartYear,
     IReadOnlyList<(double X, double Z)> Corners, IReadOnlyList<double> Ground,
-    IReadOnlyList<(double X, double Z)>? Street, double StreetHalfWidth);
+    IReadOnlyList<(double X, double Z)>? Street, double StreetHalfWidth, double Decay = 0);
 
 /// <summary>
 /// Turns the recipe's building sites into buildings (D19). Sites found in the art keep their position and roughly
@@ -93,7 +93,7 @@ public static class SettlementPlanner
 
             planned.Add(new BuildingSpec(b.Id, Seed(b.Id), b.Place, x, z, angle, length, width, style, type,
                 b.Kind == "guided" ? b.Levels : null, preset, b.StartYear, corners, ground,
-                street is { Distance: < 60 } sr ? sr.Line : null, street?.Half ?? 3));
+                street is { Distance: < 60 } sr ? sr.Line : null, street?.Half ?? 3, DecayOf(b.Id, b.Place)));
         }
 
         // Overlaps: keep the first (hand-placed, then by id), drop what touches it.
@@ -221,6 +221,17 @@ public static class SettlementPlanner
         double min = double.MaxValue, max = double.MinValue;
         foreach (var (x, z) in pts) { double p = x * ux + z * uz; min = Math.Min(min, p); max = Math.Max(max, p); }
         return (min, max);
+    }
+
+    /// <summary>
+    /// How abandoned a building is (D29, BadBuilding's decay): each place has its own level, seeded by its id, from
+    /// rough (0.35) to ruined (0.95), and each building varies a little around it. Outside any place, ~0.7.
+    /// </summary>
+    public static double DecayOf(string id, string? place)
+    {
+        double placeLevel = place is null ? 0.7 : 0.35 + 0.6 * (Seed(place + "/decay") % 1000) / 999.0;
+        double jitter = ((Seed(id + "/decay") % 1000) / 999.0 - 0.5) * 0.3;
+        return Math.Round(Math.Clamp(placeLevel + jitter, 0, 1), 3);
     }
 
     /// <summary>A building's seed: FNV-1a of its id, so it stays the same building while its id does.</summary>

@@ -30,6 +30,29 @@ var colour = Path.Combine(Path.GetDirectoryName(Path.GetFullPath(recipePath))!, 
 if (File.Exists(colour)) File.Copy(colour, Path.Combine(outDir, "colour.webp"), overwrite: true);
 Console.WriteLine($"surface map {surfaceSize}² written");
 
+// Plants (D17): every lattice cell of the basin, by habitat; in parallel by strips, then in a fixed order.
+var floraPath = Path.Combine(Path.GetDirectoryName(Path.GetFullPath(recipePath))!, "..", "..", "vegetation", "flora.json");
+if (File.Exists(floraPath))
+{
+    var species = Zone.Vegetation.FloraScatter.LoadSpecies(floraPath);
+    var site = new Zone.Vegetation.BakedFloraSite(result, surface, surfaceSize);
+    double half = recipe.SizeM / 2;
+    const int strips = 64;
+    var parts = new List<Zone.Vegetation.Plant>[strips];
+    Parallel.For(0, strips, s =>
+    {
+        double z0 = -half + s * recipe.SizeM / strips, z1 = z0 + recipe.SizeM / strips;
+        parts[s] = Zone.Vegetation.FloraScatter.Scatter(site, species, -half, z0, half, z1, 0x5A0E_F10A);
+    });
+    // A cell can straddle a strip boundary only once (each strip owns the cells whose start is inside it).
+    var plants = parts.SelectMany(p => p).DistinctBy(p => (p.Layer, p.CellX, p.CellZ))
+        .OrderBy(p => p.Layer).ThenBy(p => p.CellZ).ThenBy(p => p.CellX).ToList();
+    Zone.Vegetation.PlantFile.Write(Path.Combine(outDir, "plants.bin"), plants);
+    Console.WriteLine($"plants: {plants.Count:N0} ({string.Join(", ", plants.GroupBy(p => p.Layer).Select(g => $"{g.Count():N0} {g.Key}"))}) in {clock.Elapsed.TotalSeconds:F1} s");
+    foreach (var g in plants.GroupBy(p => p.Species).OrderByDescending(g => g.Count()).Take(12))
+        Console.WriteLine($"  {species[g.Key].Id}: {g.Count():N0}");
+}
+
 Previews.Write(outDir, result, land);
 Console.WriteLine($"previews written; total {clock.Elapsed.TotalSeconds:F1} s");
 

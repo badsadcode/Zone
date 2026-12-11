@@ -32,6 +32,7 @@ public partial class Main : Node3D
 	private double _perfFrame, _perfClock, _perfWorst;
 	private int _perfFrames;
 	private PlayerController? _player;
+	private VegetationView? _flora;
 	private Zone.Game.Atmosphere.AtmosphereController? _atmosphere;
 	private FlyCamera? _fly;
 	private bool _walkTest, _walkSwam;
@@ -108,6 +109,14 @@ public partial class Main : Node3D
 
 		if (_terrain?.Manifest is { } baked2)
 			AddChild(BridgeDecks.Build(baked2, _terrain));
+
+		// Plants (D17), drawn around the camera.
+		if (_terrain?.Manifest is { } baked3 && !_smoke && GroundMaterial.Macro is { } macroColour)
+		{
+			_flora = new VegetationView { Name = "Flora" };
+			AddChild(_flora);
+			_flora.Load(baked, macroColour, baked3.SizeM);
+		}
 
 		_walkTest = args.Contains("--walktest");
 		if (_terrain is not null && !_smoke && !_badworldTest && (_walkTest || !args.Any(a => a.StartsWith("--cam=") || a == "--fly")))
@@ -242,6 +251,7 @@ public partial class Main : Node3D
 		{
 			var view = GetViewport().GetCamera3D()?.GlobalPosition ?? Vector3.Zero;
 			_terrain.Focus(view, _player?.GlobalPosition ?? view);
+			_flora?.Focus(view);
 		}
 		if (_smoke && _frames == 3)
 			RunSmoke();

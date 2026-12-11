@@ -1,0 +1,36 @@
+// The basin's plants (D17), from Tom's Polish_Landscapes set (Varied). tools/flora/pack_flora.py packs each into
+// Game/assets/flora/<id>_<A|B>.glb (three LODs sharing one set of textures). The baker places them by habitat.
+// layer: tree (6 m lattice), shrub (4 m), reed (2.2 m). autumn: 0 evergreen .. 1 turns strongly with the season.
+// habitats: relative weights where the species grows (forest, edge, conifer, riverbank, marsh, shore, meadow, orchard, village).
+{
+  "source": "E:/AntiGrav/JustBadTEXTURES/Polish_Landscapes/Varied",
+  "species": [
+    { "id": "scots_pine",         "dir": "Conifer_forests",     "layer": "tree",  "autumn": 0.0, "habitats": { "conifer": 5, "edge": 1 } },
+    { "id": "norway_spruce",      "dir": "Conifer_forests",     "layer": "tree",  "autumn": 0.0, "habitats": { "conifer": 3.5 } },
+    { "id": "european_larch",     "dir": "Upland_forests",      "layer": "tree",  "autumn": 0.6, "habitats": { "conifer": 1.5 } },
+    { "id": "european_beech",     "dir": "Upland_forests",      "layer": "tree",  "autumn": 1.0, "habitats": { "forest": 2.2 } },
+    { "id": "english_oak",        "dir": "Lowland_broadleaf",   "layer": "tree",  "autumn": 0.8, "habitats": { "forest": 2.0, "edge": 1.5, "meadow": 3 } },
+    { "id": "sessile_oak",        "dir": "Lowland_broadleaf",   "layer": "tree",  "autumn": 0.8, "habitats": { "forest": 1.2 } },
+    { "id": "european_hornbeam",  "dir": "Lowland_broadleaf",   "layer": "tree",  "autumn": 0.9, "habitats": { "forest": 1.8 } },
+    { "id": "silver_birch",       "dir": "Regrowth_and_edges",  "layer": "tree",  "autumn": 1.0, "habitats": { "forest": 1.8, "edge": 3.5, "meadow": 2, "village": 1 } },
+    { "id": "eurasian_aspen",     "dir": "Regrowth_and_edges",  "layer": "tree",  "autumn": 1.0, "habitats": { "forest": 1.0, "edge": 2.0 } },
+    { "id": "european_rowan",     "dir": "Regrowth_and_edges",  "layer": "tree",  "autumn": 1.0, "habitats": { "edge": 1.5 } },
+    { "id": "black_alder",        "dir": "Floodplains",         "layer": "tree",  "autumn": 0.3, "habitats": { "riverbank": 4.5, "marsh": 5 } },
+    { "id": "white_willow",       "dir": "Floodplains",         "layer": "tree",  "autumn": 0.5, "habitats": { "riverbank": 3.5, "marsh": 5, "meadow": 1.5 } },
+    { "id": "european_ash",       "dir": "Floodplains",         "layer": "tree",  "autumn": 0.7, "habitats": { "riverbank": 1.0 } },
+    { "id": "black_poplar",       "dir": "Floodplains",         "layer": "tree",  "autumn": 0.9, "habitats": { "riverbank": 1.0 } },
+    { "id": "small-leaved_lime",  "dir": "Parks_and_avenues",   "layer": "tree",  "autumn": 0.9, "habitats": { "meadow": 2.5, "village": 1.5 } },
+    { "id": "horse_chestnut",     "dir": "Parks_and_avenues",   "layer": "tree",  "autumn": 1.0, "habitats": { "village": 1.0 } },
+    { "id": "domestic_apple",     "dir": "Orchards",            "layer": "tree",  "autumn": 0.7, "habitats": { "orchard": 4, "village": 3 } },
+    { "id": "common_pear",        "dir": "Orchards",            "layer": "tree",  "autumn": 0.8, "habitats": { "orchard": 2, "village": 1, "meadow": 1 } },
+    { "id": "european_plum",      "dir": "Orchards",            "layer": "tree",  "autumn": 0.7, "habitats": { "orchard": 2, "village": 2 } },
+    { "id": "sour_cherry",        "dir": "Orchards",            "layer": "tree",  "autumn": 1.0, "habitats": { "orchard": 2, "village": 1.5 } },
+    { "id": "common_hazel",       "dir": "Village_hedges",      "layer": "shrub", "autumn": 0.8, "habitats": { "edge": 5, "forest": 2, "village": 1.5 } },
+    { "id": "common_hawthorn",    "dir": "Village_hedges",      "layer": "shrub", "autumn": 0.8, "habitats": { "edge": 3, "meadow": 4 } },
+    { "id": "blackthorn",         "dir": "Village_hedges",      "layer": "shrub", "autumn": 0.7, "habitats": { "edge": 1, "meadow": 4 } },
+    { "id": "black_elder",        "dir": "Village_hedges",      "layer": "shrub", "autumn": 0.6, "habitats": { "edge": 1, "meadow": 1, "village": 4 } },
+    { "id": "common_lilac",       "dir": "Village_hedges",      "layer": "shrub", "autumn": 0.4, "habitats": { "village": 3 } },
+    { "id": "common_reed",        "dir": "Reedbeds_and_sedges", "layer": "reed",  "autumn": 0.7, "habitats": { "marsh": 7, "shore": 8 } },
+    { "id": "greater_tussock-sedge", "dir": "Reedbeds_and_sedges", "layer": "reed", "autumn": 0.4, "habitats": { "marsh": 3, "shore": 2 } }
+  ]
+}

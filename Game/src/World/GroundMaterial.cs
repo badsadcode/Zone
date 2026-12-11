@@ -17,6 +17,9 @@ public static class GroundMaterial
     public static readonly string[] Layers = ["grass", "forest_floor", "soil", "marsh", "gravel", "asphalt", "dirt_track", "riverbed", "ballast"];
     private const string Dir = "res://assets/ground/";
 
+    /// <summary>The map's colour as built for the ground (the plants' autumn tint reads it too).</summary>
+    public static Texture2D? Macro { get; private set; }
+
     public static ShaderMaterial Build(string bakedDir, Texture2D mapColour)
     {
         var m = new ShaderMaterial { Shader = GD.Load<Shader>("res://shaders/terrain.gdshader") };
@@ -30,6 +33,7 @@ public static class GroundMaterial
             macro = ImageTexture.CreateFromImage(c);
         }
         m.SetShaderParameter("macro_colour", macro);
+        Macro = macro;
 
         var surface = Image.LoadFromFile(System.IO.Path.Combine(bakedDir, "surface.png"));
         m.SetShaderParameter("surface", ImageTexture.CreateFromImage(surface));

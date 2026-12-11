@@ -1,0 +1,274 @@
+{
+ "species": [
+  {
+   "id": "scots_pine",
+   "layer": "tree",
+   "autumn": 0.0,
+   "height_m": [
+    13.935,
+    15.844
+   ],
+   "common_name": "Scots pine"
+  },
+  {
+   "id": "norway_spruce",
+   "layer": "tree",
+   "autumn": 0.0,
+   "height_m": [
+    24.057,
+    26.053
+   ],
+   "common_name": "Norway spruce"
+  },
+  {
+   "id": "european_larch",
+   "layer": "tree",
+   "autumn": 0.6,
+   "height_m": [
+    24.605,
+    24.109
+   ],
+   "common_name": "European larch"
+  },
+  {
+   "id": "european_beech",
+   "layer": "tree",
+   "autumn": 1.0,
+   "height_m": [
+    20.522,
+    22.638
+   ],
+   "common_name": "European beech"
+  },
+  {
+   "id": "english_oak",
+   "layer": "tree",
+   "autumn": 0.8,
+   "height_m": [
+    16.479,
+    15.816
+   ],
+   "common_name": "English oak"
+  },
+  {
+   "id": "sessile_oak",
+   "layer": "tree",
+   "autumn": 0.8,
+   "height_m": [
+    22.92,
+    22.643
+   ],
+   "common_name": "Sessile oak"
+  },
+  {
+   "id": "european_hornbeam",
+   "layer": "tree",
+   "autumn": 0.9,
+   "height_m": [
+    15.198,
+    15.972
+   ],
+   "common_name": "European hornbeam"
+  },
+  {
+   "id": "silver_birch",
+   "layer": "tree",
+   "autumn": 1.0,
+   "height_m": [
+    13.68,
+    14.561
+   ],
+   "common_name": "Silver birch"
+  },
+  {
+   "id": "eurasian_aspen",
+   "layer": "tree",
+   "autumn": 1.0,
+   "height_m": [
+    19.474,
+    20.052
+   ],
+   "common_name": "Eurasian aspen"
+  },
+  {
+   "id": "european_rowan",
+   "layer": "tree",
+   "autumn": 1.0,
+   "height_m": [
+    9.149,
+    9.283
+   ],
+   "common_name": "European rowan"
+  },
+  {
+   "id": "black_alder",
+   "layer": "tree",
+   "autumn": 0.3,
+   "height_m": [
+    16.75,
+    16.038
+   ],
+   "common_name": "Black alder"
+  },
+  {
+   "id": "white_willow",
+   "layer": "tree",
+   "autumn": 0.5,
+   "height_m": [
+    18.006,
+    7.502
+   ],
+   "common_name": "White willow"
+  },
+  {
+   "id": "european_ash",
+   "layer": "tree",
+   "autumn": 0.7,
+   "height_m": [
+    25.114,
+    24.839
+   ],
+   "common_name": "European ash"
+  },
+  {
+   "id": "black_poplar",
+   "layer": "tree",
+   "autumn": 0.9,
+   "height_m": [
+    23.891,
+    21.743
+   ],
+   "common_name": "Black poplar"
+  },
+  {
+   "id": "small-leaved_lime",
+   "layer": "tree",
+   "autumn": 0.9,
+   "height_m": [
+    17.648,
+    20.241
+   ],
+   "common_name": "Small-leaved lime"
+  },
+  {
+   "id": "horse_chestnut",
+   "layer": "tree",
+   "autumn": 1.0,
+   "height_m": [
+    17.239,
+    16.133
+   ],
+   "common_name": "Horse chestnut"
+  },
+  {
+   "id": "domestic_apple",
+   "layer": "tree",
+   "autumn": 0.7,
+   "height_m": [
+    4.37,
+    4.887
+   ],
+   "common_name": "Domestic apple"
+  },
+  {
+   "id": "common_pear",
+   "layer": "tree",
+   "autumn": 0.8,
+   "height_m": [
+    5.804,
+    5.378
+   ],
+   "common_name": "Common pear"
+  },
+  {
+   "id": "european_plum",
+   "layer": "tree",
+   "autumn": 0.7,
+   "height_m": [
+    4.523,
+    4.683
+   ],
+   "common_name": "European plum"
+  },
+  {
+   "id": "sour_cherry",
+   "layer": "tree",
+   "autumn": 1.0,
+   "height_m": [
+    3.871,
+    3.798
+   ],
+   "common_name": "Sour cherry"
+  },
+  {
+   "id": "common_hazel",
+   "layer": "shrub",
+   "autumn": 0.8,
+   "height_m": [
+    3.975,
+    4.221
+   ],
+   "common_name": "Common hazel"
+  },
+  {
+   "id": "common_hawthorn",
+   "layer": "shrub",
+   "autumn": 0.8,
+   "height_m": [
+    4.309,
+    4.708
+   ],
+   "common_name": "Common hawthorn"
+  },
+  {
+   "id": "blackthorn",
+   "layer": "shrub",
+   "autumn": 0.7,
+   "height_m": [
+    2.889,
+    2.547
+   ],
+   "common_name": "Blackthorn"
+  },
+  {
+   "id": "black_elder",
+   "layer": "shrub",
+   "autumn": 0.6,
+   "height_m": [
+    4.264,
+    4.803
+   ],
+   "common_name": "Black elder"
+  },
+  {
+   "id": "common_lilac",
+   "layer": "shrub",
+   "autumn": 0.4,
+   "height_m": [
+    3.669,
+    3.8
+   ],
+   "common_name": "Common lilac"
+  },
+  {
+   "id": "common_reed",
+   "layer": "reed",
+   "autumn": 0.7,
+   "height_m": [
+    2.336,
+    2.462
+   ],
+   "common_name": "Common reed"
+  },
+  {
+   "id": "greater_tussock-sedge",
+   "layer": "reed",
+   "autumn": 0.4,
+   "height_m": [
+    1.056,
+    0.895
+   ],
+   "common_name": "Greater tussock-sedge"
+  }
+ ]
+}

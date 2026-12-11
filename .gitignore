@@ -23,3 +23,7 @@ Game/.badworld/
 
 # Texture pack archives (the unpacked folders are the source)
 content/textures/*.zip
+
+# Textures Godot extracts when it imports the packed plant GLBs (regenerated on import)
+Game/assets/flora/*.png
+Game/assets/flora/*.png.import

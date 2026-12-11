@@ -5,7 +5,7 @@
     {
       "layer": "grass",
       "file": "textures/vegetation/022-wet-verge-grass.png",
-      "tile_m": 4,
+      "tile_m": 2,
       "tint": 0.45
     },
     {

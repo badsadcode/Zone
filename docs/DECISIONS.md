@@ -188,6 +188,30 @@ Built fresh (D9), for the Valheim idea: simple models, light and air doing the w
 - Keys: `F6` starts a surge. Shots: `--surge=warning|peak|<seconds>`, `--strike=dx,dz`. `--perf` now measures by time
   (3 s settle, 8 s measure; at 400 fps the old 600 frames were 1.5 s): ~390 fps in a surge peak, worst frame 13 ms.
 
+## D17 — Vegetation: Tom's Polish_Landscapes plants, baked by habitat, streamed in 256 m cells (11 Dec 2026)
+- **Assets**: the *Varied* set of `E:\AntiGrav\JustBadTEXTURES\Polish_Landscapes` (same meshes as *Light*, eight leaf
+  cards per species instead of two). 27 species in `content/vegetation/flora.json` (habitats, autumn). The source
+  GLBs each embed the same textures in all three LODs, so `tools/flora/pack_flora.py` merges each specimen's LOD0–2 into
+  one GLB sharing one set of textures (`Game/assets/flora`, 54 files, 67 MB; a first try appended the unused
+  textures too: 184 MB).
+- **Placement** (`Core/Vegetation`, tested on a made-up strip): three lattices (trees 6 m, shrubs 4 m, reeds 2.2 m);
+  each cell rolls its own seeded dice, so a cell is a plant's id (BadWORLD later) and changing one never moves its
+  neighbours. Habitats from land class, height, forest share, water distance and depth: forest (conifers take the hills
+  above ~205 m), forest edge (birch, aspen, hazel), riverbank and marsh (alder, willow), shore and marsh (reeds, sedges),
+  meadow (lone oaks, limes, hawthorn), orchards (fruit trees in rows on the lattice), villages (fruit, lime, elder,
+  lilac). Never on roads, rail, deep water or cliffs. Baked by the WorldBaker into `plants.bin` (28 bytes a plant):
+  1.66 M plants in under 5 s.
+- **Drawing** (`VegetationView`, `foliage.gdshader`): cells built on workers and committed a few per frame; one
+  MultiMesh per species and specimen per cell, its mesh switched LOD0/1/2 by distance; trees to 750 m, shrubs 300 m,
+  reeds 160 m. The shader sways the plant and flutters leaves, lets light through them, and **turns them autumnal by
+  the map's colour where they stand**, as much as the species turns.
+- **Performance**: 128 m cells meant ~3000 draw calls and 37–44 fps. 256 m cells, foliage-only far LOD (trunks hide in
+  the crown) and tree shadows within 120 m only: ~1000 draws, 84 fps in deep forest, 120 by the bridge (RTX 3080,
+  1600×900, everything on).
+- **Not yet**: far forest beyond 750 m (impostors next: the hills look bald from afar), trunk collision, BadWORLD
+  export of plants, grass blades.
+- Grass texture now repeats every 2 m (Tom: it looked too big).
+
 ## D9 — The atmosphere is built fresh
 The earlier projects' lighting and atmosphere code was deliberately not studied (Tom wants to see a fresh take).
 Their streaming, vegetation and simulation lessons are used freely.

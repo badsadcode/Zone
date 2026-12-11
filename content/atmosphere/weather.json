@@ -1,0 +1,17 @@
+// Weather looks for the atmosphere (D15). Tune freely: the game reads this at start.
+// cloud_cover 0..1, cloud_darkness 0..1, sun: sunlight multiplier, haze 0..1, fog_density: distance fog,
+// valley_mist: ground mist in the valley, volumetric: fog around the camera (sun shafts; per metre: 0.004 is already thick), wind: cloud drift.
+[
+  { "id": "clear_autumn", "name": "Clear autumn",
+    "cloud_cover": 0.28, "cloud_darkness": 0.1, "sun": 1.0, "haze": 0.35,
+    "fog_density": 0.0002, "valley_mist": 0.0, "volumetric": 0.0012, "wind": 1.0 },
+  { "id": "overcast", "name": "Overcast",
+    "cloud_cover": 0.9, "cloud_darkness": 0.45, "sun": 0.3, "haze": 0.6,
+    "fog_density": 0.0005, "valley_mist": 0.003, "volumetric": 0.0025, "wind": 1.6 },
+  { "id": "morning_mist", "name": "Morning mist",
+    "cloud_cover": 0.35, "cloud_darkness": 0.15, "sun": 0.85, "haze": 0.75,
+    "fog_density": 0.0004, "valley_mist": 0.004, "volumetric": 0.004, "wind": 0.4 },
+  { "id": "storm", "name": "Storm",
+    "cloud_cover": 1.0, "cloud_darkness": 0.85, "sun": 0.12, "haze": 0.7,
+    "fog_density": 0.0009, "valley_mist": 0.005, "volumetric": 0.004, "wind": 3.5 }
+]

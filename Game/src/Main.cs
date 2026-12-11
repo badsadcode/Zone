@@ -27,7 +27,10 @@ public partial class Main : Node3D
 	private TerrainView? _terrain;
 	private bool _smoke;
 	private bool _badworldTest;
+	private bool _perf;
+	private double _perfFrame;
 	private PlayerController? _player;
+	private Zone.Game.Atmosphere.AtmosphereController? _atmosphere;
 	private FlyCamera? _fly;
 	private bool _walkTest, _walkSwam;
 	private double _walkTime;
@@ -46,6 +49,8 @@ public partial class Main : Node3D
 			return;
 		}
 		_smoke = args.Contains("--smoke");
+		_perf = args.Contains("--perf");
+		if (_perf) DisplayServer.WindowSetVsyncMode(DisplayServer.VSyncMode.Disabled);   // measure headroom, not the cap
 		_shotPath = args.FirstOrDefault(a => a.StartsWith("--shot="))?["--shot=".Length..];
 
 		// BadWORLD (D12): exporting must see the world as the code makes it; playing applies Tom's changes.
@@ -108,22 +113,13 @@ public partial class Main : Node3D
 
 		if (!_smoke)
 		{
-			AddChild(new DirectionalLight3D
-			{
-				RotationDegrees = new Vector3(-35, -40, 0),
-				ShadowEnabled = true,
-				DirectionalShadowMaxDistance = 4000,
-			});
-			// Placeholder sky only (D9: the atmosphere is built properly in M2).
-			AddChild(new WorldEnvironment
-			{
-				Environment = new Godot.Environment
-				{
-					BackgroundMode = Godot.Environment.BGMode.Sky,
-					Sky = new Sky { SkyMaterial = new ProceduralSkyMaterial() },
-					AmbientLightSource = Godot.Environment.AmbientSource.Sky,
-				},
-			});
+			// The atmosphere (D15): --time=HH.H and --weather=<id> choose the moment; screenshots freeze the clock.
+			var weatherPath = System.IO.Path.GetFullPath(System.IO.Path.Combine(ProjectSettings.GlobalizePath("res://"), "..", "content", "atmosphere", "weather.json"));
+			_atmosphere = new Zone.Game.Atmosphere.AtmosphereController { Name = "Atmosphere", Paused = _shotPath is not null };
+			AddChild(_atmosphere);
+			string? Arg(string name) => args.FirstOrDefault(a => a.StartsWith($"--{name}="))?[(name.Length + 3)..];
+			_atmosphere.Setup(Zone.Sky.Weather.LoadAll(weatherPath), Arg("weather"),
+				Arg("time") is { } t ? double.Parse(t, System.Globalization.CultureInfo.InvariantCulture) : null);
 			_fly = StartCamera(args);
 			AddChild(_fly);
 			if (_player is not null) _player.Eye.MakeCurrent();
@@ -253,7 +249,20 @@ public partial class Main : Node3D
 			}
 			GetTree().Quit(conflicts);
 		}
-		if (_shotPath is not null && _frames == 30)
+		// --perf: let everything settle for 300 frames, then average the next 300 and quit.
+		if (_perf)
+		{
+			if (_frames > 300) _perfFrame += delta;
+			if (_frames == 600)
+			{
+				GD.Print($"ZONE_PERF avg_frame_ms={_perfFrame / 300 * 1000:0.0} fps={300 / _perfFrame:0} " +
+						 $"draws={Performance.GetMonitor(Performance.Monitor.RenderTotalDrawCallsInFrame):0} " +
+						 $"vram_mb={Performance.GetMonitor(Performance.Monitor.RenderVideoMemUsed) / 1048576:0}");
+				GetTree().Quit();
+			}
+		}
+		// (90 frames: SDFGI and the volumetric fog need a moment to settle.)
+		if (_shotPath is not null && _frames == 90)
 			TakeShot(_shotPath);
 	}
 
@@ -262,7 +271,9 @@ public partial class Main : Node3D
 	{
 		var image = GetViewport().GetTexture().GetImage();
 		var error = image.SavePng(path);
-		GD.Print($"ZONE_SHOT {path} {error}");
+		GD.Print($"ZONE_SHOT {path} {error} fps={Engine.GetFramesPerSecond():0} " +
+				 $"frame_ms={Performance.GetMonitor(Performance.Monitor.TimeProcess) * 1000:0.0} " +
+				 $"draws={Performance.GetMonitor(Performance.Monitor.RenderTotalDrawCallsInFrame):0}");
 		GetTree().Quit(error == Error.Ok ? 0 : 1);
 	}
 

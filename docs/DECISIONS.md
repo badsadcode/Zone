@@ -150,6 +150,26 @@ PNGs at runtime: an exported build will need them as imported Texture2DArray res
 
 **Update (11 Dec 2026): the Direct set replaces the first pack.** Tom's `Zone-Direct` textures (unpacked into `content/textures-direct`, 100 photo-style 512 px colour maps, each from its own generated swatch, no drawn detail) look far more real than the first pack (`content/textures`, kept). Same nine layers, Direct counterparts: wet verge grass, oak forest duff, sun-bleached fallow, reed-bed litter, roadside gravel, aged asphalt, ochre rutted dirt, river pebbles, railway ballast. `groundgen` reads both index formats for the roughness hints.
 
+## D15 — The atmosphere: a real sun, a custom sky, fog in layers, weather as data (11 Dec 2026)
+Built fresh (D9), for the Valheim idea: simple models, light and air doing the work.
+- **Sun** (`Core/Sky/SunModel`): declination and hour angle for 49.5° N in mid-October (day 290): noon at ~31°,
+  daylight ~7:00–17:00, low warm mornings and evenings. A simple moon rises as the sun sets. Tested.
+- **Sky** (`Game/shaders/sky.gdshader`): gradient by sun height, warm glow toward a low sun, sun disc with a glow
+  that widens in haze, procedural clouds lit from the sun's side (moonlit at night), stars hashed per direction
+  cell. Sin-free hashes: `sin()` hashing lost GPU precision and drew wedges into the clouds.
+- **Fog in layers** (`AtmosphereController`): distance fog tinted by the sky (aerial perspective), height fog under
+  245 m, volumetric fog around the camera for sun shafts, and a mist `FogVolume` lying on the valley floor (thickest
+  at dawn, dusk and night). Lesson: volumetric fog is per metre; 0.005–0.02 made the valley a white-out from the
+  hills, 0.001–0.004 is right.
+- **Light**: AgX tonemapping, SSAO, SSIL, SSR (the river), gentle glow, SDFGI; sun shadows over 700 m in four
+  splits. Storms darken ambient light, fog and exposure, not only the sky.
+- **Weather as data**: `content/atmosphere/weather.json` (clear autumn, overcast, morning mist, storm), eased over
+  ~20 s when it changes. Keys: `[` `]` hour back/forward, `P` pause the clock, `F5` next weather; a day lasts 48 real
+  minutes. `--time=` and `--weather=` for shots; `--perf` measures (vsync off): ~400 fps at 1600×900 on an RTX 3080
+  with everything on.
+- **Open, Tom's eye needed**: golden hour is very orange; mist reads pink from above; grass stays summer-green.
+  Lightning for storms (and the surge) is the next atmosphere piece.
+
 ## D9 — The atmosphere is built fresh
 The earlier projects' lighting and atmosphere code was deliberately not studied (Tom wants to see a fresh take).
 Their streaming, vegetation and simulation lessons are used freely.

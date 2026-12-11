@@ -146,6 +146,8 @@ Texture libraries checked: `F:\Codex\GameTextures_PBR` has PBR rock, bark, plank
 Shader: `Game/shaders/terrain.gdshader`; material and arrays: `Game/src/World/GroundMaterial.cs` (arrays built from
 PNGs at runtime: an exported build will need them as imported Texture2DArray resources).
 
+**Update (11 Dec 2026): Tom's Zone texture pack replaces the placeholders.** `content/textures` (100 tileable 512 px colour maps made for the Wierna Basin, with a roughness hint each). `tools/groundgen` now builds the ground layers from it: `layers.json` picks the material per layer (grass: wet verge grass, forest: oak forest duff, fields: sun-bleached fallow, marsh: reed-bed litter, roads: broken asphalt with hairlines, tracks: ochre rutted dirt, river bed: river pebbles, rail: weathered ballast), with a tile size and a tint each; normals come from the colour's lightness (the pack has none, so the relief is kept gentle). Up close the shader shows the material, tinted toward the map's local colour by its layer's tint (0 under forest: there the map shows the canopy); far away the map art. Water is drawn at 4 m. Known: rutted dirt doesn't follow a lane's curve yet; far banks show the 8 m mesh until proper LOD streaming.
+
 ## D9 — The atmosphere is built fresh
 The earlier projects' lighting and atmosphere code was deliberately not studied (Tom wants to see a fresh take).
 Their streaming, vegetation and simulation lessons are used freely.

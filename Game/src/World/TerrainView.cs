@@ -62,7 +62,7 @@ public partial class TerrainView : Node3D
             var coarse = new MeshInstance3D { Name = $"Ground_{tx}_{tz}", Mesh = GroundArrays(h, m, 2, tx, tz).ToMesh(), Position = TileOrigin(tx, tz), MaterialOverride = _ground };
             AddChild(coarse);
             _coarse[(tx, tz)] = coarse;
-            if (WaterMesh(w, h, m, 2) is { } wm)
+            if (WaterMesh(w, h, m, 1) is { } wm)   // 4 m, like the ground near you: 8 m left a sawtooth shore
                 // Water never casts shadows (a flat sheet at a grazing sun shadows itself into stripes).
                 AddChild(new MeshInstance3D { Name = $"Water_{tx}_{tz}", Mesh = wm, Position = TileOrigin(tx, tz), MaterialOverride = water,
                     CastShadow = GeometryInstance3D.ShadowCastingSetting.Off });

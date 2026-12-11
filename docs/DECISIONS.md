@@ -356,6 +356,40 @@ match. Tom chose to scale them up.
   - The 4 m grid is coarse for the brooks (8–12 m wide).
   - No rocks or whitewater, since the basin has no rapids.
 
+## D23 — Brooks at 1 m; the water's look is a choice of presets (11 Dec 2026)
+- **What was coarse.** On the 4 m terrain a 4–12 m brook was a channel two or three cells across, carved by a
+  distance measured in whole cells. It stair-stepped, and the water just filled it. A finer water surface alone
+  would not help: the ground had to be finer.
+- **Not 2 m everywhere.** That would quadruple bake time, memory and terrain triangles everywhere, and a 4 m brook
+  would still be only two cells across. Instead, the ground and water are refined only along the brooks.
+- **One carve function** (`Core/Terrain/Brooks`):
+  - A brook is a line of points every 2 m, each with its water level and half-width. Brooks are rivers narrower
+    than 20 m; the Wierna is not one.
+  - The ground is carved by the true distance to that line: a rounded bed, then a bank rising from the bed's edge.
+    The bank eases up over 3 m, which removes the old profile's 0.5 m step at the waterline. At 1 m that step read
+    as a little wall, and a steeper bank tripped the terrain shader's rock (over ~39°).
+  - The generator now carves brooks last (after the Wierna and the lakes), sampling this function at 4 m. It saves
+    the ground from before the brooks (bank tiles `b_x_z.r16`, 12 tiles) and the lines (`brooks.json`).
+- **In the game** (`BrookDetail`):
+  - Every 4 m quad with a corner on a brook's reshaped ground is split into 4×4 quads of 1 m. Their heights come
+    from the same function on the bilinear bank, so the corners agree with the 4 m samples (to the 5 cm storage
+    step). Edges shared with an unsplit quad follow its straight edge, so there are no cracks.
+  - The brook's water is split the same way at the brook's own level (lakes and the Wierna keep theirs).
+  - Collision: the split ground is a mesh collider, and the 4 m heightmap has holes (NaN) where every quad around
+    a sample is split. The smoke test drops a ray on a brook: it lands on the fine bed, 1.02 m under the water.
+- **The water field follows the lines too**: near a brook the shore distance and current come from its line, not
+  from the 4 m wet mask.
+- **The map art had to give way**:
+  - The tracer paints a band along each brook out of the ground colour, like the roads.
+  - Inside that band only the water keeps its class. The art's dark outline beside the painted brook had been
+    classed as a one-pixel strip of marsh, whose mud blended into dark scallops on the banks.
+- **Cost:** about 0.3 ms by the central village, within noise.
+- **The water's look** is now `content/water/water.json`: named presets of the River shader's colour knobs
+  (absorption, scatter, density, turbidity). `-- --water=<id>` tries one for a run. Four are offered side by side in
+  `docs/shots/water_looks.png`: temperate (River's default, in use), tannin brown (Riverborn), clear green, Zone
+  murk. **Tom's call.**
+- Also new: `-- --noflora` shows the bare ground for looking at terrain and water.
+
 ## D9 — The atmosphere is built fresh
 The earlier projects' lighting and atmosphere code was deliberately not studied (Tom wants to see a fresh take).
 Their streaming, vegetation and simulation lessons are used freely.

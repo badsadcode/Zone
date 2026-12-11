@@ -32,7 +32,8 @@ In the game: **WASD** walk, **Shift** sprint, **Ctrl** crouch, **Space** jump, m
 click to take it back), **F8** fly camera (hold right mouse to look, WASD/QE, Shift faster).
 **[** / **]** an hour back or forward, **P** pause the clock, **F5** next weather. **F6** starts a surge. `-- --time=17 --weather=storm` to
 start at a moment; `-- --perf` measures frame time. You start south of the
-southwestern bridge; `-- --start=x,z,heading` starts elsewhere.
+southwestern bridge; `-- --start=x,z,heading` starts elsewhere. `-- --water=<id>` tries a water look from `content/water/water.json`;
+`-- --noflora` shows the bare ground.
 
 Layout: `Core/` pure C# (world frame, recipe, rules), `Game/` the Godot project, `Tests/` headless tests,
 `tools/` scripts, `design/` design masters, `docs/` plan and decisions.

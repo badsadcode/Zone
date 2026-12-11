@@ -160,7 +160,20 @@ def main():
     # The art paints its roads and rail ~20 m wide; the game models them at their real width. Paint them out of the
     # colour (inpainted from the surroundings) and give the land under them its neighbours' class (D14). The art's
     # roofs go too: the buildings stand there now, at their real size (D19).
-    colour, land = remove_painted_lines(rgb, land, lines_, ndimage.binary_dilation(roof_px, iterations=1))
+    # The brooks too (D23): the game carves and fills them at their real width, and the art's dark outline beside the
+    # painted band smeared into dark blobs along their banks. In the band only the water keeps its class (a gravel
+    # bed): the dark outline read as a one-pixel strip of marsh, whose mud blended into dark scallops on the banks.
+    brook_img = Image.new("1", (W, H), 0)
+    bd = ImageDraw.Draw(brook_img)
+    for r in rivers:
+        if max(r["width_px"]) * f.mpp >= 20:
+            continue
+        pts = r["points_px"]
+        for (a, b), w in zip(zip(pts, pts[1:]), r["width_px"]):
+            bd.line([tuple(a), tuple(b)], fill=1, width=int(round(w + 5)))
+    brooks_px = np.asarray(brook_img, dtype=bool)
+    brook_banks = brooks_px & (land != classify.CLASSES.index("water"))
+    colour, land = remove_painted_lines(rgb, land, lines_, ndimage.binary_dilation(roof_px, iterations=1) | brooks_px, brook_banks)
     Image.fromarray((colour * 255).astype(np.uint8)).save(OUT / "colour.webp", quality=92, method=6)
     recipe["colour"] = "colour.webp"
 
@@ -188,7 +201,7 @@ PAINTED_ROAD_HALF_PX = 4.5   # the art's rail band, ~18 m wide at 3.92 m per pix
 ROAD_SEARCH_HALF_PX = 9      # look this far either side of a traced road for its painted band
 
 
-def remove_painted_lines(rgb, land, lines_, roofs):
+def remove_painted_lines(rgb, land, lines_, roofs, reclass=None):
     from scipy import ndimage
     H, W, _ = rgb.shape
     def near(lines, half):
@@ -208,7 +221,7 @@ def remove_painted_lines(rgb, land, lines_, roofs):
     road_mask = ndimage.binary_dilation(ndimage.binary_closing(road_mask, iterations=2), iterations=2)
     road_mask |= near(lines_["roads"], 1.5)
     mask = road_mask | near(lines_["rail"], PAINTED_ROAD_HALF_PX)
-    line_mask = mask.copy()
+    line_mask = mask.copy() if reclass is None else mask | reclass
     mask = mask | roofs
     # Inpaint by normalised convolution at growing scales: each masked pixel takes the blurred colour of the
     # unmasked pixels around it, the closest scale that has enough of them.

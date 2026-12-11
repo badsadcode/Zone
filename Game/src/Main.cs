@@ -122,7 +122,8 @@ public partial class Main : Node3D
 		_buildings.Load(baked);
 
 		// Plants (D17), drawn around the camera.
-		if (_terrain?.Manifest is { } baked3 && !_smoke && GroundMaterial.Macro is { } macroColour)
+		// --noflora: the bare ground, for looking at terrain and water.
+		if (_terrain?.Manifest is { } baked3 && !_smoke && !args.Contains("--noflora") && GroundMaterial.Macro is { } macroColour)
 		{
 			_flora = new VegetationView { Name = "Flora" };
 			AddChild(_flora);
@@ -261,7 +262,9 @@ public partial class Main : Node3D
 		if (_terrain is not null)
 		{
 			var view = GetViewport().GetCamera3D()?.GlobalPosition ?? Vector3.Zero;
-			_terrain.Focus(view, _player?.GlobalPosition ?? view);
+			// The smoke test probes a brook (D23): physics there, so its collider is built.
+			var body = _smoke && _terrain.BrookProbe() is { } bp ? bp.Point : _player?.GlobalPosition ?? view;
+			_terrain.Focus(view, body);
 			_flora?.Focus(view);
 		}
 		if (_smoke && _frames == 3)
@@ -399,9 +402,21 @@ public partial class Main : Node3D
 			if (hit is not { } top || top - ground < 3) failures.Add($"no solid building at {_buildings.Probe.Id} (hit {roof} above ground)");
 		}
 
+		// The brooks are solid at 1 m (D23): a ray onto a brook's centre stops on its fine bed, below the water.
+		string brook = "none";
+		if (_terrain?.BrookProbe() is { } probe)
+		{
+			var from = probe.Point + Vector3.Up * 40;
+			var hit = GetWorld3D().DirectSpaceState.IntersectRay(PhysicsRayQueryParameters3D.Create(from, from + Vector3.Down * 80));
+			float? y = hit.Count > 0 ? ((Vector3)hit["position"]).Y : null;
+			brook = y is { } yy ? $"bed{yy - probe.Bed:+0.00;-0.00}m,water{probe.Level - yy:F2}m" : "miss";
+			if (y is not { } yb || System.Math.Abs(yb - probe.Bed) > 0.1f || yb > probe.Level) failures.Add($"brook collision: {brook}");
+		}
+		else failures.Add("no brooks baked (D23)");
+
 		var version = Engine.GetVersionInfo();
 		var line = $"ZONE_SMOKE godot={version["string"]} dotnet={System.Environment.Version} " +
-				   $"landmarks={_layout?.Landmarks.Count ?? 0} streaming=on terrain={terrain} buildings={_buildings?.Buildings ?? 0} roof={roof}";
+				   $"landmarks={_layout?.Landmarks.Count ?? 0} streaming=on terrain={terrain} buildings={_buildings?.Buildings ?? 0} roof={roof} brook={brook}";
 		if (failures.Count == 0)
 		{
 			GD.Print(line + " result=ok");

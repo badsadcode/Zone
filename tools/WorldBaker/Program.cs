@@ -23,7 +23,7 @@ foreach (var b in manifest.Bridges)
                       $"span {Math.Sqrt(Math.Pow(b.To[0] - b.From[0], 2) + Math.Pow(b.To[1] - b.From[1], 2)):F0} m");
 
 // What the water does (D22): current, shore distance, calm, for the river shader.
-var flow = WaterFlow.Build(recipe, result.Water);
+var flow = WaterFlow.Build(recipe, result.Water, result.Brooks);
 flow.Write(Path.Combine(outDir, "water_flow.bin"));
 Console.WriteLine($"water flow written; fastest {Math.Sqrt(flow.VelX.Zip(flow.VelZ, (a, b) => a * a + b * b).Max()):F2} m/s");
 

@@ -29,7 +29,7 @@ public sealed class WaterFlow
         Shore = new float[size * size]; Calm = new float[size * size];
     }
 
-    public static WaterFlow Build(WorldRecipe recipe, Grid water)
+    public static WaterFlow Build(WorldRecipe recipe, Grid water, Brooks? brooks = null)
     {
         int n = water.Size;
         var f = new WaterFlow(n, water.Cell, water.Origin);
@@ -69,8 +69,21 @@ public sealed class WaterFlow
             for (int i = 0; i < n; i++)
             {
                 int k = j * n + i;
-                if (!wet[k]) { f.Calm[k] = 1; continue; }
                 double x = water.X(i);
+                // A brook (D23): its shore and current from its centreline, finer than the 4 m wet mask.
+                if (brooks is not null && brooks.Nearest(x, z, out double bd, out _, out double bh, out double bdx, out double bdz)
+                    && bd < bh + 6 && !lakes.Any(o => Inside(o, x, z)))
+                {
+                    f.Shore[k] = (float)(bd - bh);
+                    double p = Math.Clamp((bh - bd) / Math.Max(1.5, bh * 0.7), 0, 1);
+                    p = p * p * (3 - 2 * p);
+                    double sp = ChannelSpeed(2 * bh) * (0.15 + 0.85 * p);
+                    f.VelX[k] = (float)(bdx * sp);
+                    f.VelZ[k] = (float)(bdz * sp);
+                    f.Calm[k] = (float)(0.6 * (1 - p));
+                    continue;
+                }
+                if (!wet[k]) { f.Calm[k] = 1; continue; }
                 if (lakes.Any(o => Inside(o, x, z))) { f.Calm[k] = 1; continue; }
                 // The nearest river segment: its direction is the current's.
                 double best = double.MaxValue, dx = 0, dz = 0, width = 10;

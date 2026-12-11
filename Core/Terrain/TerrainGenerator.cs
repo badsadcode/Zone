@@ -29,7 +29,8 @@ public sealed record TerrainSettings
 /// <summary>A place where a road crosses a carved river channel: the bridge's two ends, in world metres.</summary>
 public sealed record Bridge(string RoadId, string RiverId, double[] From, double[] To, double Deck, string Kind);
 
-public sealed record TerrainResult(Grid Height, Grid Water, IReadOnlyList<Bridge> Bridges, Grid Debug);
+/// <param name="Banks">The ground before the brooks were carved (D23): the game carves them again at 1 m from it.</param>
+public sealed record TerrainResult(Grid Height, Grid Water, IReadOnlyList<Bridge> Bridges, Grid Debug, Grid? Banks = null, Brooks? Brooks = null);
 
 /// <summary>
 /// Derives the basin's terrain from the traced recipe (TECH_PLAN §2.2, D11): rivers are the lowest ground and fall
@@ -58,12 +59,28 @@ public sealed class TerrainGenerator(WorldRecipe recipe, LandCover land, Terrain
         var water = grid.CloneEmpty(float.NaN);
         var bridges = CarveRivers(h, water, river, roadCells);
         CarveLakes(h, water);
-        return new TerrainResult(h, water, bridges, hill);
+        // The brooks last (D23), from the ground as it is now, by their true distance (see Brooks).
+        var banks = h.Clone();
+        var brooks = Brooks.FromRivers(recipe.Rivers, (id, t) => _levelOf[id](t));
+        Parallel.For(0, h.Size, j =>
+        {
+            for (int i = 0; i < h.Size; i++)
+            {
+                if (!brooks.Nearest(h.X(i), h.Z(j), out double d, out double level, out double half, out _, out _)) continue;
+                int k = j * h.Size + i;
+                h.Data[k] = (float)Brooks.Profile(banks.Data[k], d, level, half);
+                if (d <= half && float.IsNaN(water.Data[k])) water.Data[k] = (float)level;
+            }
+        });
+        return new TerrainResult(h, water, bridges, hill, banks, brooks);
     }
 
     // ---------------------------------------------------------------- rivers
 
     private sealed record RiverInfo(float[] Distance, int[] Nearest, float[] Level, float[] HalfWidth, string[] Id);
+    private readonly Dictionary<string, Func<double, double>> _levelOf = new();
+    private HashSet<string>? _brookIdsCache;
+    private HashSet<string> _brookIds => _brookIdsCache ??= recipe.Rivers.Where(r => r.Points.Max(p => p.Length > 2 ? p[2] : 0) < Brooks.MaxWidth).Select(r => r.Id).ToHashSet();
 
     /// <summary>Rasterises every river centreline with its water level and half-width, then spreads them by distance.</summary>
     private RiverInfo RiverField(Grid g)
@@ -86,6 +103,7 @@ public sealed class TerrainGenerator(WorldRecipe recipe, LandCover land, Terrain
                 lv = t => joinLevel + _s.BrookRise * (1 - t);
             }
             levelOf[r.Id] = lv;
+            _levelOf[r.Id] = lv;
             var widths = r.Points.Select(p => p[2]).ToArray();
             Raster.Polyline(g, r.Points, (k, t) =>
             {
@@ -287,6 +305,7 @@ public sealed class TerrainGenerator(WorldRecipe recipe, LandCover land, Terrain
         for (int k = 0; k < h.Data.Length; k++)
         {
             int near = r.Nearest[k];
+            if (_brookIds.Contains(r.Id[near])) continue;   // the brooks are carved last, finer (D23)
             double half = r.HalfWidth[near], d = r.Distance[k];
             if (d > half + 2 * h.Cell) continue;
             double level = r.Level[near];

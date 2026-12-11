@@ -37,6 +37,9 @@ public sealed record BakedManifest
 
     public static string HeightFile(int tx, int tz) => $"tiles/h_{tx}_{tz}.r16";
     public static string WaterFile(int tx, int tz) => $"tiles/w_{tx}_{tz}.r16";
+    /// <summary>The ground before the brooks (D23), only for tiles a brook crosses.</summary>
+    public static string BankFile(int tx, int tz) => $"tiles/b_{tx}_{tz}.r16";
+    public const string BrooksFile = "brooks.json";
 }
 
 public static class BakedWorld
@@ -53,7 +56,11 @@ public static class BakedWorld
         {
             WriteTile(Path.Combine(dir, BakedManifest.HeightFile(tx, tz)), g, tx, tz, cellsPerTile, water: false);
             WriteTile(Path.Combine(dir, BakedManifest.WaterFile(tx, tz)), t.Water, tx, tz, cellsPerTile, water: true);
+            var bank = Path.Combine(dir, BakedManifest.BankFile(tx, tz));
+            if (t.Banks is { } banks && Differs(banks, g, tx, tz, cellsPerTile)) WriteTile(bank, banks, tx, tz, cellsPerTile, water: false);
+            else if (File.Exists(bank)) File.Delete(bank);
         }
+        t.Brooks?.Write(Path.Combine(dir, BakedManifest.BrooksFile));
         var (min, max) = g.Range();
         var manifest = new BakedManifest
         {
@@ -62,6 +69,14 @@ public static class BakedWorld
         };
         File.WriteAllText(Path.Combine(dir, "world.json"), JsonSerializer.Serialize(manifest, BakedManifest.Json));
         return manifest;
+    }
+
+    private static bool Differs(Grid a, Grid b, int tx, int tz, int cells)
+    {
+        for (int j = tz * cells; j <= (tz + 1) * cells; j++)
+        for (int i = tx * cells; i <= (tx + 1) * cells; i++)
+            if (a[i, j] != b[i, j]) return true;
+        return false;
     }
 
     private static void WriteTile(string path, Grid g, int tx, int tz, int cells, bool water)

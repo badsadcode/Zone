@@ -1,3 +1,4 @@
+using System.Linq;
 using System;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
@@ -26,6 +27,21 @@ public partial class TerrainView : Node3D
 
     private readonly Dictionary<(int, int), float[]> _heights = new();
     private readonly Dictionary<(int, int), float[]> _water = new();
+    // The brooks at 1 m (D23): the ground before them per tile (the heights where no brook runs), the split quads.
+    private readonly Dictionary<(int, int), float[]> _banks = new();
+    private readonly Dictionary<(int, int), bool[]> _brookZones = new();
+    private BrookDetail? _brookDetail;
+    private Brooks? _brooks;
+    public int BrookTiles => _brookZones.Count;
+
+    /// <summary>A point on a brook's centreline (the middle of the longest), its water level and bed: for tests.</summary>
+    public (Vector3 Point, float Level, float Bed)? BrookProbe()
+    {
+        if (_brookDetail is null || _brooks is null || _brooks.Lines.Count == 0) return null;
+        var line = _brooks.Lines.MaxBy(l => l.Count)!;
+        var p = line[line.Count / 2];
+        return (new Vector3((float)p.X, (float)p.Level, (float)p.Z), (float)p.Level, (float)_brookDetail.Ground(p.X, p.Z));
+    }
     private readonly Dictionary<(int, int), MeshInstance3D> _coarse = new();
     private readonly Dictionary<(int, int), MeshInstance3D> _detail = new();
     private readonly Dictionary<(int, int), StaticBody3D> _colliders = new();
@@ -62,24 +78,53 @@ public partial class TerrainView : Node3D
             _ground = new StandardMaterial3D { AlbedoTexture = colour, Roughness = 0.95f };
         }
         // Water (D22): Tom's River shader, one field per tile (current, depth, shore) from the baked water flow.
-        var waterBase = meshes ? WaterField.Base() : null;
+        WaterLook? look = null;
+        var lookPath = System.IO.Path.GetFullPath(System.IO.Path.Combine(ProjectSettings.GlobalizePath("res://"), "..", "content", "water", "water.json"));
+        if (meshes && System.IO.File.Exists(lookPath))
+        {
+            // -- --water=<id> picks a preset for this run (for comparing looks).
+            var choice = OS.GetCmdlineUserArgs().FirstOrDefault(a => a.StartsWith("--water="))?["--water=".Length..];
+            look = WaterLook.Load(lookPath, choice).Use;
+            GD.Print($"[water] look: {look.Id}");
+        }
+        var waterBase = meshes ? WaterField.Base(look) : null;
         var flowPath = System.IO.Path.Combine(dir, "water_flow.bin");
         var flow = meshes && System.IO.File.Exists(flowPath) ? WaterFlow.Read(flowPath) : null;
         if (meshes && flow is null) GD.PushWarning("[terrain] no water_flow.bin: the rivers stand still (run tools/WorldBaker)");
+        // Brooks (D23): the ground before them, and their lines; the split quads are found per tile below.
+        var brooksPath = System.IO.Path.Combine(dir, BakedManifest.BrooksFile);
+        if (meshes && System.IO.File.Exists(brooksPath))
+        {
+            _brooks = Brooks.Read(brooksPath);
+            _brookDetail = new BrookDetail(_brooks, (x, z) => Bilinear(_banks, x, z), m);
+        }
         for (int tz = 0; tz < m.Tiles; tz++)
         for (int tx = 0; tx < m.Tiles; tx++)
         {
-            var h = BakedWorld.ReadTile(System.IO.Path.Combine(dir, BakedManifest.HeightFile(tx, tz)), m.Samples, water: false);
-            var w = BakedWorld.ReadTile(System.IO.Path.Combine(dir, BakedManifest.WaterFile(tx, tz)), m.Samples, water: true);
-            heightEdits?.AddTo(h, tx, tz, m.Samples);
-            _heights[(tx, tz)] = h;
-            _water[(tx, tz)] = w;
+            var h0 = BakedWorld.ReadTile(System.IO.Path.Combine(dir, BakedManifest.HeightFile(tx, tz)), m.Samples, water: false);
+            heightEdits?.AddTo(h0, tx, tz, m.Samples);
+            _heights[(tx, tz)] = h0;
+            _water[(tx, tz)] = BakedWorld.ReadTile(System.IO.Path.Combine(dir, BakedManifest.WaterFile(tx, tz)), m.Samples, water: true);
+            var bankPath = System.IO.Path.Combine(dir, BakedManifest.BankFile(tx, tz));
+            if (System.IO.File.Exists(bankPath))
+            {
+                var b = BakedWorld.ReadTile(bankPath, m.Samples, water: false);
+                heightEdits?.AddTo(b, tx, tz, m.Samples);
+                _banks[(tx, tz)] = b;
+            }
+            else _banks[(tx, tz)] = h0;
+        }
+        for (int tz = 0; tz < m.Tiles; tz++)
+        for (int tx = 0; tx < m.Tiles; tx++)
+        {
+            var h = _heights[(tx, tz)];
+            var w = _water[(tx, tz)];
             TileCount++;
             if (!meshes) continue;
             var coarse = new MeshInstance3D { Name = $"Ground_{tx}_{tz}", Mesh = GroundArrays(h, m, 2, tx, tz).ToMesh(), Position = TileOrigin(tx, tz), MaterialOverride = _ground };
             AddChild(coarse);
             _coarse[(tx, tz)] = coarse;
-            if (WaterMesh(w, h, m, 1) is { } wm)   // 4 m, like the ground near you: 8 m left a sawtooth shore
+            if (WaterMesh(w, h, m, 1, BrookZone(tx, tz), tx, tz) is { } wm)   // 4 m, like the ground near you: 8 m left a sawtooth shore
             {
                 var water = (ShaderMaterial)waterBase!.Duplicate();
                 WaterField.Apply(water, wm.Level, h, flow, tx, tz, m.Samples, (float)m.Spacing);
@@ -90,6 +135,23 @@ public partial class TerrainView : Node3D
             }
         }
     }
+
+    /// <summary>The tile's quads split for a brook, or null (D23). Needs the bank tiles loaded around it.</summary>
+    private bool[]? BrookZone(int tx, int tz)
+    {
+        if (_brookDetail is null) return null;
+        if (_brookZones.TryGetValue((tx, tz), out var z)) return z;
+        bool near = false;
+        for (int dz = -1; dz <= 1; dz++)
+        for (int dx = -1; dx <= 1; dx++)
+            near |= _banks.TryGetValue((tx + dx, tz + dz), out var b) && !ReferenceEquals(b, _heightsOrNull(tx + dx, tz + dz));
+        if (!near) return null;
+        z = _brookDetail.Zone(tx, tz);
+        if (z is not null) _brookZones[(tx, tz)] = z;
+        return z;
+    }
+
+    private float[]? _heightsOrNull(int tx, int tz) => _heights.TryGetValue((tx, tz), out var h) ? h : null;
 
     private Vector3 TileOrigin(int tx, int tz) =>
         new((float)(-Manifest!.SizeM / 2 + tx * Manifest.TileM), 0, (float)(-Manifest.SizeM / 2 + tz * Manifest.TileM));
@@ -120,7 +182,14 @@ public partial class TerrainView : Node3D
                 if (dv < DetailRange && !_detail.ContainsKey(key) && _building.Add(key))
                 {
                     var h = _heights[key];
-                    Task.Run(() => _ready.Enqueue((key, GroundArrays(h, m, 1, key.Item1, key.Item2))));
+                    var zone = BrookZone(key.Item1, key.Item2);
+                    var detail = _brookDetail;
+                    Task.Run(() =>
+                    {
+                        // A failed build must say so (a silent one leaves the far mesh up forever).
+                        try { _ready.Enqueue((key, GroundArrays(h, m, 1, key.Item1, key.Item2, zone, detail))); }
+                        catch (Exception ex) { GD.PushError($"[terrain] detail tile {key} failed: {ex.Message}"); }
+                    });
                 }
                 else if (dv > DetailRange + 300 && _detail.Remove(key, out var gone))
                 {
@@ -164,8 +233,21 @@ public partial class TerrainView : Node3D
         float sp = (float)m.Spacing;
         var data = new float[h.Length];
         for (int k = 0; k < h.Length; k++) data[k] = h[k] / sp;
+        var zone = BrookZone(tx, tz);
+        if (zone is not null)
+        {
+            // Near a brook the 4 m heightmap would float over a channel narrower than its cells: a hole there (NaN)
+            // wherever every quad around a sample is split, and the 1 m ground as a mesh instead (D23).
+            int s = m.Samples, q = s - 1;
+            for (int j = 1; j < q; j++)
+            for (int i = 1; i < q; i++)
+                if (zone[(j - 1) * q + i - 1] && zone[(j - 1) * q + i] && zone[j * q + i - 1] && zone[j * q + i])
+                    data[j * s + i] = float.NaN;
+        }
         var shape = new HeightMapShape3D { MapWidth = m.Samples, MapDepth = m.Samples, MapData = data };
         var body = new StaticBody3D { Name = $"Collider_{tx}_{tz}" };
+        if (zone is not null && _brookDetail is not null)
+            body.AddChild(new CollisionShape3D { Name = "Brooks", Shape = new ConcavePolygonShape3D { Data = _brookDetail.Faces(zone, h, tx, tz) } });
         // A heightmap is centred on its node.
         float half = (float)(m.TileM / 2);
         body.AddChild(new CollisionShape3D { Shape = shape, Position = TileOrigin(tx, tz) + new Vector3(half, 0, half), Scale = new Vector3(sp, sp, sp) });
@@ -223,7 +305,7 @@ public partial class TerrainView : Node3D
         }
     }
 
-    private static MeshArrays GroundArrays(float[] h, BakedManifest m, int step, int tx, int tz)
+    private static MeshArrays GroundArrays(float[] h, BakedManifest m, int step, int tx, int tz, bool[]? brookZone = null, BrookDetail? brooks = null)
     {
         int s = m.Samples, n = (s - 1) / step + 1;
         float sp = (float)(m.Spacing * step);
@@ -241,10 +323,16 @@ public partial class TerrainView : Node3D
             // Map art UV: the whole basin is 0..1 (D4).
             uvs[j * n + i] = new Vector2((float)((tx * m.TileM + i * sp) / m.SizeM), (float)((tz * m.TileM + j * sp) / m.SizeM));
         }
-        return new MeshArrays(verts, normals, uvs, Indices(n, _ => true));
+        if (brookZone is null || brooks is null || step != 1) return new MeshArrays(verts, normals, uvs, Indices(n, _ => true));
+        // Near the brooks: the 4 m quads give way to 1 m ones (D23).
+        int q = n - 1;
+        var idx = new List<int>(Indices(n, k => !brookZone[(k.A / n) * q + k.A % n]));
+        var vl = new List<Vector3>(verts); var nr = new List<Vector3>(normals); var uv = new List<Vector2>(uvs);
+        brooks.AppendGround(brookZone, h, tx, tz, vl, nr, uv, idx);
+        return new MeshArrays(vl.ToArray(), nr.ToArray(), uv.ToArray(), idx.ToArray());
     }
 
-    private static (ArrayMesh Mesh, float[] Level)? WaterMesh(float[] w, float[] h, BakedManifest m, int step)
+    private (ArrayMesh Mesh, float[] Level)? WaterMesh(float[] w, float[] h, BakedManifest m, int step, bool[]? brookZone, int tx, int tz)
     {
         int s = m.Samples, n = (s - 1) / step + 1;
         float sp = (float)(m.Spacing * step);
@@ -259,7 +347,7 @@ public partial class TerrainView : Node3D
             level[j * n + i] = v;
             any |= wet[j * n + i];
         }
-        if (!any) return null;
+        if (!any && brookZone is null) return null;
         // Dry corners of a wet quad borrow a wet neighbour's level; the bank hides the edge.
         for (int j = 0; j < n; j++)
         for (int i = 0; i < n; i++)
@@ -282,8 +370,22 @@ public partial class TerrainView : Node3D
             verts[j * n + i] = new Vector3(i * sp, level[j * n + i], j * sp);
             normals[j * n + i] = Vector3.Up;
         }
-        var idx = Indices(n, q => wet[q.A] || wet[q.B] || wet[q.C] || wet[q.D]);
-        return idx.Length == 0 ? null : (new MeshArrays(verts, normals, new Vector2[n * n], idx).ToMesh(), level);
+        if (brookZone is null || _brookDetail is null || step != 1)
+        {
+            var idx0 = Indices(n, q => wet[q.A] || wet[q.B] || wet[q.C] || wet[q.D]);
+            return idx0.Length == 0 ? null : (new MeshArrays(verts, normals, new Vector2[n * n], idx0).ToMesh(), level);
+        }
+        // The brooks' own water at 1 m (D23); their 4 m quads are left out.
+        var wv = new List<Vector3>(verts);
+        var fine = new List<int>();
+        var taken = _brookDetail.AppendWater(brookZone, w, tx, tz, wv, fine);
+        int qn = n - 1;
+        var idx = new List<int>(Indices(n, q => (wet[q.A] || wet[q.B] || wet[q.C] || wet[q.D]) && !taken[(q.A / n) * qn + q.A % n]));
+        idx.AddRange(fine);
+        if (idx.Count == 0) return null;
+        var nrm = new Vector3[wv.Count];
+        Array.Fill(nrm, Vector3.Up);
+        return (new MeshArrays(wv.ToArray(), nrm, new Vector2[wv.Count], idx.ToArray()).ToMesh(), level);
     }
 
     private readonly record struct Quad(int A, int B, int C, int D);

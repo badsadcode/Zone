@@ -51,13 +51,21 @@ public static class WaterField
         return ImageTexture.CreateFromImage(Image.CreateFromData(n, n, false, Image.Format.Rgbaf, bytes));
     }
 
-    /// <summary>The river material's shared part: Tom's procedural ripples and foam, and the basin's water colour.</summary>
-    public static ShaderMaterial Base()
+    /// <summary>The river material's shared part: Tom's procedural ripples and foam, and the water's look
+    /// (content/water/water.json).</summary>
+    public static ShaderMaterial Base(WaterLook? look = null)
     {
         var m = new ShaderMaterial { Shader = GD.Load<Shader>("res://shaders/river.gdshader") };
         m.SetShaderParameter("ripple_large", ProceduralTextures.WaterNormals(512, 11, 4, 7f));
         m.SetShaderParameter("ripple_small", ProceduralTextures.WaterNormals(512, 23, 8, 10f));
         m.SetShaderParameter("foam_tex", ProceduralTextures.Foam(512, 37));
+        if (look is not null)
+        {
+            m.SetShaderParameter("absorption", new Vector3((float)look.Absorption[0], (float)look.Absorption[1], (float)look.Absorption[2]));
+            m.SetShaderParameter("scatter_color", new Color((float)look.Scatter[0], (float)look.Scatter[1], (float)look.Scatter[2]));
+            m.SetShaderParameter("scatter_density", (float)look.Density);
+            m.SetShaderParameter("turbidity", (float)look.Turbidity);
+        }
         return m;
     }
 }

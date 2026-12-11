@@ -3,7 +3,7 @@
 // high blue = brown tea); scatter: light the water body sends back (its own colour); density: how much of it per
 // metre; turbidity: how murky (multiplies the path through the water).
 {
-  "use": "temperate",
+  "use": "murk",
   "presets": [
     { "id": "temperate", "name": "Temperate river (River's default)",
       "absorption": [0.40, 0.31, 0.66], "scatter": [0.10, 0.10, 0.055], "density": 0.55, "turbidity": 1.0 },

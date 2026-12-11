@@ -387,7 +387,7 @@ match. Tom chose to scale them up.
 - **The water's look** is now `content/water/water.json`: named presets of the River shader's colour knobs
   (absorption, scatter, density, turbidity). `-- --water=<id>` tries one for a run. Four are offered side by side in
   `docs/shots/water_looks.png`: temperate (River's default, in use), tannin brown (Riverborn), clear green, Zone
-  murk. **Tom's call.**
+  murk. **Tom chose D, Zone murk** (11 Dec 2026).
 - Also new: `-- --noflora` shows the bare ground for looking at terrain and water.
 
 ## D24 — Ground textures at character scale, with variety (Tom, 11 Dec 2026)

@@ -52,6 +52,7 @@ public partial class HouseInteriors : Node3D
         _near = BuildingRequests.Near(all.Select(e => e.Spec));
         _houses = all.Where(e => e.Style == "house").ToList();
         _opaque = new ShaderMaterial { Shader = GD.Load<Shader>("res://shaders/building.gdshader") };
+        BuildingTextures.Apply(_opaque);
         // Indoors the sky is shut out (no ambient light reaches in): the rooms get a fill from the sky's light instead.
         // (An interior reflection probe did the same at ~2.5 ms and 500 MB of video memory.)
         _indoor = (ShaderMaterial)_opaque.Duplicate();

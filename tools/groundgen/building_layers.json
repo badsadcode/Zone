@@ -1,0 +1,71 @@
+{
+  "comment": "Surface textures for BadBuilding's buildings (D30), from Tom's Zone Direct set. One per BadBuilding surface (Model/Surfaces.cs, its D47): the layer names must be those. Used as detail: the building keeps its own colours (BadBuilding's palettes) and the texture adds its pattern and relief. tile_m: metres per repeat. Regenerate: python -I tools/groundgen/groundgen.py building_layers.json Game/assets/building",
+  "pack": "content/textures-direct",
+  "layers": [
+    {
+      "layer": "plaster",
+      "file": "textures/plaster-paint/060-smoke-stained-cream-wall.png",
+      "tile_m": 2.5
+    },
+    {
+      "layer": "brick",
+      "file": "05-red-workshop-brick.png",
+      "tile_m": 1.6
+    },
+    {
+      "layer": "wood",
+      "file": "textures/wood/081-dark-barn-siding.png",
+      "tile_m": 2.0
+    },
+    {
+      "layer": "roof_tiles",
+      "file": "textures/infrastructure/098-aged-red-clay-roof-tiles.png",
+      "tile_m": 2.0
+    },
+    {
+      "layer": "fibre_cement",
+      "file": "textures/infrastructure/099-weathered-grey-fibre-cement.png",
+      "tile_m": 2.5
+    },
+    {
+      "layer": "metal",
+      "file": "07-rusted-corrugated-steel.png",
+      "tile_m": 2.0
+    },
+    {
+      "layer": "concrete",
+      "file": "textures/concrete/050-frost-spalled-concrete.png",
+      "tile_m": 3.0
+    },
+    {
+      "layer": "felt",
+      "file": "textures/infrastructure/097-roofing-felt.png",
+      "tile_m": 2.0
+    },
+    {
+      "layer": "floorboards",
+      "file": "textures/wood/076-aged-pine-floorboards.png",
+      "tile_m": 2.0
+    },
+    {
+      "layer": "tiles",
+      "file": "textures/interior/085-bathroom-blue-square-tile.png",
+      "tile_m": 1.2
+    },
+    {
+      "layer": "wallpaper",
+      "file": "textures/interior/090-faded-vinyl-wallpaper.png",
+      "tile_m": 1.5
+    },
+    {
+      "layer": "lino",
+      "file": "textures/interior/086-cream-village-linoleum.png",
+      "tile_m": 2.0
+    },
+    {
+      "layer": "stone",
+      "file": "textures/brick-block/047-stone-rubble-wall.png",
+      "tile_m": 2.5
+    }
+  ]
+}

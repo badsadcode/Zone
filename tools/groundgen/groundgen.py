@@ -1,6 +1,7 @@
 """Ground layers for the terrain shader, from Tom's Zone texture pack (D14).
 
     python -I tools/groundgen/groundgen.py      # from the repo root → Game/assets/ground/
+    python -I tools/groundgen/groundgen.py building_layers.json Game/assets/building   # buildings' surfaces (D30)
 
 layers.json says which pack material each layer uses. The pack is colour only, so this derives the rest:
     <layer>_albedo.png     the pack's colour map, as is (512 px)
@@ -9,6 +10,7 @@ layers.json says which pack material each layer uses. The pack is colour only, s
 Everything tiles: the derived maps wrap around the edges like the colour does.
 """
 import csv
+import sys
 import json
 import pathlib
 
@@ -22,7 +24,11 @@ NORMAL_STRENGTH = 1.5   # brightness is only a guess at height: keep the relief 
 
 
 def main():
-    cfg = json.loads((pathlib.Path(__file__).parent / "layers.json").read_text(encoding="utf-8"))
+    global OUT
+    cfg_name = sys.argv[1] if len(sys.argv) > 1 else "layers.json"
+    if len(sys.argv) > 2:
+        OUT = ROOT / sys.argv[2]
+    cfg = json.loads((pathlib.Path(__file__).parent / cfg_name).read_text(encoding="utf-8"))
     pack = ROOT / cfg["pack"]
     hints = roughness_hints(pack)
     OUT.mkdir(parents=True, exist_ok=True)
@@ -48,11 +54,19 @@ def main():
         sheet.paste(rgb.resize((256, 256)), (i * 256, 0))
         sheet.paste(Image.fromarray(normal).resize((256, 256)), (i * 256, 256))
         print(f"{name}: {entry['file']} (roughness {hint})")
-    sheet.save(pathlib.Path(__file__).parent / "contact_sheet.png")
+    sheet.save(pathlib.Path(__file__).parent / ("contact_sheet.png" if cfg_name == "layers.json" else cfg_name.replace(".json", "_sheet.png")))
     (OUT / "layers.json").write_text(json.dumps(
         {"layers": [e["layer"] for e in cfg["layers"]], "tile_m": [e.get("tile_m", 4) for e in cfg["layers"]],
+         "mean": [mean_of(cfg, pack, e) for e in cfg["layers"]],
          "tint": [e.get("tint", 0.4) for e in cfg["layers"]]}, indent=1),
         encoding="utf-8")
+
+
+def mean_of(cfg, pack, entry):
+    """A layer's average colour (linear), for using it as detail under another colour."""
+    a = np.asarray(Image.open(pack / entry["file"]).convert("RGB").resize((64, 64)), dtype=np.float64) / 255.0
+    lin = np.where(a <= 0.04045, a / 12.92, ((a + 0.055) / 1.055) ** 2.4)
+    return [round(float(x), 4) for x in lin.reshape(-1, 3).mean(0)]
 
 
 def roughness_hints(pack):

@@ -34,6 +34,11 @@ uniform float sat_variety = 0.20;
 uniform float value_variety = 0.15;
 uniform float antitile = 1.0;            // 0: one sample per layer
 const int CLASS_LAYER[8] = int[8](7, 1, 2, 0, 3, 0, 0, 0);   // water riverbed, forest duff, field fallow, rest grass
+// How shiny each layer is (D30), as Godot's SPECULAR (0.5 = a plain dielectric, F0 0.04): living and dry ground
+// scatters light (grass, leaf litter, fallow), wet and hard ground reflects a little more. And the least roughness each
+// may have: the colour-derived roughness maps ran smooth, and the low sun turned meadows into wet glare.
+const float LAYER_SPEC[9] = float[9](0.12, 0.15, 0.2, 0.32, 0.3, 0.35, 0.2, 0.32, 0.28);
+const float LAYER_MIN_ROUGH[9] = float[9](0.92, 0.9, 0.86, 0.7, 0.8, 0.75, 0.85, 0.72, 0.8);
 
 varying vec3 world_pos;
 varying vec3 world_normal;
@@ -80,7 +85,7 @@ vec3 hue_turn(vec3 c, float a) {
 	return max(to_rgb * yiq, vec3(0.0));
 }
 
-void sample_layer(int layer, vec2 xz, out vec3 alb, out vec3 nrm, out float rough) {
+void sample_layer(int layer, vec2 xz, float dist, out vec3 alb, out vec3 nrm, out float rough) {
 	vec3 uv = vec3(xz / layer_tile[layer], float(layer));
 	alb = texture(layer_albedo, uv).rgb;
 	nrm = unpack_normal(texture(layer_normal, uv).rgb);
@@ -97,6 +102,15 @@ void sample_layer(int layer, vec2 xz, out vec3 alb, out vec3 nrm, out float roug
 		nrm = normalize(mix(nrm, n2, w));
 		rough = mix(rough, texture(layer_rough, uv2).r, w);
 	}
+	// Further out (D30): the same material six times larger fades in, so the 1-2 m repeat doesn't line up into rows
+	// toward the horizon; its colour keeps the small tile's average, its relief flattens.
+	float far = smoothstep(8.0, 50.0, dist);
+	if (far > 0.0) {
+		vec3 uv3 = vec3(xz / (layer_tile[layer] * 6.3) + vec2(0.31, 0.57), float(layer));
+		vec3 big = texture(layer_albedo, uv3).rgb;
+		alb = mix(alb, big * dot(alb, vec3(0.333)) / max(dot(big, vec3(0.333)), 0.02) * 0.5 + big * 0.5, far * 0.85);
+		nrm = normalize(mix(nrm, vec3(0.0, 0.0, 1.0), far * 0.5));
+	}
 }
 
 void fragment() {
@@ -111,14 +125,30 @@ void fragment() {
 	ivec2 base = ivec2(floor(st));
 	vec2 f = fract(st);
 	vec3 g_alb = vec3(0.0), g_mean = vec3(0.0), g_nrm = vec3(0.0);
-	float g_rough = 0.0, g_tint = 0.0;
+	float g_rough = 0.0, g_tint = 0.0, g_spec = 0.0, g_cavity = 0.0;
+	float dist = length(VERTEX);
+	// Where materials meet, the raised parts of one (its lighter texels: pebbles, tufts, leaves) poke through the
+	// other instead of the two smearing into each other (D30: height blending, the texture's brightness as height).
+	vec3 la[4]; vec3 ln[4]; float lr[4]; float lw[4]; int ll[4];
+	float top = -1.0;
 	for (int k = 0; k < 4; k++) {
 		ivec2 o = ivec2(k & 1, k >> 1);
 		float w = (o.x == 1 ? f.x : 1.0 - f.x) * (o.y == 1 ? f.y : 1.0 - f.y);
 		int layer = CLASS_LAYER[class_at(base + o) & 15];
-		vec3 a; vec3 nm; float r;
-		sample_layer(layer, xz, a, nm, r);
-		g_alb += w * a; g_nrm += w * nm; g_rough += w * r; g_mean += w * layer_mean[layer]; g_tint += w * layer_tint[layer];
+		sample_layer(layer, xz, dist, la[k], ln[k], lr[k]);
+		ll[k] = layer;
+		float h = dot(la[k], vec3(0.333)) / max(dot(layer_mean[layer], vec3(0.333)), 0.02);
+		lw[k] = w + h * 0.35 * w * (1.0 - w) * 4.0;
+		top = max(top, lw[k]);
+	}
+	float wsum = 0.0;
+	for (int k = 0; k < 4; k++) { lw[k] = max(lw[k] - (top - 0.25), 0.0); wsum += lw[k]; }
+	for (int k = 0; k < 4; k++) {
+		float w = lw[k] / max(wsum, 1e-4);
+		int layer = ll[k];
+		g_alb += w * la[k]; g_nrm += w * ln[k]; g_rough += w * max(lr[k], LAYER_MIN_ROUGH[layer]); g_mean += w * layer_mean[layer];
+		g_tint += w * layer_tint[layer]; g_spec += w * LAYER_SPEC[layer];
+		g_cavity += w * clamp(dot(la[k], vec3(0.333)) / max(dot(layer_mean[layer], vec3(0.333)), 0.02), 0.0, 1.5);
 	}
 	// Up close: the material, tinted toward the map's local colour (the basin's autumn patchwork survives) as much
 	// as the layer allows (not under forest: there the map shows the canopy, not the ground).
@@ -145,16 +175,21 @@ void fragment() {
 	if (line > 0.0) {
 		int layer = rail > road ? 8 : ((class_at(base) >> 4) == 3 ? 6 : 5);
 		vec3 a; vec3 nm; float r;
-		sample_layer(layer, xz, a, nm, r);
+		sample_layer(layer, xz, dist, a, nm, r);
 		albedo = mix(albedo, mix(layer_mean[layer], a, near), line);
+		g_spec = mix(g_spec, LAYER_SPEC[layer], line);
+		r = max(r, LAYER_MIN_ROUGH[layer]);
 		nrm = mix(nrm, nm, line);
 		rough = mix(rough, r, line);
 	}
-	rough = mix(0.9, rough, near);
+	rough = mix(0.95, rough, near);
+	// The texture's own dark crevices shade a little (cavity occlusion, near only).
+	float cavity = mix(1.0, clamp(0.55 + 0.45 * g_cavity, 0.6, 1.0), near * 0.8);
 	vec3 nw = to_world(normalize(mix(vec3(0.0, 0.0, 1.0), normalize(nrm), near * detail_relief)), n);
 
 	// Rock on steep ground: triplanar (whiteout blend), tinted a little toward the map's colour.
 	float rock = 1.0 - smoothstep(rock_full, rock_from, n.y);
+	float ao_rock = 1.0;
 	if (rock > 0.0) {
 		vec3 bw = pow(abs(n), vec3(4.0));
 		bw /= (bw.x + bw.y + bw.z);
@@ -171,10 +206,13 @@ void fragment() {
 		albedo = mix(albedo, mix(ra, ra * macro * 2.2, 0.35), rock);
 		rough = mix(rough, ro.g, rock);
 		nw = normalize(mix(nw, rn, rock));
-		AO = mix(1.0, ro.r, rock);
+		ao_rock = mix(1.0, ro.r, rock);
 	}
 
 	ALBEDO = albedo;
 	ROUGHNESS = rough;
+	SPECULAR = mix(mix(0.15, g_spec, near), 0.4, rock);
+	AO = min(ao_rock, cavity);
+	AO_LIGHT_AFFECT = 0.25;
 	NORMAL = normalize((VIEW_MATRIX * vec4(nw, 0.0)).xyz);
 }

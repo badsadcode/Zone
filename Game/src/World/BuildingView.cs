@@ -43,6 +43,7 @@ public partial class BuildingView : Node3D
         var clock = System.Diagnostics.Stopwatch.StartNew();
         var (_, cells) = BuildingMeshFile.Read(path);
         var material = new ShaderMaterial { Shader = GD.Load<Shader>("res://shaders/building.gdshader") };
+        BuildingTextures.Apply(material);
 
         // Arrays on workers, meshes here (the rendering server wants them made on the main thread).
         var arrays = new Godot.Collections.Array[cells.Count][];

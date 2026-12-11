@@ -515,6 +515,45 @@ Tom: "Yes, decay next".
 - **Open (Tom's call):** how ruined the Zone should be. The 0.35–0.95 range per place is one knob in
   `SettlementPlanner.DecayOf`. Later, factions living somewhere (M4) should mend their places (low decay).
 
+## D30 — Natural ground, textured buildings (11 Dec 2026)
+Tom: the ground's specular was awful, and could the buildings be textured?
+
+**Ground** (`terrain.gdshader`):
+- The shine came from the layers' roughness maps, derived from colour photos: they ran smooth (0.5–0.7), and with the
+  default specular a low sun turned every meadow into wet glare.
+- Each layer now has its own specular and a least roughness (`LAYER_SPEC`, `LAYER_MIN_ROUGH`). Grass, leaf litter
+  and fallow scatter light (specular 0.12–0.2, roughness ≥ 0.86–0.92). Marsh, riverbed and asphalt keep a little
+  sheen. Far away 0.15; rock 0.4.
+- **Height blending:** where land classes meet, the raised parts of one material (its lighter texels: pebbles, tufts,
+  leaves) poke through the other, instead of the two smearing into a soft mix. The edges are ragged, as on real
+  ground.
+- **Cavity:** the texture's own dark crevices shade a little (AO, near only).
+- **Distance:** past ~10 m the same material six times larger fades in, so the 1–2 m repeat doesn't line up into
+  rows toward the horizon.
+- This is real PBR: Godot's lighting was always physically based. What was wrong were the inputs. The pack has colour
+  only; normals and roughness are still derived from it (D14). A pack with real normal, roughness and height maps
+  would be the next step up.
+- Cost: not measurable.
+
+**Buildings** (`building.gdshader`, `BuildingTextures`):
+- BadBuilding now says what each material is made of (its D47, `Surfaces`): plaster, brick, wood, roof tiles, fibre
+  cement (eternit), metal, concrete, felt, floorboards, tiles, wallpaper, lino and stone. Styles tag their choices
+  (plank cottages and Podlasie houses are wooden), roles give the rest, and untagged roofs go by colour (reddish clay,
+  grey eternit, dark sheet metal). In Zone, flat roofs are felt.
+- One texture per surface, chosen from Tom's Direct set (`tools/groundgen/building_layers.json`), built by the
+  ground tool (`groundgen.py building_layers.json Game/assets/building`).
+- The texture is **detail, not paint**: it modulates the building's own colour around the texture's average (its
+  light and shade, plus 30 % of its colour), with its relief and roughness. BadBuilding's palettes still decide what a
+  building looks like; the textures make them read as plaster, brick or boards.
+- Mapping without UVs: each face is mapped on its own plane from its normal. Walls run along the wall with v up,
+  slopes along the eave (tile rows run level), flat faces use world XZ. BadBuilding's faces are flat, so it doesn't
+  swim.
+- A vertex carries its layer + 1 in UV.x (0: none, e.g. glass and trims). The baked cells and the live houses share
+  the textures.
+- Cost: ~0.2 ms at the start view; video memory ~+3 MB (13 layers of 512 px).
+- **Open (Tom's call):** which texture each surface uses (one line each in `building_layers.json`) and how strongly
+  the texture's own colour shows (`surf_colour` 0.3, `surf_relief` 0.8).
+
 ## D9 — The atmosphere is built fresh
 The earlier projects' lighting and atmosphere code was deliberately not studied (Tom wants to see a fresh take).
 Their streaming, vegetation and simulation lessons are used freely.

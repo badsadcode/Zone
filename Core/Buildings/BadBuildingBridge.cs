@@ -73,7 +73,7 @@ public static class BuildingMeshes
             into.Positions.Add(p.X); into.Positions.Add(p.Y); into.Positions.Add(p.Z);
             var q = mesh.Normals[v].LengthSquared() > 0 ? Vector3.Normalize(mesh.Normals[v]) : Vector3.UnitY;
             into.Normals.Add((sbyte)Math.Round(q.X * 127)); into.Normals.Add((sbyte)Math.Round(q.Y * 127)); into.Normals.Add((sbyte)Math.Round(q.Z * 127));
-            into.Uvs.Add(mesh.Uvs.Count > v ? mesh.Uvs[v].X : 0); into.Uvs.Add(mesh.Uvs.Count > v ? mesh.Uvs[v].Y : 0);
+            into.Uvs.Add(0); into.Uvs.Add(0);   // UV.x: the surface texture (BuildingSurfaces.Layer), set per material below
             into.Colours.Add(0);
             into.Slots.Add(slot);
         }
@@ -82,6 +82,7 @@ public static class BuildingMeshes
         {
             var d = materials.TryGetValue(role, out var md) ? md : new MaterialDef(role, new Vector3(0.8f), 0.9f, 0f);
             uint colour = Pack(d);
+            string surface = BadBuilding.Model.Surfaces.Of(d);
             for (int t = 0; t + 2 < idx.Count; t += 3)
             {
                 if (keep is not null && !keep(role, (mesh.Positions[idx[t]] + mesh.Positions[idx[t + 1]] + mesh.Positions[idx[t + 2]]) / 3)) continue;
@@ -89,6 +90,7 @@ public static class BuildingMeshes
                 {
                     into.Indices.Add(first + idx[t + c]);
                     into.Colours[first + idx[t + c]] = colour;   // a vertex belongs to one material's polygon (Mesh.AddPolygon)
+                    into.Uvs[(first + idx[t + c]) * 2] = BuildingSurfaces.Layer(role, surface, mesh.Normals[idx[t + c]]);
                 }
                 tris++;
             }
@@ -109,6 +111,26 @@ public static class BuildingMeshes
         uint rough = (uint)Math.Round(Math.Clamp(d.Roughness, 0, 1) * 127) | (d.Metallic > 0.5f ? 128u : 0u);
         if (d.Alpha < 1f) rough = 8;
         return Srgb(d.Color.X) | Srgb(d.Color.Y) << 8 | Srgb(d.Color.Z) << 16 | rough << 24;
+    }
+}
+
+/// <summary>
+/// The surface textures buildings are drawn with (D30): BadBuilding says what each material is made of
+/// (<see cref="BadBuilding.Model.Surfaces"/>, its D47), the game has one texture per surface
+/// (<c>Game/assets/building</c>, made by tools/groundgen from Tom's pack). A vertex carries its layer + 1 in UV.x (0: no
+/// texture).
+/// </summary>
+public static class BuildingSurfaces
+{
+    /// <summary>The texture layers, in the order of the game's texture array.</summary>
+    public static IReadOnlyList<string> Layers => BadBuilding.Model.Surfaces.All;
+
+    /// <summary>A vertex's UV.x: its surface's layer + 1, or 0. Flat roofs are felt, whatever their colour says.</summary>
+    public static float Layer(string role, string surface, Vector3 normal)
+    {
+        if (role == "roof" && normal.Y > 0.97f * normal.Length()) surface = BadBuilding.Model.Surfaces.Felt;
+        int i = Array.IndexOf(BadBuilding.Model.Surfaces.All, surface);
+        return i + 1;
     }
 }
 

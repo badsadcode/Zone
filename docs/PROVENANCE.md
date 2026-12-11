@@ -12,6 +12,8 @@ Where borrowed code and assets come from. One row per thing taken; add the row i
 | Character models `content/characters/*_rigged.glb` | Tom, made with BadCharacters | delivered 11 Dec 2026 | none | Bad Ideas Works |
 | Plants: 27 species × 2 specimens, LOD0–2 (`Game/assets/flora/*.glb`, repacked) | `E:\AntiGrav\JustBadTEXTURES\Polish_Landscapes\Varied` (Tom's) | as on disk, 11 Dec 2026 | three LODs merged into one GLB sharing textures (`tools/flora/pack_flora.py`) | Bad Ideas Works |
 | BadBuilding library (`extern/BadBuilding`, git submodule; the baker uses `BadBuilding.Core`) | [badsadcode/BadBuilding](https://github.com/badsadcode/BadBuilding) | `4f61a3b` | none (used as is; improvements go upstream, D6) | Bad Ideas Works |
+| River water shader (`Game/shaders/river.gdshader`) | Tom's River ([badsadcode/river](https://github.com/badsadcode/river), `Game/Shaders/River.gdshader`), via Riverborn | `719efe6` | `world_origin` a plain uniform; an added sky-colour reflection term (D22) | Bad Ideas Works |
+| Procedural water textures (`Game/src/World/WaterTextures.cs`) | Tom's River (`Game/World/ProceduralTextures.cs`), via Riverborn | `719efe6` | namespace only | Bad Ideas Works |
 
 ## Planned (not yet brought in)
 

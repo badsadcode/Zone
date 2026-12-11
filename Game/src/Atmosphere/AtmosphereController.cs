@@ -30,6 +30,9 @@ public partial class AtmosphereController : Node3D
     private DirectionalLight3D _sunLight = null!, _moonLight = null!;
     private WorldEnvironment _env = null!;
     private ShaderMaterial _sky = null!;
+
+    /// <summary>The sky colour water reflects, updated every frame (D22).</summary>
+    public static Color SkyReflection { get; private set; } = new(0.6f, 0.68f, 0.76f);
     private FogMaterial _mistMaterial = null!;
     private Vector2 _cloudOffset;
     public LightningController Lightning { get; private set; } = null!;
@@ -190,6 +193,10 @@ public partial class AtmosphereController : Node3D
         // At night the surge still glows: its colours show through the night sky.
         _sky.SetShaderParameter("zenith_night", new Color(0.012f, 0.018f, 0.04f).Lerp(Surge.Sky * 0.35f, surge));
         _sky.SetShaderParameter("horizon_night", new Color(0.04f, 0.05f, 0.08f).Lerp(Surge.Horizon * 0.35f, surge));
+
+        // What water mirrors where its screen-space reflection finds nothing (D22): the low sky. The engine's own sky
+        // reflection on the water comes out dim under SDFGI.
+        SkyReflection = new Color(0.04f, 0.05f, 0.08f).Lerp(Surge.Horizon * 0.35f, surge).Lerp(horizon.Lerp(zenith, 0.35f) * dim, day);
 
         // Fog: distance haze coloured by the sky, a little thicker at dawn and dusk; valley mist and shafts.
         var env = _env.Environment;

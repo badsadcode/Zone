@@ -321,6 +321,41 @@ match. Tom chose to scale them up.
 - **Not scaled for the characters.** Doors and storeys stay at human size (the D7 question): this only changes
   footprints.
 
+## D22 — Water: Tom's River shader, one field per terrain tile (11 Dec 2026)
+- **The shader is borrowed.** It comes from Tom's River project (`badsadcode/river`, `Game/Shaders/River.gdshader`,
+  commit `719efe6`), as Riverborn uses it with one field in world coordinates. It brings:
+  - flow-map ripples carried by the current, plus wind ripples on slow water;
+  - refraction and absorption through the water to the bed;
+  - screen-space reflections of banks and trees;
+  - a foam lap line at the banks;
+  - small vertex waves;
+  - the underwater view.
+
+  Its ripple and foam textures are generated in code (`ProceduralTextures`, borrowed unchanged as
+  `WaterTextures.cs`). The water colour is River's default temperate, slightly turbid river.
+- **One field per 1 km terrain tile** (`Game/src/World/WaterField.cs`), on the terrain's own 4 m grid.
+  - The water meshes were already tile-local at 4 m, which is exactly how the shader samples its field: no
+    segments, clips or rotation. Neighbouring tiles share their edge samples, so there is no seam.
+  - `flow_tex` holds the current, the depth (water level − ground) and foam (none: the basin's rivers are slow).
+  - `shape_tex` holds the water level, the signed shore distance, the ground and how calm the water is.
+- **The current is baked** (`Core/Terrain/WaterFlow`, `water_flow.bin`, 1 MB gzipped):
+  - A river flows along its traced course, downstream (the recipe lists points downstream).
+  - Speed grows with width, from 0.35 to 0.9 m/s (the Wierna ~0.9, the brooks ~0.4). It is fastest mid-channel and
+    falls to 15% at the banks over a smooth profile.
+  - Lakes (inside their traced outlines) and ponds away from any river are still and fully calm.
+  - The signed shore distance comes from distance fields of the wet and dry cells.
+- **Two changes to the borrowed shader**, both marked in it:
+  - `world_origin` is a plain uniform: Zone has no floating origin.
+  - A sky term: water mirrors `sky_reflection` (the low sky's colour, set each frame from `AtmosphereController`)
+    wherever the screen-space reflection finds nothing. Under SDFGI the engine's sky reflection on water comes out so
+    dim that open water read as black.
+- **Cost**: 122 fps looking down the Wierna (the village 118, as before).
+- **Still open**:
+  - The water colour is River's default, worth Tom's eye.
+  - Nothing floats yet (the shader's `wave_time` is the clock a C# copy of the waves would share).
+  - The 4 m grid is coarse for the brooks (8–12 m wide).
+  - No rocks or whitewater, since the basin has no rapids.
+
 ## D9 — The atmosphere is built fresh
 The earlier projects' lighting and atmosphere code was deliberately not studied (Tom wants to see a fresh take).
 Their streaming, vegetation and simulation lessons are used freely.

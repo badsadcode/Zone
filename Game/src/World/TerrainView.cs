@@ -32,6 +32,19 @@ public partial class TerrainView : Node3D
     private readonly HashSet<(int, int)> _building = new();
     private readonly ConcurrentQueue<((int, int) Tile, MeshArrays Arrays)> _ready = new();
     private Material? _ground;
+    private readonly List<ShaderMaterial> _waterMaterials = new();
+
+    /// <summary>The river shader's wave clock (it would be the physics clock of anything floating).</summary>
+    public override void _Process(double delta)
+    {
+        float t = Time.GetTicksMsec() / 1000f;
+        var sky = Zone.Game.Atmosphere.AtmosphereController.SkyReflection;
+        foreach (var w in _waterMaterials)
+        {
+            w.SetShaderParameter("wave_time", t);
+            w.SetShaderParameter("sky_reflection", sky);
+        }
+    }
 
     /// <param name="dir">Absolute path of the baked world (Game/world/&lt;name&gt;).</param>
     /// <param name="edits">Tom's height changes from BadWORLD for this terrain (D12), or null: added to every tile.</param>
@@ -48,7 +61,11 @@ public partial class TerrainView : Node3D
             GD.PushWarning($"[terrain] ground shader unavailable ({ex.Message}); drawing the map art alone");
             _ground = new StandardMaterial3D { AlbedoTexture = colour, Roughness = 0.95f };
         }
-        var water = new StandardMaterial3D { AlbedoColor = new Color(0.10f, 0.16f, 0.17f), Roughness = 0.08f, Metallic = 0.1f };
+        // Water (D22): Tom's River shader, one field per tile (current, depth, shore) from the baked water flow.
+        var waterBase = meshes ? WaterField.Base() : null;
+        var flowPath = System.IO.Path.Combine(dir, "water_flow.bin");
+        var flow = meshes && System.IO.File.Exists(flowPath) ? WaterFlow.Read(flowPath) : null;
+        if (meshes && flow is null) GD.PushWarning("[terrain] no water_flow.bin: the rivers stand still (run tools/WorldBaker)");
         for (int tz = 0; tz < m.Tiles; tz++)
         for (int tx = 0; tx < m.Tiles; tx++)
         {
@@ -63,9 +80,14 @@ public partial class TerrainView : Node3D
             AddChild(coarse);
             _coarse[(tx, tz)] = coarse;
             if (WaterMesh(w, h, m, 1) is { } wm)   // 4 m, like the ground near you: 8 m left a sawtooth shore
+            {
+                var water = (ShaderMaterial)waterBase!.Duplicate();
+                WaterField.Apply(water, wm.Level, h, flow, tx, tz, m.Samples, (float)m.Spacing);
+                _waterMaterials.Add(water);
                 // Water never casts shadows (a flat sheet at a grazing sun shadows itself into stripes).
-                AddChild(new MeshInstance3D { Name = $"Water_{tx}_{tz}", Mesh = wm, Position = TileOrigin(tx, tz), MaterialOverride = water,
+                AddChild(new MeshInstance3D { Name = $"Water_{tx}_{tz}", Mesh = wm.Mesh, Position = TileOrigin(tx, tz), MaterialOverride = water,
                     CastShadow = GeometryInstance3D.ShadowCastingSetting.Off });
+            }
         }
     }
 
@@ -222,7 +244,7 @@ public partial class TerrainView : Node3D
         return new MeshArrays(verts, normals, uvs, Indices(n, _ => true));
     }
 
-    private static ArrayMesh? WaterMesh(float[] w, float[] h, BakedManifest m, int step)
+    private static (ArrayMesh Mesh, float[] Level)? WaterMesh(float[] w, float[] h, BakedManifest m, int step)
     {
         int s = m.Samples, n = (s - 1) / step + 1;
         float sp = (float)(m.Spacing * step);
@@ -261,7 +283,7 @@ public partial class TerrainView : Node3D
             normals[j * n + i] = Vector3.Up;
         }
         var idx = Indices(n, q => wet[q.A] || wet[q.B] || wet[q.C] || wet[q.D]);
-        return idx.Length == 0 ? null : new MeshArrays(verts, normals, new Vector2[n * n], idx).ToMesh();
+        return idx.Length == 0 ? null : (new MeshArrays(verts, normals, new Vector2[n * n], idx).ToMesh(), level);
     }
 
     private readonly record struct Quad(int A, int B, int C, int D);

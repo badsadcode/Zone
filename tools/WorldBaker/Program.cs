@@ -22,6 +22,11 @@ foreach (var b in manifest.Bridges)
     Console.WriteLine($"  {b.Kind}: {b.RoadId} over {b.RiverId}, deck {b.Deck} m, " +
                       $"span {Math.Sqrt(Math.Pow(b.To[0] - b.From[0], 2) + Math.Pow(b.To[1] - b.From[1], 2)):F0} m");
 
+// What the water does (D22): current, shore distance, calm, for the river shader.
+var flow = WaterFlow.Build(recipe, result.Water);
+flow.Write(Path.Combine(outDir, "water_flow.bin"));
+Console.WriteLine($"water flow written; fastest {Math.Sqrt(flow.VelX.Zip(flow.VelZ, (a, b) => a * a + b * b).Max()):F2} m/s");
+
 // What the ground is made of, for the terrain shader (D14).
 var surface = SurfaceMap.Build(recipe, land, result.Height, out int surfaceSize);
 Png.WriteRgb(Path.Combine(outDir, "surface.png"), surfaceSize, surfaceSize, surface);

@@ -19,6 +19,9 @@ echo == Import
 echo == Smoke
 "%GODOT%" --headless --path Game -- --smoke || goto :fail
 
+echo == Walk (autopilot over the bridge, physics faster than real time)
+"%GODOT%" --headless --fixed-fps 60 --path Game -- --walktest || goto :fail
+
 echo == ALL PASSED
 exit /b 0
 

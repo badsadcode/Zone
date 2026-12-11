@@ -25,6 +25,10 @@ move or add landmarks, leave notes; *Save* writes `Game/badworld/` and the game 
 
 Or open `Game/project.godot` in Godot 4.8, press Build, then Run.
 
+In the game: **WASD** walk, **Shift** sprint, **Ctrl** crouch, **Space** jump, mouse to look (**Esc** frees the mouse,
+click to take it back), **F8** fly camera (hold right mouse to look, WASD/QE, Shift faster). You start south of the
+southwestern bridge; `-- --start=x,z,heading` starts elsewhere.
+
 Layout: `Core/` pure C# (world frame, recipe, rules), `Game/` the Godot project, `Tests/` headless tests,
 `tools/` scripts, `design/` design masters, `docs/` plan and decisions.
 

@@ -1,5 +1,7 @@
 using System;
+using System.Collections.Concurrent;
 using System.Collections.Generic;
+using System.Threading.Tasks;
 using BadWorld.Bridge;
 using Godot;
 using Zone.Terrain;
@@ -7,31 +9,40 @@ using Zone.Terrain;
 namespace Zone.Game.World;
 
 /// <summary>
-/// M1 terrain lab view: every baked tile as a mesh at a fixed step, plus water surfaces, with the map art as colour.
-/// Not the streamer (that is TECH_PLAN §2.3, next): it loads the whole 8 km at once, which a lab can afford.
+/// The baked terrain (D11) on screen and under foot. Every tile is drawn at 8 m; tiles near the focus get a 4 m mesh,
+/// built on a worker and committed one per frame, and a heightmap collider. Water surfaces are drawn at 8 m.
+/// A stand-in for the real streamer (TECH_PLAN §2.3): the whole 8 km is in memory, which the basin can afford.
 /// </summary>
 public partial class TerrainView : Node3D
 {
+    public const double DetailRange = 700;      // 4 m meshes for tiles closer than this to the focus
+    public const double CollisionRange = 350;   // colliders for tiles closer than this...
+    public const double CollisionKeep = 800;    // ...kept until this far
+
     public BakedManifest? Manifest { get; private set; }
     public int TileCount { get; private set; }
+    public int DetailTiles => _detail.Count;
+    public int ColliderTiles => _colliders.Count;
+
     private readonly Dictionary<(int, int), float[]> _heights = new();
+    private readonly Dictionary<(int, int), float[]> _water = new();
+    private readonly Dictionary<(int, int), MeshInstance3D> _coarse = new();
+    private readonly Dictionary<(int, int), MeshInstance3D> _detail = new();
+    private readonly Dictionary<(int, int), StaticBody3D> _colliders = new();
+    private readonly HashSet<(int, int)> _building = new();
+    private readonly ConcurrentQueue<((int, int) Tile, MeshArrays Arrays)> _ready = new();
+    private StandardMaterial3D? _ground;
 
     /// <param name="dir">Absolute path of the baked world (Game/world/&lt;name&gt;).</param>
-    /// <param name="step">Use every step-th sample (2 → 8 m between vertices).</param>
     /// <param name="edits">Tom's height changes from BadWORLD for this terrain (D12), or null: added to every tile.</param>
     /// <param name="meshes">False: heights only (the BadWORLD export needs no drawing).</param>
-    public void Load(string dir, Texture2D colour, int step = 2, Func<BakedManifest, HeightEdits?>? edits = null, bool meshes = true)
+    public void Load(string dir, Texture2D colour, Func<BakedManifest, HeightEdits?>? edits = null, bool meshes = true)
     {
         Manifest = BakedWorld.ReadManifest(dir);
         var m = Manifest;
         var heightEdits = edits?.Invoke(m);
-        var ground = new StandardMaterial3D { AlbedoTexture = colour, Roughness = 0.95f };
-        var water = new StandardMaterial3D
-        {
-            AlbedoColor = new Color(0.10f, 0.16f, 0.17f),
-            Roughness = 0.08f,
-            Metallic = 0.1f,
-        };
+        _ground = new StandardMaterial3D { AlbedoTexture = colour, Roughness = 0.95f };
+        var water = new StandardMaterial3D { AlbedoColor = new Color(0.10f, 0.16f, 0.17f), Roughness = 0.08f, Metallic = 0.1f };
         for (int tz = 0; tz < m.Tiles; tz++)
         for (int tx = 0; tx < m.Tiles; tx++)
         {
@@ -39,33 +50,152 @@ public partial class TerrainView : Node3D
             var w = BakedWorld.ReadTile(System.IO.Path.Combine(dir, BakedManifest.WaterFile(tx, tz)), m.Samples, water: true);
             heightEdits?.AddTo(h, tx, tz, m.Samples);
             _heights[(tx, tz)] = h;
+            _water[(tx, tz)] = w;
             TileCount++;
             if (!meshes) continue;
-            var origin = new Vector3((float)(-m.SizeM / 2 + tx * m.TileM), 0, (float)(-m.SizeM / 2 + tz * m.TileM));
-            AddChild(new MeshInstance3D { Name = $"Ground_{tx}_{tz}", Mesh = GroundMesh(h, m, step, tx, tz), Position = origin, MaterialOverride = ground });
-            if (WaterMesh(w, h, m, step) is { } wm)
-                AddChild(new MeshInstance3D { Name = $"Water_{tx}_{tz}", Mesh = wm, Position = origin, MaterialOverride = water });
+            var coarse = new MeshInstance3D { Name = $"Ground_{tx}_{tz}", Mesh = GroundArrays(h, m, 2, tx, tz).ToMesh(), Position = TileOrigin(tx, tz), MaterialOverride = _ground };
+            AddChild(coarse);
+            _coarse[(tx, tz)] = coarse;
+            if (WaterMesh(w, h, m, 2) is { } wm)
+                // Water never casts shadows (a flat sheet at a grazing sun shadows itself into stripes).
+                AddChild(new MeshInstance3D { Name = $"Water_{tx}_{tz}", Mesh = wm, Position = TileOrigin(tx, tz), MaterialOverride = water,
+                    CastShadow = GeometryInstance3D.ShadowCastingSetting.Off });
         }
     }
 
+    private Vector3 TileOrigin(int tx, int tz) =>
+        new((float)(-Manifest!.SizeM / 2 + tx * Manifest.TileM), 0, (float)(-Manifest.SizeM / 2 + tz * Manifest.TileM));
+
+    private double DistanceToTile(int tx, int tz, Vector3 p)
+    {
+        var o = TileOrigin(tx, tz);
+        double dx = Math.Max(0, Math.Max(o.X - p.X, p.X - (o.X + Manifest!.TileM)));
+        double dz = Math.Max(0, Math.Max(o.Z - p.Z, p.Z - (o.Z + Manifest.TileM)));
+        return Math.Sqrt(dx * dx + dz * dz);
+    }
+
+    /// <summary>
+    /// Call every frame with what the camera sees from (<paramref name="view"/>) and where physics happens
+    /// (<paramref name="body"/>): swaps detail meshes in and out and keeps colliders around the body.
+    /// </summary>
+    public void Focus(Vector3 view, Vector3 body)
+    {
+        var m = Manifest;
+        if (m is null) return;
+        for (int tz = 0; tz < m.Tiles; tz++)
+        for (int tx = 0; tx < m.Tiles; tx++)
+        {
+            var key = (tx, tz);
+            double dv = DistanceToTile(tx, tz, view);
+            if (_coarse.ContainsKey(key))
+            {
+                if (dv < DetailRange && !_detail.ContainsKey(key) && _building.Add(key))
+                {
+                    var h = _heights[key];
+                    Task.Run(() => _ready.Enqueue((key, GroundArrays(h, m, 1, key.Item1, key.Item2))));
+                }
+                else if (dv > DetailRange + 300 && _detail.Remove(key, out var gone))
+                {
+                    gone.QueueFree();
+                    _coarse[key].Visible = true;
+                }
+            }
+            double db = DistanceToTile(tx, tz, body);
+            if (db < CollisionRange && !_colliders.ContainsKey(key)) _colliders[key] = BuildCollider(tx, tz);
+            else if (db > CollisionKeep && _colliders.Remove(key, out var body0)) body0.QueueFree();
+        }
+        // One detail mesh per frame: uploading 66k vertices is the only main-thread cost.
+        if (_ready.TryDequeue(out var r))
+        {
+            _building.Remove(r.Tile);
+            if (DistanceToTile(r.Tile.Item1, r.Tile.Item2, view) < DetailRange + 300)
+            {
+                var mi = new MeshInstance3D { Name = $"Detail_{r.Tile.Item1}_{r.Tile.Item2}", Mesh = r.Arrays.ToMesh(), Position = TileOrigin(r.Tile.Item1, r.Tile.Item2), MaterialOverride = _ground };
+                AddChild(mi);
+                _detail[r.Tile] = mi;
+                _coarse[r.Tile].Visible = false;
+            }
+        }
+    }
+
+    /// <summary>True when the ground under (x, z) has its collider: bodies there may move.</summary>
+    public bool HasCollision(double x, double z)
+    {
+        var m = Manifest;
+        if (m is null) return false;
+        int tx = (int)Math.Floor((x + m.SizeM / 2) / m.TileM), tz = (int)Math.Floor((z + m.SizeM / 2) / m.TileM);
+        return _colliders.ContainsKey((Math.Clamp(tx, 0, m.Tiles - 1), Math.Clamp(tz, 0, m.Tiles - 1)));
+    }
+
+    /// <summary>Jolt heightmap for one tile. Scaled uniformly (heights ÷ spacing, node × spacing): physics engines
+    /// don't like non-uniform scale.</summary>
+    private StaticBody3D BuildCollider(int tx, int tz)
+    {
+        var m = Manifest!;
+        var h = _heights[(tx, tz)];
+        float sp = (float)m.Spacing;
+        var data = new float[h.Length];
+        for (int k = 0; k < h.Length; k++) data[k] = h[k] / sp;
+        var shape = new HeightMapShape3D { MapWidth = m.Samples, MapDepth = m.Samples, MapData = data };
+        var body = new StaticBody3D { Name = $"Collider_{tx}_{tz}" };
+        // A heightmap is centred on its node.
+        float half = (float)(m.TileM / 2);
+        body.AddChild(new CollisionShape3D { Shape = shape, Position = TileOrigin(tx, tz) + new Vector3(half, 0, half), Scale = new Vector3(sp, sp, sp) });
+        AddChild(body);
+        return body;
+    }
+
     /// <summary>Ground height at world (x, z) from the loaded tiles (bilinear), for placing things and tests.</summary>
-    public float HeightAt(double x, double z)
+    public float HeightAt(double x, double z) => Bilinear(_heights, x, z);
+
+    /// <summary>Water surface at world (x, z), or NaN where dry (nearest sample: water edges are hard).</summary>
+    public float WaterAt(double x, double z)
     {
         var m = Manifest ?? throw new InvalidOperationException("Not loaded.");
+        var (tx, tz, i, j) = Cell(x, z);
+        int s = m.Samples;
+        return _water[(tx, tz)][Math.Min((int)Math.Round(j), s - 1) * s + Math.Min((int)Math.Round(i), s - 1)];
+    }
+
+    private (int Tx, int Tz, double I, double J) Cell(double x, double z)
+    {
+        var m = Manifest!;
         double fx = (x + m.SizeM / 2) / m.Spacing, fz = (z + m.SizeM / 2) / m.Spacing;
         int cells = m.Samples - 1;
         int tx = Math.Clamp((int)(fx / cells), 0, m.Tiles - 1), tz = Math.Clamp((int)(fz / cells), 0, m.Tiles - 1);
-        double lx = Math.Clamp(fx - tx * cells, 0, cells - 1e-6), lz = Math.Clamp(fz - tz * cells, 0, cells - 1e-6);
-        int i = (int)lx, j = (int)lz;
+        return (tx, tz, Math.Clamp(fx - tx * cells, 0, cells - 1e-6), Math.Clamp(fz - tz * cells, 0, cells - 1e-6));
+    }
+
+    private float Bilinear(Dictionary<(int, int), float[]> tiles, double x, double z)
+    {
+        if (Manifest is null) throw new InvalidOperationException("Not loaded.");
+        var (tx, tz, lx, lz) = Cell(x, z);
+        int i = (int)lx, j = (int)lz, s = Manifest.Samples;
         double ax = lx - i, az = lz - j;
-        var h = _heights[(tx, tz)];
-        int s = m.Samples;
+        var h = tiles[(tx, tz)];
         double a = h[j * s + i] + (h[j * s + i + 1] - h[j * s + i]) * ax;
         double b = h[(j + 1) * s + i] + (h[(j + 1) * s + i + 1] - h[(j + 1) * s + i]) * ax;
         return (float)(a + (b - a) * az);
     }
 
-    private static ArrayMesh GroundMesh(float[] h, BakedManifest m, int step, int tx, int tz)
+    /// <summary>Mesh data built off the main thread; only <see cref="ToMesh"/> touches Godot.</summary>
+    private sealed record MeshArrays(Vector3[] Verts, Vector3[] Normals, Vector2[] Uvs, int[] Indices)
+    {
+        public ArrayMesh ToMesh()
+        {
+            var arrays = new Godot.Collections.Array();
+            arrays.Resize((int)Mesh.ArrayType.Max);
+            arrays[(int)Mesh.ArrayType.Vertex] = Verts;
+            arrays[(int)Mesh.ArrayType.Normal] = Normals;
+            arrays[(int)Mesh.ArrayType.TexUV] = Uvs;
+            arrays[(int)Mesh.ArrayType.Index] = Indices;
+            var mesh = new ArrayMesh();
+            mesh.AddSurfaceFromArrays(Mesh.PrimitiveType.Triangles, arrays);
+            return mesh;
+        }
+    }
+
+    private static MeshArrays GroundArrays(float[] h, BakedManifest m, int step, int tx, int tz)
     {
         int s = m.Samples, n = (s - 1) / step + 1;
         float sp = (float)(m.Spacing * step);
@@ -77,14 +207,13 @@ public partial class TerrainView : Node3D
         {
             int si = i * step, sj = j * step;
             verts[j * n + i] = new Vector3(i * sp, h[sj * s + si], j * sp);
-            // Normal from central differences on the full-resolution samples (edges one-sided).
             float hl = h[sj * s + Math.Max(si - 1, 0)], hr = h[sj * s + Math.Min(si + 1, s - 1)];
             float hd = h[Math.Max(sj - 1, 0) * s + si], hu = h[Math.Min(sj + 1, s - 1) * s + si];
             normals[j * n + i] = new Vector3(hl - hr, 2f * (float)m.Spacing, hd - hu).Normalized();
             // Map art UV: the whole basin is 0..1 (D4).
             uvs[j * n + i] = new Vector2((float)((tx * m.TileM + i * sp) / m.SizeM), (float)((tz * m.TileM + j * sp) / m.SizeM));
         }
-        return Build(verts, normals, uvs, Indices(n, _ => true));
+        return new MeshArrays(verts, normals, uvs, Indices(n, _ => true));
     }
 
     private static ArrayMesh? WaterMesh(float[] w, float[] h, BakedManifest m, int step)
@@ -119,7 +248,6 @@ public partial class TerrainView : Node3D
         }
         var verts = new Vector3[n * n];
         var normals = new Vector3[n * n];
-        var uvs = new Vector2[n * n];
         for (int j = 0; j < n; j++)
         for (int i = 0; i < n; i++)
         {
@@ -127,7 +255,7 @@ public partial class TerrainView : Node3D
             normals[j * n + i] = Vector3.Up;
         }
         var idx = Indices(n, q => wet[q.A] || wet[q.B] || wet[q.C] || wet[q.D]);
-        return idx.Length == 0 ? null : Build(verts, normals, uvs, idx);
+        return idx.Length == 0 ? null : new MeshArrays(verts, normals, new Vector2[n * n], idx).ToMesh();
     }
 
     private readonly record struct Quad(int A, int B, int C, int D);
@@ -143,18 +271,5 @@ public partial class TerrainView : Node3D
             list.AddRange([a, b, c, b, d, c]);
         }
         return list.ToArray();
-    }
-
-    private static ArrayMesh Build(Vector3[] verts, Vector3[] normals, Vector2[] uvs, int[] indices)
-    {
-        var arrays = new Godot.Collections.Array();
-        arrays.Resize((int)Mesh.ArrayType.Max);
-        arrays[(int)Mesh.ArrayType.Vertex] = verts;
-        arrays[(int)Mesh.ArrayType.Normal] = normals;
-        arrays[(int)Mesh.ArrayType.TexUV] = uvs;
-        arrays[(int)Mesh.ArrayType.Index] = indices;
-        var mesh = new ArrayMesh();
-        mesh.AddSurfaceFromArrays(Mesh.PrimitiveType.Triangles, arrays);
-        return mesh;
     }
 }

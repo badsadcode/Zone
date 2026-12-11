@@ -5,6 +5,7 @@ using BadWorld.Godot;
 using Godot;
 using Zone.Design;
 using Zone.Game.BadWorld;
+using Zone.Game.Player;
 using Zone.Game.World;
 using Zone.World;
 
@@ -26,6 +27,13 @@ public partial class Main : Node3D
 	private TerrainView? _terrain;
 	private bool _smoke;
 	private bool _badworldTest;
+	private PlayerController? _player;
+	private FlyCamera? _fly;
+	private bool _walkTest, _walkSwam;
+	private double _walkTime;
+	private float _walkLowest = float.MaxValue;
+	private Vector3 _walkStart;
+	private const double WalkSeconds = 75;
 	private string? _shotPath;
 	private int _frames;
 
@@ -86,6 +94,13 @@ public partial class Main : Node3D
 			GD.Print($"[badworld] placed landmark {m.Id} at {m.Transform.Origin.X:0}, {m.Transform.Origin.Y:0}, {m.Transform.Origin.Z:0}");
 		}
 
+		if (_terrain?.Manifest is { } baked2)
+			AddChild(BridgeDecks.Build(baked2, _terrain));
+
+		_walkTest = args.Contains("--walktest");
+		if (_terrain is not null && !_smoke && !_badworldTest && (_walkTest || !args.Any(a => a.StartsWith("--cam=") || a == "--fly")))
+			SpawnPlayer(args);
+
 		if (!_smoke)
 		{
 			AddChild(new DirectionalLight3D
@@ -104,8 +119,68 @@ public partial class Main : Node3D
 					AmbientLightSource = Godot.Environment.AmbientSource.Sky,
 				},
 			});
-			AddChild(StartCamera(args));
+			_fly = StartCamera(args);
+			AddChild(_fly);
+			if (_player is not null) _player.Eye.MakeCurrent();
 		}
+	}
+
+	/// <summary>
+	/// <c>--start=x,z[,heading]</c> (heading in degrees, 0 = north). Default: on the valley road south of the
+	/// southwestern bridge, facing it: the classic way into the Zone.
+	/// </summary>
+	private void SpawnPlayer(string[] args)
+	{
+		var spec = args.FirstOrDefault(a => a.StartsWith("--start="))?["--start=".Length..];
+		var v = spec?.Split(',').Select(s => float.Parse(s, System.Globalization.CultureInfo.InvariantCulture)).ToArray()
+				?? [-1670f, 2751f, 39f];
+		_player = new PlayerController { Name = "Player", Terrain = _terrain, CaptureMouse = _shotPath is null };
+		if (_walkTest) _player.Autopilot = new Vector2(0, 1);
+		AddChild(_player);
+		_player.GlobalPosition = new Vector3(v[0], _terrain!.HeightAt(v[0], v[1]) + 0.3f, v[1]);
+		_player.FaceHeading(v.Length > 2 ? v[2] : 0);
+		// Colliders under the spawn now, not next frame.
+		_terrain.Focus(_player.GlobalPosition, _player.GlobalPosition);
+		_walkStart = _player.GlobalPosition;
+	}
+
+	public override void _UnhandledInput(InputEvent e)
+	{
+		// F8: fly camera ⇄ walking (the walker stays where it stood).
+		if (e is InputEventKey { Pressed: true, Echo: false, PhysicalKeycode: Key.F8 } && _player is not null && _fly is not null)
+		{
+			if (_player.Eye.Current)
+			{
+				_fly.GlobalTransform = _player.Eye.GlobalTransform;
+				_fly.MakeCurrent();
+			}
+			else _player.Eye.MakeCurrent();
+		}
+	}
+
+	public override void _PhysicsProcess(double delta)
+	{
+		if (!_walkTest || _player is null) return;
+		// --walktest: walk the autopilot over the bridge and check nothing went wrong on the way.
+		_walkTime += delta;
+		var p = _player.GlobalPosition;
+		float ground = _terrain!.HeightAt(p.X, p.Z);
+		_walkLowest = System.Math.Min(_walkLowest, p.Y - ground);
+		_walkSwam |= _player.Swimming;
+		if (_walkTime < WalkSeconds) return;
+		_walkTest = false;
+		float moved = new Vector2(p.X - _walkStart.X, p.Z - _walkStart.Z).Length();
+		var bridge = _terrain.Manifest!.Bridges.FirstOrDefault(b => b.Kind == "bridge");
+		// Past the far (north-east) end of the bridge: the walker crossed the Wierna on the deck.
+		bool crossed = bridge is not null && p.Z < bridge.From[1] - 10;
+		var failures = new List<string>();
+		if (_walkLowest < -0.6f) failures.Add($"sank {-_walkLowest:F2} m below the ground");
+		if (moved < 200) failures.Add($"only moved {moved:F0} m");
+		if (_walkSwam) failures.Add("ended up swimming: fell off the bridge or it is missing");
+		if (!crossed) failures.Add("did not cross the bridge");
+		GD.Print($"ZONE_WALK moved={moved:F0}m lowest={_walkLowest:F2}m crossed={crossed} at=({p.X:0},{p.Y:0.0},{p.Z:0}) " +
+				 $"colliders={_terrain.ColliderTiles} detail={_terrain.DetailTiles} result={(failures.Count == 0 ? "ok" : "FAIL " + string.Join("; ", failures))}");
+		GetTree().Quit(failures.Count == 0 ? 0 : 1);
 	}
 
 	/// <summary><c>--cam=x,y,z,pitch,yaw</c> places the camera (for repeatable shots); default looks over the village.</summary>
@@ -120,6 +195,11 @@ public partial class Main : Node3D
 	public override void _Process(double delta)
 	{
 		++_frames;
+		if (_terrain is not null)
+		{
+			var view = GetViewport().GetCamera3D()?.GlobalPosition ?? Vector3.Zero;
+			_terrain.Focus(view, _player?.GlobalPosition ?? view);
+		}
 		if (_smoke && _frames == 3)
 			RunSmoke();
 		if (_badworldTest && _frames == 3)

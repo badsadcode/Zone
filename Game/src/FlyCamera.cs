@@ -17,6 +17,7 @@ public partial class FlyCamera : Camera3D
 
     public override void _UnhandledInput(InputEvent e)
     {
+        if (!Current) return;
         if (e is InputEventMouseButton { ButtonIndex: MouseButton.Right } b)
             Input.MouseMode = b.Pressed ? Input.MouseModeEnum.Captured : Input.MouseModeEnum.Visible;
 
@@ -31,6 +32,7 @@ public partial class FlyCamera : Camera3D
 
     public override void _Process(double delta)
     {
+        if (!Current) return;
         var dir = Vector3.Zero;
         if (Input.IsPhysicalKeyPressed(Key.W)) dir -= Basis.Z;
         if (Input.IsPhysicalKeyPressed(Key.S)) dir += Basis.Z;

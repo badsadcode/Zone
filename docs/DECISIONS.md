@@ -102,6 +102,26 @@ Following BadWORLD's GAME_INTEGRATION.md. Kit `2aaf377` installed by its `instal
 Rules from BadWORLD: Tom's files (`*.overrides.json`, `CHANGES.md`, `*.heights.bin`, `badworld.groups.json`,
 `assets/badworld/`) are never edited, regenerated or deleted by Sage; kit changes go through the BadWORLD session.
 
+## D13 — Walkable: colliders and detail near the player, a first-person walker, placeholder bridge decks (11 Dec 2026)
+- **Terrain** (`TerrainView`): every tile at 8 m; tiles within 700 m of the camera get a 4 m mesh built on a worker
+  and committed one per frame (the only main-thread cost: uploading 66k vertices). A stand-in for the real
+  streamer (TECH_PLAN §2.3), fine while the whole 8 km fits in memory.
+- **Collision**: a Jolt `HeightMapShape3D` per tile within 350 m of the player, freed past 800 m. Scaled **uniformly**
+  (heights ÷ 4 m, node × 4): physics engines dislike non-uniform scale. The walker holds still over a tile without a
+  collider (JustBad D14). Tom's BadWORLD sculpting is in the heights, so it is walkable too.
+- **Walker** (`PlayerController`): walk 4.2, sprint 7.5, crouch 2 m/s, jump, 46° slopes; wades, and swims (head above
+  water) where the water is over 1.3 m deep. Height 1.75 m, eye 1.63 m are **placeholders** until D7 (chibi
+  height). On its first physics frame it stands on whatever is really below (raycast from above: a bridge deck is
+  not terrain). Capturing the mouse warps the cursor, which arrives as one big motion: the first one is ignored.
+- **Bridges**: placeholder concrete decks from the recorded bridges (ramp, level span at the recorded deck, ramp).
+- **Start**: on the valley road south of the southwestern bridge, facing it (`--start=x,z,heading` to choose).
+  F8 switches to the fly camera and back.
+- **Gate**: `--walktest` walks the autopilot 75 s over the bridge (headless, `--fixed-fps 60`, ~3 s) and fails if the
+  walker sinks into the ground, swims, stalls or doesn't cross.
+- **Known, for M2**: up close the ground is the map art at 3.9 m per pixel, a blur. Ground materials per land-cover
+  class are the first look task (an artistic call, with Tom). Water casts no shadow (a flat sheet at a grazing sun
+  shadowed itself into stripes).
+
 ## D9 — The atmosphere is built fresh
 The earlier projects' lighting and atmosphere code was deliberately not studied (Tom wants to see a fresh take).
 Their streaming, vegetation and simulation lessons are used freely.

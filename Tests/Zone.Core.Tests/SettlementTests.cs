@@ -34,13 +34,14 @@ public class SettlementTests
     };
 
     [Fact]
-    public void Houses_get_real_sizes_and_turn_square_to_the_road()
+    public void Houses_get_scaled_real_sizes_and_turn_square_to_the_road()
     {
         var plan = SettlementPlanner.Plan(Recipe(Roof(0, 30)), new Site(), out _);
         var house = Assert.Single(plan);
         Assert.Equal("house", house.Style);
-        Assert.InRange(house.Length, 8, 14);
-        Assert.InRange(house.Width, 7, 11);
+        double k = SettlementPlanner.Upscale;
+        Assert.InRange(house.Length, 8 * k, 14 * k);
+        Assert.InRange(house.Width, 7 * k, 11 * k);
         // The road runs along x: the house's angle is a multiple of 90°.
         Assert.True(Math.Abs(Math.IEEERemainder(house.Angle, Math.PI / 2)) < 1e-9, $"angle {house.Angle}");
         Assert.NotNull(house.Street);
@@ -70,7 +71,7 @@ public class SettlementTests
         var small = new RecipeBuilding("building@-100,60", [-100, 60], 0, "roof", "settlement@0,0", ArtLengthM: 14, ArtWidthM: 10, Roof: "dark");
         var plan = SettlementPlanner.Plan(Recipe(big, small), new Site(), out _);
         Assert.All(plan, b => Assert.Equal("farm", b.Style));
-        Assert.InRange(plan.Single(b => b.X > 0).Length, 12, 26);
+        Assert.InRange(plan.Single(b => b.X > 0).Length, 12 * SettlementPlanner.Upscale, 26 * SettlementPlanner.Upscale);
         Assert.InRange(plan.Single(b => b.X < 0).Length, 4, 7);
         Assert.Equal(SettlementPlanner.Seed("building@100,60"), plan.Single(b => b.X > 0).Seed);
         Assert.NotEqual(plan[0].Seed, plan[1].Seed);

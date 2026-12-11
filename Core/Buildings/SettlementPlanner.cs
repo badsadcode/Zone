@@ -25,9 +25,14 @@ public static class SettlementPlanner
 {
     /// <summary>How much bigger the art draws buildings than they are.</summary>
     public const double ArtScale = 2.6;
+    /// <summary>
+    /// Houses and barns are built this much bigger than real (D21): the art draws them 4–5× too big, and at real
+    /// size the villages read as empty. Types are still decided on the real size.
+    /// </summary>
+    public const double Upscale = 1.5;
     public const double RoadClearance = 2.0;     // from the road's edge to the wall
     public const double RailClearance = 6.0;
-    public const double MaxGroundFall = 2.5;      // more and the plinth gets silly
+    public const double MaxGroundFall = 3.5;      // more and the plinth gets silly
     public const double Gap = 1.5;                // between two buildings
     public const double AlignReach = 45;          // turn square to a road this close
 
@@ -55,15 +60,22 @@ public static class SettlementPlanner
             if (b.Kind != "guided")
             {
                 if (street is { } s && s.Distance < AlignReach) angle = Square(angle, s.Angle);
-                // Off the road: push away from it until the whole footprint clears it.
+                // Off the road: push away from it until the whole footprint clears it, at most half its length (8 m
+                // for small ones). A few steps: each is sized from the worst point, which moves as the building does.
                 double need = RoadClearance - MinEdge(site.RoadEdge, x, z, angle, length, width);
                 if (need > 0)
                 {
-                    if (street is not { } st || need > 8) { road++; continue; }
+                    double limit = Math.Max(8, Math.Max(length, width) / 2), pushed = 0;
+                    if (street is not { } st) { road++; continue; }
                     double ax = x - st.Px, az = z - st.Pz, al = Math.Max(1e-6, Math.Sqrt(ax * ax + az * az));
-                    x += ax / al * (need + 0.5);
-                    z += az / al * (need + 0.5);
-                    if (MinEdge(site.RoadEdge, x, z, angle, length, width) < RoadClearance) { road++; continue; }
+                    for (int step = 0; step < 4 && need > 0 && pushed <= limit; step++)
+                    {
+                        x += ax / al * (need + 0.5);
+                        z += az / al * (need + 0.5);
+                        pushed += need + 0.5;
+                        need = RoadClearance - MinEdge(site.RoadEdge, x, z, angle, length, width);
+                    }
+                    if (need > 0 || pushed > limit) { road++; continue; }
                     moved++;
                 }
                 if (MinEdge(site.RailEdge, x, z, angle, length, width) < RailClearance) { road++; continue; }
@@ -121,7 +133,7 @@ public static class SettlementPlanner
         if (b.Kind == "hall")
             return ("farm", "cowshed", null, Math.Clamp(l * 1.4, 25, 70), Math.Clamp(w * 1.4, 12, 22));
         if (area < (b.Roof == "red" ? 30 : 40))
-            return ("farm", "barn", null, Math.Clamp(l, 4, 7), Math.Clamp(w, 3, 5));   // under 35 m²: BadBuilding's shed
+            return ("farm", "barn", null, Math.Clamp(l, 4, 7), Math.Clamp(w, 3, 5));   // a shed: under 35 m², not scaled
         // Only the main roads are traced, so a village's lanes are unknown: by the road, a grey roof is a house; away
         // from it, most still are in a village (70%), fewer in a farmstead (40%).
         bool house = b.Roof == "red"
@@ -130,9 +142,9 @@ public static class SettlementPlanner
         {
             // Wooden (Podlasie, BadBuilding D40/D44) in a third of the villages' houses and most farmsteads'.
             bool wooden = rng % 100 < (farmstead ? 60UL : 33UL);
-            return ("house", "house", wooden ? "podlasie" : null, Math.Clamp(l, 8, 14), Math.Clamp(w, 7, 11));
+            return ("house", "house", wooden ? "podlasie" : null, Math.Clamp(l, 8, 14) * Upscale, Math.Clamp(w, 7, 11) * Upscale);
         }
-        return ("farm", "barn", null, Math.Clamp(l, 12, 26), Math.Clamp(w, 7, 12));
+        return ("farm", "barn", null, Math.Clamp(l, 12, 26) * Upscale, Math.Clamp(w, 7, 12) * Upscale);
     }
 
     /// <summary>The direction among <paramref name="road"/> and its square closest to <paramref name="angle"/>.</summary>

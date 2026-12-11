@@ -244,7 +244,7 @@ Built fresh (D9), for the Valheim idea: simple models, light and air doing the w
   - The positions are as drawn, so the gardens grow to real size around the houses.
   - Within 45 m of a road a building turns square to it, and BadBuilding gets the street, so it turns the front door
     to it.
-  - Buildings are kept 2 m off roads (moved if they can be, up to 8 m) and 6 m off the rail.
+  - Buildings are kept 2 m off roads (moved if they can be, up to 8 m or half their length) and 6 m off the rail.
   - They are not built in or within 3 m of water, nor where the ground falls more than 2.5 m across the footprint.
   - They don't overlap: hand-placed buildings win, then ids decide.
   - Each building's seed is the FNV hash of its id.
@@ -304,6 +304,22 @@ Result: 1,471 buildings, namely 780 houses, 597 barns and sheds, 66 greenhouses,
 - The art draws houses 4–5× their real size and they are built real-sized, so plots look generous.
 - Large irregular roofs and some dark ones are still missed; add them to `guides.json` where they matter.
 - BadBuilding's greenhouse is opaque white film (good enough for tunnels); a glass type is still on the BadBuilding list.
+
+## D21 — Houses and barns built 1.5× real size (Tom, 11 Dec 2026)
+At real size (D19, D20) the villages read as empty: the art draws houses 4–5× too big and its plots are drawn to
+match. Tom chose to scale them up.
+- **Sizes.** `SettlementPlanner.Upscale` = 1.5 multiplies houses (now 12–21 × 10–16 m) and barns (18–39 × 10–18 m)
+  after their clamps.
+- **What is not scaled:**
+  - Types are still decided on the real size.
+  - Sheds stay real-size: scaled, they pass BadBuilding's 35 m² shed limit and turn into small barns.
+  - Halls, greenhouses and hand-placed landmarks keep their sizes.
+- **Bigger footprints need more room**:
+  - Ground may fall 3.5 m across a footprint (was 2.5). Otherwise slope drops doubled.
+  - Pushing a building off a road may go up to half its length (at least 8 m), in up to four steps.
+- **Result:** 1,454 buildings (772 houses, 588 barns and sheds). 2.0 M triangles. 115 fps in the central village.
+- **Not scaled for the characters.** Doors and storeys stay at human size (the D7 question): this only changes
+  footprints.
 
 ## D9 — The atmosphere is built fresh
 The earlier projects' lighting and atmosphere code was deliberately not studied (Tom wants to see a fresh take).

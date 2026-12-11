@@ -41,6 +41,39 @@ var buildings = BuildingBake.Run(recipe, site, outDir);
 var footprints = new Zone.Buildings.FootprintIndex(buildings, 60);
 Console.WriteLine($"buildings done in {clock.Elapsed.TotalSeconds:F1} s");
 
+// The ways squads walk between settlements (D31): water only where a road crosses it (bridges), roads easy, forest and
+// slopes harder, cliffs not at all.
+var routeNodes = recipe.Places.Where(p => p.Kind == "settlement")
+    .Select(p => new Zone.Factions.RouteNode(p.Id, p.Centre[0], p.Centre[1], p.Landmarks?.FirstOrDefault())).ToList();
+double TravelCost(double x, double z)
+{
+    // within 24 m: the routes' grid samples 32 m cells at their centres; this counts every cell a road passes through,
+    // so a bridge is an unbroken chain (Routes snaps the way back onto the road)
+    bool road = site.RoadEdge(x, z) < 24;
+    if (!road && site.WaterDepth(x, z) > 0.3) return double.PositiveInfinity;
+    double slope = site.Slope(x, z);
+    if (!road && slope > 0.8) return double.PositiveInfinity;
+    return (road ? 0.6 : 1 + 0.5 * site.ForestShare(x, z)) * (1 + 2 * slope);
+}
+(double X, double Z)? OnRoad(double x, double z)
+{
+    (double X, double Z)? best = null; double bestD = 30;
+    foreach (var rd in recipe.Roads)
+        for (int i = 1; i < rd.Points.Count; i++)
+        {
+            double ax = rd.Points[i - 1][0], az = rd.Points[i - 1][1], dx = rd.Points[i][0] - ax, dz = rd.Points[i][1] - az;
+            double t = Math.Clamp(((x - ax) * dx + (z - az) * dz) / Math.Max(1e-9, dx * dx + dz * dz), 0, 1);
+            double px = ax + t * dx, pz = az + t * dz, d = Math.Sqrt((x - px) * (x - px) + (z - pz) * (z - pz));
+            if (d < bestD) { bestD = d; best = (px, pz); }
+        }
+    return best;
+}
+var routes = Zone.Factions.Routes.Build(routeNodes, TravelCost, recipe.SizeM, snap: OnRoad);
+routes.Write(Path.Combine(outDir, "routes.json"));
+var pieces = Zone.Factions.Routes.Piece(routes.Nodes, routes.Edges).Distinct().Count();
+Console.WriteLine($"routes: {routes.Nodes.Count} places, {routes.Edges.Count} ways, {routes.Edges.Sum(e => e.LengthM) / 1000:F1} km, " +
+                  $"{(pieces == 1 ? "all connected" : $"{pieces} separate pieces")} in {clock.Elapsed.TotalSeconds:F1} s");
+
 // Plants (D17): every lattice cell of the basin, by habitat; in parallel by strips, then in a fixed order.
 var floraPath = Path.Combine(Path.GetDirectoryName(Path.GetFullPath(recipePath))!, "..", "..", "vegetation", "flora.json");
 if (File.Exists(floraPath))

@@ -554,6 +554,64 @@ Tom: the ground's specular was awful, and could the buildings be textured?
 - **Open (Tom's call):** which texture each surface uses (one line each in `building_layers.json`) and how strongly
   the texture's own colour shows (`surf_colour` 0.3, `surf_relief` 0.8).
 
+## D31 — M4: the Zone is alive (BadFactions, Scavengers vs the Cordon) (11 Dec 2026)
+Tom chose the two factions: **Scavengers** (free, living in the emptied villages, hunting artefacts) against **the
+Cordon** (the military holding the works and the bridge, shooting the unlicensed). They start at war.
+
+- **BadFactions** (git submodule `extern/BadFactions`, D6) runs the basin. Two additions went upstream, both off unless
+  used, so its golden runs are unchanged:
+  - **Patrols:** every `patrolEveryHours` a settlement may send a few fighters on a loop to a place within
+    `patrolRangeHours` and home. Caravans and raids are planned once a day and are rare; patrols are what makes the
+    factions visible on the land.
+  - **Held groups** (`Groups.Hold`): while the game draws a squad as people, the simulation leaves it where the game
+    puts it.
+- **The Zone pack** (`content/factions/zone.pack.json`):
+  - Resources: food, water, medicine, ammunition, artefacts; coupons are the currency.
+  - Traits: Cordon discipline, free scavengers, communal.
+  - Kinds: scavenger camp, Cordon base and checkpoint, each fed by its own work.
+  - Zone events: sitting out a surge, a new artefact, a supply lorry, a fouled well, a smuggler, deserters.
+- **Who lives where** (`content/factions/wierna.factions.json`; working, easy to change):
+  - The Cordon's base is the Works and the hill compound; its checkpoints are the Southwestern bridge and the compound
+    road.
+  - Scavenger camps are Wierna (the central village), the Glasshouses and three smaller villages.
+  - The other 23 settlements are empty places the squads pass through. Unnamed places take names from the pack.
+  - The setup also says which character models each faction is drawn with. Placeholders for now: survivors for the
+    Scavengers, stalkers for the Cordon.
+- **Ways** (`Core/Factions/Routes.cs`, baked into `routes.json`):
+  - BadFactions knows only places and hours; the game finds the ways. A* on a 32 m grid: water is closed except where a
+    road crosses it (the bridges), roads are easy, forest and slopes harder, cliffs closed.
+  - Each place links to its four nearest; then the pieces are joined until everything is reachable.
+  - Road cells count wide (24 m) so a bridge is an unbroken chain, and the way is then snapped back onto the road so
+    squads cross on the deck, not beside it.
+  - 31 places, 78 ways, all connected. Edge hours are walking time at 4.5 km/h, slower in forest and on slopes.
+- **Far and near** (`Game/src/World/FactionWorld.cs`):
+  - The simulation advances hour by hour on the game's clock. Far away a squad is a point on its way (`Squads.Where`),
+    carried on by the fraction of the hour.
+  - Within 380 m it becomes its people (one to six chibis in a loose column, Walk/Idle clips, feet matched to 1.5 m/s)
+    and the simulation holds it; past 560 m it is handed back (DeadRecon's hysteresis). At the end of its path it is
+    released, so the simulation brings it home.
+  - A label over the leader names the faction and what the squad is doing (a dev aid, like the place labels).
+- **The clock was 60× too fast:** `AtmosphereController` advanced 30 game *minutes* per real *second*, so a day lasted
+  48 seconds, though its own comment said 48 minutes. Now it is 30 game minutes per real minute, as documented. So
+  far-off squads move 30× faster than walking (like the sun); squads near you walk at walking pace.
+- Tests:
+  - Core: a way crosses a river on its bridge, unreachable places stay apart, the basin starts with both factions
+    patrolling and at war, the same world every time, positions along a way.
+  - Smoke: two factions, the camps, squads out, every place reachable.
+  - `--squadtest`: stand beside a squad; it comes into view as people, walks ≥ 8 m in 10 s on the ground, held by the
+    simulation. With `--shot=` it photographs the column.
+- Cost: the simulation is ~0.1 s to start (three warm-up days) and negligible per frame. The four character models
+  load on workers at start, ~230 MB of video memory, the main cost: smaller character textures (BadCharacters) would
+  cut it.
+- **Not yet:**
+  - Squads don't fight each other or the player, and they carry no guns (BadGun in their hands is next).
+  - Raids that reach a place near you are left to the dice after 3 h: the game doesn't play them out yet.
+  - Camps aren't populated with residents (BadFactions' `LocalArea`).
+  - Cross-country ways ignore trees and buildings near the player.
+  - The Cordon's activity should lower the decay of the places it holds (D29).
+- **Open (Tom's call):** faction names and colours, which villages each holds, the models each is drawn with, and how
+  often they patrol (`rules` in the setup).
+
 ## D9 — The atmosphere is built fresh
 The earlier projects' lighting and atmosphere code was deliberately not studied (Tom wants to see a fresh take).
 Their streaming, vegetation and simulation lessons are used freely.

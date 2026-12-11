@@ -17,6 +17,7 @@ Where borrowed code and assets come from. One row per thing taken; add the row i
 | Procedural water textures (`Game/src/World/WaterTextures.cs`) | Tom's River (`Game/World/ProceduralTextures.cs`), via Riverborn | `719efe6` | namespace only | Bad Ideas Works |
 | Two-bone arm IK (`Game/src/Player/ArmsIK.cs`) | Riverborn (`Game/Canoe/PaddlerIK.cs`) | `effec85` | the paddle's chest twist left out; each hand optional (D27) | Bad Ideas Works |
 | BadGun generator (`extern/BadGun`, git submodule) and the guns it makes (`Game/assets/guns`, by `tools/guns/make_guns.cmd`) | [badsadcode/BadGun](https://github.com/badsadcode/BadGun) | `f36a707` | none (used as is; generated assets committed) | MIT |
+| BadFactions engine (`extern/BadFactions`, git submodule; Core uses `BadFactions.Core`) | [badsadcode/BadFactions](https://github.com/badsadcode/BadFactions) | `25deffa` (patrols and held groups, added for Zone) | none (used as is; improvements go upstream, D6) | Bad Ideas Works |
 
 ## Planned (not yet brought in)
 

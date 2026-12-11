@@ -15,7 +15,8 @@ namespace Zone.Game.Atmosphere;
 /// </summary>
 public partial class AtmosphereController : Node3D
 {
-    /// <summary>Game minutes per real second (48 real minutes per day).</summary>
+    /// <summary>Game minutes per real minute: 30, so a day lasts 48 real minutes (D31 fixed the formula, which ran it per
+    /// real second: a 48-second day).</summary>
     [Export] public double TimeScale = 30;
     public double Hour { get; set; } = 10.5;
     public bool Paused { get; set; }
@@ -127,7 +128,7 @@ public partial class AtmosphereController : Node3D
 
     public override void _Process(double delta)
     {
-        if (!Paused) Hour = (Hour + delta * TimeScale / 60) % 24;
+        if (!Paused) Hour = (Hour + delta * TimeScale / 3600) % 24;
         Apply(delta);
     }
 

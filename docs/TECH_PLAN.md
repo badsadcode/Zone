@@ -145,7 +145,7 @@ docs/      this plan, DECISIONS, PROVENANCE
 | **M1** | The basin exists | Tracing pipeline → recipe; terrain baked and streamed; BadWORLD round-trip works; walkable. |
 | **M2** | It looks like the Zone | Vegetation, water, BadBuilding settlements, first atmosphere pass (fog, day/night, weather). |
 | **M3** | You are in it | First-person chibi player, BadGun weapon, interiors in a few buildings, decay. |
-| **M4** | It is alive | BadFactions with a Zone pack, two factions, squads moving across the map, materialising near the player. |
+| **M4** | It is alive | BadFactions with a Zone pack, two factions, squads moving across the map, materialising near the player. **First pass done (D31).** |
 | **M5** | It is anomalous | Three anomaly types, artefacts, the surge with lightning. **Vertical slice.** |
 
 ## 9. Risks

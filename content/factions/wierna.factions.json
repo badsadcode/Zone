@@ -1,0 +1,39 @@
+{
+  "comment": "Who lives where in the Wierna Basin (D31), built into a BadFactions scenario by Core/Factions/ZoneFactions.cs. Places are the recipe's settlement ids; every settlement is a place squads travel through, the ones listed under 'holds' are lived in. 'models' are the characters (content/characters) a faction's people are drawn with. 'names' name the places that have no landmark; the rest take names from the pack's placeNames.",
+  "pack": "zone.pack.json",
+  "seed": "wierna",
+  "start_hour": 10,
+  "warmup_days": 3,
+  "factions": [
+    {
+      "id": "scav", "name": "Scavengers", "color": "#c8a24a", "traits": ["free", "communal"],
+      "behaviour": { "aggression": 0.1, "trade": 0.4, "expansion": 0 },
+      "models": ["survivor1_rigged.glb", "Survivor2_rigged.glb"],
+      "holds": [
+        { "place": "settlement@200,-600", "kind": "camp", "population": 45 },
+        { "place": "settlement@-2700,-150", "kind": "camp", "population": 30 },
+        { "place": "settlement@-1100,300", "kind": "camp", "population": 20 },
+        { "place": "settlement@1500,900", "kind": "camp", "population": 25 },
+        { "place": "settlement@-950,3500", "kind": "camp", "population": 20 }
+      ]
+    },
+    {
+      "id": "cordon", "name": "The Cordon", "color": "#5c7a4e", "traits": ["cordon"],
+      "behaviour": { "aggression": 0.3, "trade": 0, "expansion": 0 },
+      "models": ["stalker1_rigged.glb", "stalker2_rigged.glb"],
+      "holds": [
+        { "place": "settlement@1700,-2600", "kind": "base", "population": 60 },
+        { "place": "settlement@-1550,2550", "kind": "checkpoint", "population": 20 },
+        { "place": "settlement@2450,-3050", "kind": "checkpoint", "population": 15 }
+      ]
+    }
+  ],
+  "relations": [{ "a": "scav", "b": "cordon", "value": -50 }],
+  "names": {
+    "settlement@1700,-2600": "The Works",
+    "settlement@200,-600": "Wierna",
+    "settlement@-2700,-150": "The Glasshouses",
+    "settlement@-1550,2550": "Bridge checkpoint"
+  },
+  "rules": { "patrolEveryHours": 2, "patrolRangeHours": 3, "patrolChance": 0.6 }
+}

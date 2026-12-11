@@ -10,5 +10,6 @@
   <ItemGroup>
     <!-- BadBuilding (engine-free too), a pinned submodule (D19): the game rebuilds houses to walk into (D28). -->
     <ProjectReference Include="..\extern\BadBuilding\src\BadBuilding.Core\BadBuilding.Core.csproj" />
+    <ProjectReference Include="..\extern\BadFactions\engine\BadFactions.Core\BadFactions.Core.csproj" />
   </ItemGroup>
 </Project>

@@ -36,6 +36,8 @@ click to take it back), **F8** fly camera (hold right mouse to look, WASD/QE, Sh
 start at a moment; `-- --perf` measures frame time. You start south of the
 southwestern bridge; `-- --start=x,z,heading` starts elsewhere. `-- --water=<id>` tries a water look from `content/water/water.json`;
 `-- --noflora` shows the bare ground.
+The factions (D31) live on their own: squads within ~400 m of you walk as people; `-- --squadtest` checks one
+(`--shot=<png>` photographs it).
 
 Layout: `Core/` pure C# (world frame, recipe, rules), `Game/` the Godot project, `Tests/` headless tests,
 `tools/` scripts, `design/` design masters, `docs/` plan and decisions.

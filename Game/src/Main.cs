@@ -38,6 +38,12 @@ public partial class Main : Node3D
 	private HouseInteriors? _houses;
 	private bool _houseTest;
 	private float _houseTime;
+	private FactionWorld? _factions;
+	private bool _squadTest;
+	private float _squadTime;
+	private Vector3? _squadSpot;
+	private string? _squadId;
+	private Camera3D? _squadCam;
 	private (string Id, Vector3 Door, Vector3 Out)? _houseDoor;
 	private Zone.Game.Atmosphere.AtmosphereController? _atmosphere;
 	private FlyCamera? _fly;
@@ -136,6 +142,12 @@ public partial class Main : Node3D
 		_houses = new HouseInteriors { Name = "Houses" };
 		AddChild(_houses);
 		_houses.Load(baked, _buildings);
+		// The living world (D31): BadFactions' squads on the basin's ways, people near the player.
+		_factions = new FactionWorld { Name = "Factions" };
+		AddChild(_factions);
+		var content = System.IO.Path.GetFullPath(System.IO.Path.Combine(ProjectSettings.GlobalizePath("res://"), "..", "content"));
+		if (_terrain is not null) _factions.Load(baked, content, _terrain.HeightAt, people: !_smoke);
+		_squadTest = args.Contains("--squadtest");
 
 		// Plants (D17), drawn around the camera.
 		// --noflora: the bare ground, for looking at terrain and water.
@@ -166,6 +178,7 @@ public partial class Main : Node3D
 				Arg("time") is { } t ? double.Parse(t, System.Globalization.CultureInfo.InvariantCulture) : null,
 				System.IO.File.Exists(surgePath) ? Zone.Sky.SurgeSettings.Load(surgePath) : null,
 				_terrain is null ? null : _terrain.HeightAt);
+			if (_factions is not null) _factions.Clock = _atmosphere;   // after --time set the hour
 			// --surge=warning|peak|<seconds in>: start a surge part-way through (for looking at it).
 			if (Arg("surge") is { } sg)
 			{
@@ -298,6 +311,7 @@ public partial class Main : Node3D
 		if (_treeTest >= 0 && _player is not null) { TreeTest(delta); return; }
 		if (_gunTest && _player is not null && _weapon is not null) { GunTest(delta); return; }
 		if (_houseTest && _player is not null && _houses is not null) { HouseTest(delta); return; }
+		if (_squadTest && _factions is not null) { SquadTest(delta); return; }
 		if (!_walkTest || _player is null) return;
 		// --walktest: walk the autopilot over the bridge and check nothing went wrong on the way.
 		_walkTime += delta;
@@ -320,6 +334,68 @@ public partial class Main : Node3D
 		if (!crossed) failures.Add("did not cross the bridge");
 		GD.Print($"ZONE_WALK moved={moved:F0}m lowest={_walkLowest:F2}m crossed={crossed} at=({p.X:0},{p.Y:0.0},{p.Z:0}) " +
 				 $"colliders={_terrain.ColliderTiles} detail={_terrain.DetailTiles} result={(failures.Count == 0 ? "ok" : "FAIL " + string.Join("; ", failures))}");
+		GetTree().Quit(failures.Count == 0 ? 0 : 1);
+	}
+
+	/// <summary>
+	/// --squadtest (D31): stand beside a squad out on its way and watch: it must come into view as people, walk the way
+	/// on the ground, and the simulation must hold it while it does.
+	/// </summary>
+	private void SquadTest(double delta)
+	{
+		var f = _factions!;
+		if (f.Sim is null || f.Routes is null) { GD.PrintErr("ZONE_SQUAD result=FAIL no living world (run tools/WorldBaker)"); GetTree().Quit(1); return; }
+		if (_squadSpot is null)
+		{
+			// a squad mid-way along a leg, with time left on it
+			var g = f.Sim.State.Groups.Where(x => x.L < x.Path.Count - 2).OrderBy(x => x.Id).FirstOrDefault();
+			if (g is null) { f.Sim.Advance(1); return; }
+			var s = Zone.Factions.Squads.Where(f.Sim, f.Routes, g, f.HourFraction)!.Value;
+			_squadSpot = new Vector3((float)s.X + 40, 0, (float)s.Z);
+			_squadId = g.Id;
+			GD.Print($"[squadtest] watching {g.Kind} {g.Id} of {g.Faction} near ({s.X:0}, {s.Z:0}) at hour {f.Sim.State.Hour}, leg {g.L}/{g.Path.Count - 1} {g.Progress:F2}");
+			return;
+		}
+		_squadTime += (float)delta;
+		if (_squadTime < 10) return;
+		// with --shot: a camera beside the column, looking at it, and the report waits for the picture
+		if (_shotPath is not null && _factions!.Views.FirstOrDefault() is { } shown)
+		{
+			if (_squadCam is null)
+			{
+				var lead = shown.Members[0].Body.GlobalPosition;
+				var back = shown.Members[^1].Body.GlobalPosition;
+				var along = (lead - back).Normalized();
+				if (along.LengthSquared() < 0.5f) along = Vector3.Forward;
+				var side = along.Cross(Vector3.Up).Normalized();
+				var mid = (lead + back) / 2;
+				_squadCam = new Camera3D { Near = 0.05f, Fov = 60 };
+				AddChild(_squadCam);
+				_squadCam.GlobalPosition = mid + along * 6 + side * 5 + Vector3.Up * 1.6f;
+				_squadCam.LookAt(mid + Vector3.Up * 1.0f);
+				_squadCam.MakeCurrent();
+				_shotFrame = _frames + 20;
+			}
+			if (_frames <= _shotFrame) return;
+		}
+		var failures = new List<string>();
+		if (f.Sim.State.Groups.Find(x => x.Id == _squadId) is { } w)
+			GD.Print($"[squadtest] {w.Id} now at hour {f.Sim.State.Hour}, leg {w.L}/{w.Path.Count - 1} {w.Progress:F2} held={w.Held}");
+		else GD.Print($"[squadtest] {_squadId} is gone at hour {f.Sim.State.Hour}");
+		var view = f.Views.FirstOrDefault();
+		string seen = "none";
+		if (view is null) failures.Add("no squad came into view");
+		else
+		{
+			var lead = view.Members[0].Body.GlobalPosition;
+			float off = lead.Y - _terrain!.HeightAt(lead.X, lead.Z);
+			seen = $"{view.Faction}x{view.Members.Count} walked={view.Walked:F1}m ground={off:+0.00;-0.00}m held={view.Group?.Held == true}";
+			if (view.Walked < 8) failures.Add($"walked only {view.Walked:F1} m in 10 s");
+			if (System.Math.Abs(off) > 0.05f) failures.Add($"leader {off:F2} m off the ground");
+			if (view.Group is { } g && g.Held != true && view.Walked < 14) failures.Add("the simulation isn't holding the squad");
+			if (view.Members.Any(m => m.Anim is null)) failures.Add("people without animation");
+		}
+		GD.Print($"ZONE_SQUAD live={f.Live} people={f.People} {f.Status()} squad={seen} result={(failures.Count == 0 ? "ok" : "FAIL " + string.Join("; ", failures))}");
 		GetTree().Quit(failures.Count == 0 ? 0 : 1);
 	}
 
@@ -444,6 +520,7 @@ public partial class Main : Node3D
 			_flora?.Focus(view);
 			if (_player is not null) _flora?.FocusBody(_player.GlobalPosition);   // solid trunks (D25)
 			if (_player is not null) _houses?.Focus(_player.GlobalPosition);
+			_factions?.Focus(_squadSpot ?? _player?.GlobalPosition ?? view);
 		}
 		if (_smoke && _frames == 3)
 			RunSmoke();
@@ -593,9 +670,21 @@ public partial class Main : Node3D
 		}
 		else failures.Add("no brooks baked (D23)");
 
+		// The living world (D31): both factions in their places, ways joining every place, squads out.
+		string life = "none";
+		if (_factions?.Sim is not { } sim || _factions.Routes is not { } routes) failures.Add("no living world (D31: run tools/WorldBaker)");
+		else
+		{
+			int pieces = Zone.Factions.Routes.Piece(routes.Nodes, routes.Edges).Distinct().Count();
+			life = $"{sim.State.Factions.Count(x => x.IsAlive)}factions,{sim.State.Settlements.Count}camps,{sim.State.Groups.Count}squads,{routes.Edges.Count}ways";
+			if (sim.State.Factions.Count(x => x.IsAlive) != 2) failures.Add($"factions: {life}");
+			if (pieces != 1) failures.Add($"the ways leave {pieces} separate pieces");
+			if (sim.State.Groups.Count == 0) failures.Add("no squads out after the warm-up");
+		}
+
 		var version = Engine.GetVersionInfo();
 		var line = $"ZONE_SMOKE godot={version["string"]} dotnet={System.Environment.Version} " +
-				   $"landmarks={_layout?.Landmarks.Count ?? 0} streaming=on terrain={terrain} buildings={_buildings?.Buildings ?? 0} decay={_buildings?.MeanDecay ?? 0:F2} roof={roof} brook={brook}";
+				   $"landmarks={_layout?.Landmarks.Count ?? 0} streaming=on terrain={terrain} buildings={_buildings?.Buildings ?? 0} decay={_buildings?.MeanDecay ?? 0:F2} roof={roof} brook={brook} life={life}";
 		if (failures.Count == 0)
 		{
 			GD.Print(line + " result=ok");

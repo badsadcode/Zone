@@ -1,0 +1,13 @@
+// The surge (D16): how long each phase lasts, how much lightning, and the colours the sky turns.
+// Tune freely; the game reads this at start. F6 in game starts a surge; --surge=peak jumps to the peak.
+{
+  "warning_seconds": 60,
+  "peak_seconds": 40,
+  "fade_seconds": 30,
+  "warning_lightning": 3,
+  "peak_lightning": 25,
+  "sky_colour": "#5a2630",
+  "horizon_colour": "#c0602a",
+  "vein_colour": "#ffb070",
+  "pulse": 0.35
+}

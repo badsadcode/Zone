@@ -170,6 +170,24 @@ Built fresh (D9), for the Valheim idea: simple models, light and air doing the w
 - **Open, Tom's eye needed**: golden hour is very orange; mist reads pink from above; grass stays summer-green.
   Lightning for storms (and the surge) is the next atmosphere piece.
 
+## D16 — Lightning, synthesized thunder, and the surge (11 Dec 2026)
+- **Lightning** (`Core/Sky/Lightning`, tested): strikes as a Poisson process at the weather's rate (storm: 4 a
+  minute; `lightning` in weather.json), landing uniformly over a 250–3500 m ring around the camera; bolts by
+  midpoint displacement from a cloud base 1400 m up, with downward branches that die out in the air. Seeded.
+- **In game** (`LightningController`): the bolt as camera-facing glowing ribbons, flickering in 2–4 pulses; an
+  omni light at the strike lights the ground; the sky's flash lights the clouds *around the strike* (a global
+  flash turned night into day) and the fog glows blue-white.
+- **Thunder** (`Thunder`): no sound assets yet, so it is synthesized: brown noise low-passed into a rolling rumble,
+  a sharp crack for strikes within ~1.2 km, arriving distance / 343 s after the flash, longer and duller the further
+  away. Not yet judged by ear.
+- **The surge** (`Core/Sky/Surge`, tested; `SurgeController`): warning 60 s → peak 40 s → fade 30 s from
+  `content/atmosphere/surge.json`. It pulls sky, fog and light toward its colours, dims the sun, thickens clouds,
+  raises lightning to 25 a minute, crawls fine glowing veins through the clouds (thin noise zero-crossings: the first
+  try drew thick cartoon rivers), and ends its peak with one great strike close by. It emits `PhaseChanged` so factions
+  and anomalies can react. **The colours are a first take, Tom's call.**
+- Keys: `F6` starts a surge. Shots: `--surge=warning|peak|<seconds>`, `--strike=dx,dz`. `--perf` now measures by time
+  (3 s settle, 8 s measure; at 400 fps the old 600 frames were 1.5 s): ~390 fps in a surge peak, worst frame 13 ms.
+
 ## D9 — The atmosphere is built fresh
 The earlier projects' lighting and atmosphere code was deliberately not studied (Tom wants to see a fresh take).
 Their streaming, vegetation and simulation lessons are used freely.

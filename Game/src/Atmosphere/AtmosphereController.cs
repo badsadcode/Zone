@@ -32,9 +32,19 @@ public partial class AtmosphereController : Node3D
     private ShaderMaterial _sky = null!;
     private FogMaterial _mistMaterial = null!;
     private Vector2 _cloudOffset;
+    public LightningController Lightning { get; private set; } = null!;
+    public SurgeController Surge { get; private set; } = null!;
 
-    public void Setup(IReadOnlyList<Weather> presets, string? weatherId, double? hour)
+    public void Setup(IReadOnlyList<Weather> presets, string? weatherId, double? hour, SurgeSettings? surge = null,
+                      Func<double, double, float>? ground = null)
     {
+        Lightning = new LightningController { Name = "Lightning", Ground = ground };
+        AddChild(Lightning);
+        Surge = new SurgeController { Name = "Surge" };
+        Surge.Setup(surge ?? new SurgeSettings());
+        // The surge ends its peak with one great strike close by.
+        Surge.Finale = () => { if (GetViewport().GetCamera3D() is { } c) Lightning.Strike(c.GlobalPosition, (180, -140), 1.6f); };
+        AddChild(Surge);
         _presets = presets;
         _target = presets.FirstOrDefault(w => w.Id == weatherId) ?? presets[0];
         (_cover, _darkness, _sun, _haze, _fog, _mist, _vol) =
@@ -132,6 +142,11 @@ public partial class AtmosphereController : Node3D
         _vol += (_target.Volumetric - _vol) * k;
         _cloudOffset += new Vector2(0.004f, 0.0015f) * (float)(_target.Wind * delta);
 
+        // The surge (D16) pulls the sky, fog and light toward its colours and drives the lightning.
+        float surge = (float)Surge.Amount;
+        Lightning.Rate = _target.Lightning + Surge.LightningPerMinute;
+        float flash = Lightning.Flash;
+
         var s = SunModel.SunDirection(Hour);
         var m = SunModel.MoonDirection(Hour);
         var sunDir = new Vector3(s.X, s.Y, s.Z);
@@ -145,7 +160,7 @@ public partial class AtmosphereController : Node3D
         var white = new Color(1.0f, 0.95f, 0.88f);
         var sunColour = warm.Lerp(white, Smooth(0.02f, 0.45f, elev));
         _sunLight.LightColor = sunColour;
-        _sunLight.LightEnergy = (float)(2.6 * Smooth(-0.04f, 0.18f, elev) * _sun);
+        _sunLight.LightEnergy = (float)(2.6 * Smooth(-0.04f, 0.18f, elev) * _sun) * (1 - 0.75f * surge);
         _sunLight.Visible = elev > -0.06f;
         Aim(_sunLight, sunDir);
         _moonLight.LightEnergy = (float)(0.22 * (1 - day) * (1 - _cover * 0.7) * Smooth(0f, 0.15f, moonDir.Y));
@@ -157,25 +172,35 @@ public partial class AtmosphereController : Node3D
         _sky.SetShaderParameter("moon_dir", moonDir);
         _sky.SetShaderParameter("sun_colour", sunColour);
         _sky.SetShaderParameter("haze", (float)_haze);
-        _sky.SetShaderParameter("cloud_cover", (float)_cover);
-        _sky.SetShaderParameter("cloud_darkness", (float)_darkness);
+        _sky.SetShaderParameter("cloud_cover", Math.Max((float)_cover, 0.85f * surge));
+        _sky.SetShaderParameter("cloud_darkness", Math.Max((float)_darkness, 0.6f * surge));
+        _sky.SetShaderParameter("flash", flash);
+        _sky.SetShaderParameter("flash_dir", Lightning.FlashDirection);
+        _sky.SetShaderParameter("surge", surge);
+        _sky.SetShaderParameter("surge_vein", Surge.Vein);
         _sky.SetShaderParameter("cloud_offset", _cloudOffset);
         // Overcast skies are greyer and darker; the shader's colours are its clear-day defaults.
         var zenith = new Color(0.26f, 0.42f, 0.66f).Lerp(new Color(0.42f, 0.45f, 0.5f), (float)_cover);
         var horizon = new Color(0.70f, 0.76f, 0.80f).Lerp(new Color(0.62f, 0.64f, 0.66f), (float)_cover);
         float dim = (float)(1 - 0.55 * _darkness);
+        zenith = zenith.Lerp(Surge.Sky, surge * 0.85f);
+        horizon = horizon.Lerp(Surge.Horizon, surge * 0.85f);
         _sky.SetShaderParameter("zenith_day", zenith * dim);
         _sky.SetShaderParameter("horizon_day", horizon * dim);
+        // At night the surge still glows: its colours show through the night sky.
+        _sky.SetShaderParameter("zenith_night", new Color(0.012f, 0.018f, 0.04f).Lerp(Surge.Sky * 0.35f, surge));
+        _sky.SetShaderParameter("horizon_night", new Color(0.04f, 0.05f, 0.08f).Lerp(Surge.Horizon * 0.35f, surge));
 
         // Fog: distance haze coloured by the sky, a little thicker at dawn and dusk; valley mist and shafts.
         var env = _env.Environment;
-        var fogColour = horizon.Lerp(new Color(1.0f, 0.7f, 0.5f), low * 0.2f) * Mathf.Lerp(0.05f, 1f, day) * dim;
+        var fogColour = horizon.Lerp(new Color(1.0f, 0.7f, 0.5f), low * 0.2f) * Mathf.Lerp(0.05f + 0.3f * surge, 1f, day) * dim;
         env.FogLightColor = fogColour;
         env.FogDensity = (float)(_fog * (1 + 0.3 * low));
         env.FogAerialPerspective = (float)(0.15 + 0.3 * _haze);
         env.FogHeightDensity = (float)(_mist * 0.25);   // strong: small values already fill the valley
-        env.VolumetricFogDensity = (float)(_vol * (1 + 0.8 * low));
-        env.VolumetricFogEmission = fogColour * 0.02f;
+        // A flash lights the fog itself, blue-white.
+        env.VolumetricFogEmission = fogColour * 0.02f + new Color(0.7f, 0.78f, 1.0f) * flash * 0.15f;
+        env.VolumetricFogDensity = (float)(_vol * (1 + 0.8 * low) + 0.004 * surge);
         _mistMaterial.Density = (float)(_mist * (0.5 + 0.5 * low + 0.5 * (1 - day)));   // mist thickest at dawn, dusk and night
         // Storm clouds darken everything: ambient light, fog and exposure, not only the sky.
         env.AmbientLightEnergy = (float)(1 - 0.5 * _darkness);

@@ -16,6 +16,10 @@ uniform float cloud_darkness = 0.15;
 uniform float cloud_scale = 0.9;
 uniform vec2 cloud_offset = vec2(0.0);   // drift, advanced by the controller (wind)
 uniform float exposure = 1.0;
+uniform float flash = 0.0;                          // lightning: clouds lit from within (D16)
+uniform vec3 flash_dir = vec3(0.0, 0.3, -1.0);      // toward the strike: the flash lights the clouds around it
+uniform float surge = 0.0;                          // the surge's strength 0..1 (D16)
+uniform vec3 surge_vein : source_color = vec3(1.0, 0.69, 0.44);
 
 // Sin-free hashes (Dave Hoskins): sin() loses precision on GPUs at large inputs, which drew wedges into the clouds.
 float hash(vec2 p) {
@@ -92,6 +96,23 @@ void sky() {
 		vec3 dark = mix(col * 0.55, vec3(0.08, 0.085, 0.1), cloud_darkness);
 		cloud = mix(dark, bright, lit * (1.0 - cloud_darkness * 0.8));
 		cloud = mix(cloud, col, haze * 0.25);   // distant clouds melt into the haze
+	}
+
+	// Lightning lights the clouds from inside, blue-white, and brightens the whole sky a little.
+	float around = pow(max(dot(d, normalize(flash_dir)), 0.0), 6.0) * 1.6 + 0.12;   // brightest near the strike
+	cloud += vec3(0.75, 0.82, 1.0) * flash * around;
+	col += vec3(0.5, 0.55, 0.7) * flash * around * 0.2;
+
+	// The surge: glowing veins crawling through the clouds, pulsing with its strength.
+	if (surge > 0.0 && d.y > 0.0) {
+		// Two layers of fine, thin veins (the zero-crossings of noise), crawling at different speeds.
+		vec2 q = d.xz / (d.y + 0.18) * 2.2 + cloud_offset * 0.5;
+		float v1 = abs(fbm(q * 2.3 + vec2(TIME * 0.03, 0.0)) - 0.5);
+		float v2 = abs(fbm(q * 4.1 - vec2(0.0, TIME * 0.05) + 9.7) - 0.5);
+		float vein = (smoothstep(0.012, 0.0, v1) + 0.6 * smoothstep(0.008, 0.0, v2)) * smoothstep(0.0, 0.25, d.y);
+		float throb = 0.75 + 0.25 * sin(TIME * 2.7 + q.x * 3.0);
+		cloud += surge_vein * vein * surge * throb * 1.3;
+		col += surge_vein * vein * surge * throb * 0.3;
 	}
 
 	vec3 sky = col + (sun + moon) * (1.0 - cover) + stars * (1.0 - cover);

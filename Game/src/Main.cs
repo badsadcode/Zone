@@ -28,7 +28,9 @@ public partial class Main : Node3D
 	private bool _smoke;
 	private bool _badworldTest;
 	private bool _perf;
-	private double _perfFrame;
+	private double[]? _strikeAt;
+	private double _perfFrame, _perfClock, _perfWorst;
+	private int _perfFrames;
 	private PlayerController? _player;
 	private Zone.Game.Atmosphere.AtmosphereController? _atmosphere;
 	private FlyCamera? _fly;
@@ -118,8 +120,24 @@ public partial class Main : Node3D
 			_atmosphere = new Zone.Game.Atmosphere.AtmosphereController { Name = "Atmosphere", Paused = _shotPath is not null };
 			AddChild(_atmosphere);
 			string? Arg(string name) => args.FirstOrDefault(a => a.StartsWith($"--{name}="))?[(name.Length + 3)..];
+			var surgePath = System.IO.Path.Combine(System.IO.Path.GetDirectoryName(weatherPath)!, "surge.json");
 			_atmosphere.Setup(Zone.Sky.Weather.LoadAll(weatherPath), Arg("weather"),
-				Arg("time") is { } t ? double.Parse(t, System.Globalization.CultureInfo.InvariantCulture) : null);
+				Arg("time") is { } t ? double.Parse(t, System.Globalization.CultureInfo.InvariantCulture) : null,
+				System.IO.File.Exists(surgePath) ? Zone.Sky.SurgeSettings.Load(surgePath) : null,
+				_terrain is null ? null : _terrain.HeightAt);
+			// --surge=warning|peak|<seconds in>: start a surge part-way through (for looking at it).
+			if (Arg("surge") is { } sg)
+			{
+				var st = _atmosphere.Surge.Settings;
+				_atmosphere.Surge.Begin(sg switch
+				{
+					"warning" => st.WarningSeconds * 0.8,
+					"peak" => st.WarningSeconds + st.PeakSeconds * 0.4,
+					_ => double.Parse(sg, System.Globalization.CultureInfo.InvariantCulture),
+				});
+			}
+			// --strike=dx,dz: a bolt at that offset from the camera just before the screenshot.
+			_strikeAt = Arg("strike")?.Split(',').Select(v => double.Parse(v, System.Globalization.CultureInfo.InvariantCulture)).ToArray();
 			_fly = StartCamera(args);
 			AddChild(_fly);
 			if (_player is not null) _player.Eye.MakeCurrent();
@@ -249,18 +267,28 @@ public partial class Main : Node3D
 			}
 			GetTree().Quit(conflicts);
 		}
-		// --perf: let everything settle for 300 frames, then average the next 300 and quit.
+		// --perf: let everything settle for 3 s, then measure 8 s (by time, not frames: at 400 fps 300 frames are
+		// under a second, too short for anything that happens now and then, like lightning) and quit.
 		if (_perf)
 		{
-			if (_frames > 300) _perfFrame += delta;
-			if (_frames == 600)
+			_perfClock += delta;
+			if (_perfClock > 3)
 			{
-				GD.Print($"ZONE_PERF avg_frame_ms={_perfFrame / 300 * 1000:0.0} fps={300 / _perfFrame:0} " +
+				_perfFrame += delta;
+				_perfFrames++;
+				_perfWorst = System.Math.Max(_perfWorst, delta);
+			}
+			if (_perfClock > 11)
+			{
+				GD.Print($"ZONE_PERF avg_frame_ms={_perfFrame / _perfFrames * 1000:0.0} fps={_perfFrames / _perfFrame:0} " +
+						 $"worst_frame_ms={_perfWorst * 1000:0.0} " +
 						 $"draws={Performance.GetMonitor(Performance.Monitor.RenderTotalDrawCallsInFrame):0} " +
 						 $"vram_mb={Performance.GetMonitor(Performance.Monitor.RenderVideoMemUsed) / 1048576:0}");
 				GetTree().Quit();
 			}
 		}
+		if (_strikeAt is { Length: 2 } so && _frames == 86 && GetViewport().GetCamera3D() is { } sc)
+			_atmosphere?.Lightning.Strike(sc.GlobalPosition, (so[0], so[1]));
 		// (90 frames: SDFGI and the volumetric fog need a moment to settle.)
 		if (_shotPath is not null && _frames == 90)
 			TakeShot(_shotPath);

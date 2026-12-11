@@ -18,6 +18,7 @@ public sealed record Weather
     public double ValleyMist { get; init; } = 0.0;       // ground mist pooling in the valley (volume density)
     public double Volumetric { get; init; } = 0.006;     // volumetric fog around the camera (sun shafts)
     public double Wind { get; init; } = 1.0;             // cloud drift speed
+    public double Lightning { get; init; } = 0;          // strikes per minute (D16)
 
     public static IReadOnlyList<Weather> LoadAll(string path) =>
         JsonSerializer.Deserialize<List<Weather>>(File.ReadAllText(path), new JsonSerializerOptions

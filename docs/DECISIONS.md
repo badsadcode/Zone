@@ -390,6 +390,20 @@ match. Tom chose to scale them up.
   murk. **Tom's call.**
 - Also new: `-- --noflora` shows the bare ground for looking at terrain and water.
 
+## D24 — Ground textures at character scale, with variety (Tom, 11 Dec 2026)
+Tom: "Textures are still way too big", and asked for hue variety.
+- **Scale.** The characters are 1 m tall with eyes at 0.86 m (D7), so materials sized for people read twice as big.
+  Every layer's repeat is roughly halved (`tools/groundgen/layers.json`): grass 2 → 1 m, forest floor and marsh
+  4 → 1.6, soil 5 → 2, gravel, riverbed and ballast 3 → 1.2, asphalt and dirt track 4 → 2. Slope rock 6 → 3 m.
+- **No visible repeat.** Small tiles show their grid, so each layer is sampled twice. The second sample is turned
+  37°, shifted and 0.87× the size, and slow noise (about 3 tiles across) fades between the two. The normals are
+  turned back into the ground's axes.
+- **Variety.** Two scales of world-space noise (~45 m and ~11 m, plus ~23 m for saturation) turn the materials' hue by
+  up to ±13° (YIQ rotation), saturation ±20% and brightness ±15%. This applies up close only; far away the map art
+  already carries the basin's patchwork. The knobs are uniforms in `terrain.gdshader` (`hue_variety`,
+  `sat_variety`, `value_variety`, `antitile`).
+- **Cost:** none measurable (107 fps in the central village, as before).
+
 ## D9 — The atmosphere is built fresh
 The earlier projects' lighting and atmosphere code was deliberately not studied (Tom wants to see a fresh take).
 Their streaming, vegetation and simulation lessons are used freely.

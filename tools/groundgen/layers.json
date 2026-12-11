@@ -5,55 +5,55 @@
     {
       "layer": "grass",
       "file": "textures/vegetation/022-wet-verge-grass.png",
-      "tile_m": 2,
+      "tile_m": 1,
       "tint": 0.45
     },
     {
       "layer": "forest_floor",
       "file": "textures/vegetation/024-oak-forest-duff.png",
-      "tile_m": 4,
+      "tile_m": 1.6,
       "tint": 0.1
     },
     {
       "layer": "soil",
       "file": "textures/vegetation/028-sun-bleached-fallow.png",
-      "tile_m": 5,
+      "tile_m": 2,
       "tint": 0.35
     },
     {
       "layer": "marsh",
       "file": "textures/vegetation/025-reed-bed-litter.png",
-      "tile_m": 4,
+      "tile_m": 1.6,
       "tint": 0.35
     },
     {
       "layer": "gravel",
       "file": "textures/ground/016-roadside-gravel.png",
-      "tile_m": 3,
+      "tile_m": 1.2,
       "tint": 0.2
     },
     {
       "layer": "asphalt",
       "file": "03-aged-asphalt.png",
-      "tile_m": 4,
+      "tile_m": 2,
       "tint": 0.0
     },
     {
       "layer": "dirt_track",
       "file": "textures/ground/015-ochre-rutted-dirt.png",
-      "tile_m": 4,
+      "tile_m": 2,
       "tint": 0.2
     },
     {
       "layer": "riverbed",
       "file": "textures/stone/031-river-rounded-pebbles.png",
-      "tile_m": 3,
+      "tile_m": 1.2,
       "tint": 0.2
     },
     {
       "layer": "ballast",
       "file": "01-railway-ballast.png",
-      "tile_m": 3,
+      "tile_m": 1.2,
       "tint": 0.0
     }
   ]

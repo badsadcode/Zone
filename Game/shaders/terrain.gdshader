@@ -20,13 +20,19 @@ uniform sampler2D rock_orm : filter_linear_mipmap_anisotropic, repeat_enable;
 uniform float world_size = 8192.0;
 uniform float surface_cell = 4.0;
 uniform float surface_texels = 2048.0;
-uniform float rock_tile = 6.0;
+uniform float rock_tile = 3.0;
 uniform float near_full = 60.0;          // the materials alone closer than this (m)...
 uniform float near_none = 320.0;         // ...the map art alone beyond this
 uniform float macro_tint_scale = 1.0;    // scales every layer's tint (0: the materials' own colours)
 uniform float detail_relief = 0.8;       // how much of the materials' normal maps is used
 uniform float rock_from = 0.78;          // normal.y below which rock starts...
 uniform float rock_full = 0.62;          // ...and takes over
+// Variety (D24): slow world-space noise shifts the materials' hue, saturation and brightness, and blends in a second,
+// rotated sample of each layer so its repeat never lines up.
+uniform float hue_variety = 0.22;        // radians of hue shift each way (~13°)
+uniform float sat_variety = 0.20;
+uniform float value_variety = 0.15;
+uniform float antitile = 1.0;            // 0: one sample per layer
 const int CLASS_LAYER[8] = int[8](7, 1, 2, 0, 3, 0, 0, 0);   // water riverbed, forest duff, field fallow, rest grass
 
 varying vec3 world_pos;
@@ -51,11 +57,46 @@ int class_at(ivec2 texel) {
 	return int(texelFetch(surface, c, 0).r * 255.0 + 0.5);
 }
 
+// Hashes without sin (sin hashes band on some GPUs: D15).
+float hash2(vec2 p) {
+	vec3 q = fract(vec3(p.xyx) * vec3(0.1031, 0.1030, 0.0973));
+	q += dot(q, q.yzx + 33.33);
+	return fract((q.x + q.y) * q.z);
+}
+
+float vnoise(vec2 p) {
+	vec2 i = floor(p), f = fract(p);
+	f = f * f * (3.0 - 2.0 * f);
+	return mix(mix(hash2(i), hash2(i + vec2(1, 0)), f.x), mix(hash2(i + vec2(0, 1)), hash2(i + vec2(1, 1)), f.x), f.y);
+}
+
+// Turns a colour's hue by a (radians) about the grey axis (YIQ), keeping its brightness.
+vec3 hue_turn(vec3 c, float a) {
+	const mat3 to_yiq = mat3(vec3(0.299, 0.596, 0.211), vec3(0.587, -0.274, -0.523), vec3(0.114, -0.322, 0.312));
+	const mat3 to_rgb = mat3(vec3(1.0, 1.0, 1.0), vec3(0.956, -0.272, -1.106), vec3(0.621, -0.647, 1.703));
+	vec3 yiq = to_yiq * c;
+	float cs = cos(a), sn = sin(a);
+	yiq.yz = vec2(yiq.y * cs - yiq.z * sn, yiq.y * sn + yiq.z * cs);
+	return max(to_rgb * yiq, vec3(0.0));
+}
+
 void sample_layer(int layer, vec2 xz, out vec3 alb, out vec3 nrm, out float rough) {
 	vec3 uv = vec3(xz / layer_tile[layer], float(layer));
 	alb = texture(layer_albedo, uv).rgb;
 	nrm = unpack_normal(texture(layer_normal, uv).rgb);
 	rough = texture(layer_rough, uv).r;
+	if (antitile > 0.0) {
+		// The same material turned 37°, shifted and a little smaller, faded in and out by slow noise (D24).
+		const float c = 0.7986, s = 0.6018;
+		vec2 r = vec2(c * xz.x - s * xz.y, s * xz.x + c * xz.y) / (layer_tile[layer] * 0.87) + vec2(0.37, 0.71);
+		float w = smoothstep(0.3, 0.7, vnoise(xz / (layer_tile[layer] * 3.1) + 11.0)) * antitile;
+		vec3 uv2 = vec3(r, float(layer));
+		vec3 n2 = unpack_normal(texture(layer_normal, uv2).rgb);
+		n2.xy = vec2(c * n2.x + s * n2.y, -s * n2.x + c * n2.y);   // back into the ground's axes
+		alb = mix(alb, texture(layer_albedo, uv2).rgb, w);
+		nrm = normalize(mix(nrm, n2, w));
+		rough = mix(rough, texture(layer_rough, uv2).r, w);
+	}
 }
 
 void fragment() {
@@ -82,7 +123,15 @@ void fragment() {
 	// Up close: the material, tinted toward the map's local colour (the basin's autumn patchwork survives) as much
 	// as the layer allows (not under forest: there the map shows the canopy, not the ground).
 	vec3 tint = clamp(macro / max(g_mean, vec3(0.03)), vec3(0.6), vec3(1.6));
-	vec3 ground = mix(macro, g_alb * mix(vec3(1.0), tint, g_tint * macro_tint_scale), near);
+	// Variety (D24): broad patches (~45 m) and smaller ones (~11 m) turn the hue a little, and change saturation and
+	// brightness, so a field is never one flat colour. Up close only: far away the map art carries the variety.
+	float v1 = vnoise(xz / 45.0), v2 = vnoise(xz / 11.0 + 5.3), v3 = vnoise(xz / 23.0 - 7.1);
+	vec3 near_ground = g_alb * mix(vec3(1.0), tint, g_tint * macro_tint_scale);
+	near_ground = hue_turn(near_ground, (v1 * 0.7 + v2 * 0.3 - 0.5) * 2.0 * hue_variety);
+	float luma = dot(near_ground, vec3(0.299, 0.587, 0.114));
+	near_ground = mix(vec3(luma), near_ground, 1.0 + (v3 - 0.5) * 2.0 * sat_variety);
+	near_ground *= 1.0 + (v2 * 0.6 + v1 * 0.4 - 0.5) * 2.0 * value_variety;
+	vec3 ground = mix(macro, near_ground, near);
 
 	// Roads (broken asphalt, or a rutted track) and the rail's ballast: crisp edges a few decimetres wide.
 	float road_d = (surf.g * 255.0 - 128.0) / 4.0;

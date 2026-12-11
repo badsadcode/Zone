@@ -125,19 +125,27 @@ def main():
         recipe["buildings"].append({"id": place_id("building", x, z).replace("@", "@") , "pos": [x, z],
                                     "angle": round(b["angle"], 4), "art_length_m": round(b["length_px"] * f.mpp, 1),
                                     "art_width_m": round(b["width_px"] * f.mpp, 1), "roof": b["roof"], "kind": b["kind"], "place": b["place"]})
-    # Guided landmark buildings (guides.json); automatic finds inside their places are dropped (yards, cars).
-    guided_places = set()
+    # Guided landmark buildings (guides.json). Automatic finds inside the guides' exclusion boxes are dropped (at the
+    # works they are yards, cars and coal; at the glasshouses, pieces of glass); elsewhere overlaps settle it.
+    boxes = guides.get("no_auto_buildings_px", [])
+    def excluded(b):
+        px = ((b["pos"][0] + WORLD_SIZE / 2) / f.mpp - 0.5, (b["pos"][1] + WORLD_SIZE / 2) / f.mpp - 0.5)
+        return any(x0 <= px[0] <= x1 and y0 <= px[1] <= y1 for x0, y0, x1, y1 in boxes)
+    recipe["buildings"] = [b for b in recipe["buildings"] if not excluded(b)]
     for g in guides.get("buildings", []):
-        gp = place_at(*g["at"])
-        if gp: guided_places.add(gp)
-    recipe["buildings"] = [b for b in recipe["buildings"] if b["place"] not in guided_places]
-    for g in guides.get("buildings", []):
-        x, z = f.xz(*g["at"])
-        item = {"id": g["id"], "pos": [x, z], "angle": round(np.radians(g["angle_deg"]), 4), "kind": "guided",
-                "place": place_at(*g["at"]), "size_m": g["size_m"], "style": g["style"], "levels": g.get("levels")}
-        for k in ("type", "start_year", "preset"):
-            if k in g: item[k] = g[k]
-        recipe["buildings"].append(item)
+        # "rows": [count, spacing_m] repeats the building side by side, across its length.
+        count, spacing = g.get("rows", [1, 0])
+        a = np.radians(g["angle_deg"])
+        for k in range(count):
+            off = (k - (count - 1) / 2) * spacing
+            x, z = f.xz(*g["at"])
+            x, z = x - np.sin(a) * off, z + np.cos(a) * off
+            item = {"id": g["id"] if count == 1 else f"{g['id']}_{k + 1:02d}", "pos": [round(float(x), 2), round(float(z), 2)],
+                    "angle": round(float(a), 4), "kind": "guided", "place": place_at(*g["at"]), "size_m": g["size_m"],
+                    "style": g["style"], "levels": g.get("levels")}
+            for key in ("type", "start_year", "preset"):
+                if key in g: item[key] = g[key]
+            recipe["buildings"].append(item)
     # Ids from position: two roofs within 50 m share a rounding cell, so ids use 10 m here.
     for item in recipe["buildings"]:
         if item["kind"] != "guided":

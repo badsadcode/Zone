@@ -49,7 +49,7 @@
       "points": [[649, 701], [656, 880], [858, 999], [954, 1111]]
     }
   },
-  "buildings_comment": "Landmark buildings placed by hand (D19): at = centre in map pixels, size_m = real length along the angle and width across, angle_deg 0 = length east-west, 90 = north-south. Inside the places that hold these, the automatic roof detection is not used (it found yards and cars).",
+  "buildings_comment": "Landmark buildings placed by hand (D19): at = centre in map pixels, size_m = real length along the angle and width across, angle_deg 0 = length east-west, 90 = north-south; rows = [count, spacing_m] repeats it side by side.",
   "buildings": [
     {"id": "works_boiler_hall", "at": [1585, 383], "size_m": [55, 48], "angle_deg": 0, "style": "industrial", "levels": 2, "start_year": 1910},
     {"id": "works_central_hall", "at": [1649, 432], "size_m": [110, 58], "angle_deg": 0, "style": "industrial", "levels": 1, "start_year": 1935},
@@ -62,6 +62,14 @@
     {"id": "compound_east_wing", "at": [1515, 171], "size_m": [55, 24], "angle_deg": 0, "style": "brutalism", "levels": 3},
     {"id": "compound_north_wing", "at": [1550, 166], "size_m": [58, 26], "angle_deg": 90, "style": "brutalism", "levels": 3},
     {"id": "compound_south_block", "at": [1495, 191], "size_m": [55, 24], "angle_deg": 0, "style": "brutalism", "levels": 2},
-    {"id": "compound_sw_block", "at": [1343, 207], "size_m": [44, 24], "angle_deg": 0, "style": "civic", "type": "school", "levels": 2}
-  ]
+    {"id": "compound_sw_block", "at": [1343, 207], "size_m": [44, 24], "angle_deg": 0, "style": "civic", "type": "school", "levels": 2},
+    {"id": "glasshouse_upper_w", "at": [366, 994], "size_m": [150, 9], "angle_deg": 14, "style": "farm", "type": "greenhouse", "rows": [18, 12.5]},
+    {"id": "glasshouse_upper_e", "at": [407, 1002], "size_m": [150, 9], "angle_deg": 14, "style": "farm", "type": "greenhouse", "rows": [18, 12.5]},
+    {"id": "glasshouse_lower_w_n", "at": [350, 1080], "size_m": [115, 10], "angle_deg": 90, "style": "farm", "type": "greenhouse", "rows": [8, 13]},
+    {"id": "glasshouse_lower_w_s", "at": [350, 1113], "size_m": [115, 10], "angle_deg": 90, "style": "farm", "type": "greenhouse", "rows": [8, 13]},
+    {"id": "glasshouse_lower_e_n", "at": [387, 1080], "size_m": [115, 10], "angle_deg": 90, "style": "farm", "type": "greenhouse", "rows": [7, 13]},
+    {"id": "glasshouse_lower_e_s", "at": [387, 1113], "size_m": [115, 10], "angle_deg": 90, "style": "farm", "type": "greenhouse", "rows": [7, 13]}
+  ],
+  "no_auto_buildings_comment": "Boxes [x0, y0, x1, y1] in map pixels where the roofs found automatically are dropped: the works yard and the glasshouse ranges, which are placed by hand.",
+  "no_auto_buildings_px": [[1540, 340, 1800, 550], [338, 958, 440, 1040], [332, 1060, 405, 1136]]
 }

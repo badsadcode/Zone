@@ -46,11 +46,11 @@ public static class SettlementPlanner
         foreach (var b in recipe.Buildings.OrderBy(b => b.Kind == "guided" ? 0 : 1).ThenBy(b => b.Id, StringComparer.Ordinal))
         {
             places.TryGetValue(b.Place ?? "", out var place);
-            var (style, type, preset, length, width) = b.Kind == "guided"
-                ? (b.Style ?? "plain", b.Type, b.Preset, b.SizeM![0], b.SizeM![1])
-                : Choose(b, place);
             double x = b.Pos[0], z = b.Pos[1], angle = b.Angle;
             var street = NearestRoad(roads, x, z);
+            var (style, type, preset, length, width) = b.Kind == "guided"
+                ? (b.Style ?? "plain", b.Type, b.Preset, b.SizeM![0], b.SizeM![1])
+                : Choose(b, place, street?.Distance ?? double.MaxValue);
 
             if (b.Kind != "guided")
             {
@@ -107,25 +107,31 @@ public static class SettlementPlanner
         return kept;
     }
 
-    /// <summary>What a found roof is, and its real size.</summary>
-    private static (string Style, string? Type, string? Preset, double Length, double Width) Choose(RecipeBuilding b, Place? place)
+    /// <summary>
+    /// What a found roof is, and its real size. Red tiles are houses; grey or dark roofs mostly are too (slate and sheet
+    /// are common on houses), the rest barns; big ones are barns, anything small a shed.
+    /// </summary>
+    private static (string Style, string? Type, string? Preset, double Length, double Width) Choose(RecipeBuilding b, Place? place, double roadDistance)
     {
         double l = (b.ArtLengthM ?? 20) / ArtScale, w = (b.ArtWidthM ?? 15) / ArtScale;
         if (w > l) (l, w) = (w, l);
+        double area = l * w;
         var rng = Seed(b.Id);
-        bool glasshouses = place?.Landmarks?.Contains("glasshouses") == true;
+        bool farmstead = place?.Kind == "farmstead";
         if (b.Kind == "hall")
             return ("farm", "cowshed", null, Math.Clamp(l * 1.4, 25, 70), Math.Clamp(w * 1.4, 12, 22));
-        if (glasshouses && b.Roof != "red")
-            return ("farm", "greenhouse", null, Math.Clamp(l * 1.3, 14, 40), Math.Clamp(w, 6, 12));
-        if (b.Roof == "red")
+        if (area < (b.Roof == "red" ? 30 : 40))
+            return ("farm", "barn", null, Math.Clamp(l, 4, 7), Math.Clamp(w, 3, 5));   // under 35 m²: BadBuilding's shed
+        // Only the main roads are traced, so a village's lanes are unknown: by the road, a grey roof is a house; away
+        // from it, most still are in a village (70%), fewer in a farmstead (40%).
+        bool house = b.Roof == "red"
+                     || (area < 160 && (roadDistance < 35 || rng / 100 % 10 < (farmstead ? 4UL : 7UL)));
+        if (house)
         {
-            // Houses. Wooden (Podlasie, BadBuilding D40/D44) in a third of the villages' houses and most farmsteads'.
-            bool wooden = rng % 100 < (place?.Kind == "farmstead" ? 60UL : 33UL);
+            // Wooden (Podlasie, BadBuilding D40/D44) in a third of the villages' houses and most farmsteads'.
+            bool wooden = rng % 100 < (farmstead ? 60UL : 33UL);
             return ("house", "house", wooden ? "podlasie" : null, Math.Clamp(l, 8, 14), Math.Clamp(w, 7, 11));
         }
-        if (l * w < 45)
-            return ("farm", "barn", null, Math.Clamp(l, 4, 7), Math.Clamp(w, 3, 5));   // under 35 m²: a shed
         return ("farm", "barn", null, Math.Clamp(l, 12, 26), Math.Clamp(w, 7, 12));
     }
 

@@ -277,6 +277,34 @@ Built fresh (D9), for the Valheim idea: simple models, light and air doing the w
   yet; glasshouses use BadBuilding's farm greenhouse. Detection misses some roofs and finds a few non-roofs; fix
   those with guides.
 
+## D20 — Settlement tuning: fewer false roofs, whole roofs, glasshouses by hand (11 Dec 2026)
+Compared with the art, D19's buildings had four faults. Each is fixed as follows.
+- **Autumn crowns came out as houses.** The orchards' orange trees passed the tile colour. Tiles are red-brown with
+  green about equal to blue (g−b around 0.0–0.05). Crowns are orange-yellow, at 0.09 or more even at their 10th
+  percentile. Red pixels need g−b < 0.085, and a red patch averaging over 0.07 is dropped.
+- **Houses came out half-size and off-centre.** The art lights gabled roofs from one side, and only the bright slope
+  matched. Each tiled patch now grows up to 3 px into the darker red-brown beside it.
+- **Grey roofs.**
+  - Grey now allows a little more colour (saturation up to 0.075). Tiles and grey roofs are found as separate
+    patches, so they can't melt into the ground or each other.
+  - Long thin patches are dropped as lanes, fences or shadows: longer than 3.5× their width for roofs, 6× for halls.
+  - Grey roofs are houses too. Slate and sheet are common on houses, and only the main roads are traced, so the
+    road can't decide. A mid-sized grey roof (40–160 m²) is a house by a road, otherwise 70% of the time in a village
+    and 40% in a farmstead. The rest are barns; anything under 40 m² (30 for tiles) is a shed.
+- **The glasshouse ranges are placed by hand.** The pale glass matched no roof colour. `guides.json` buildings take
+  `rows: [count, spacing_m]`, and the four blocks make 66 greenhouses (150 m and 115 m long).
+- **Placing a landmark no longer drops the automatic finds in its whole place.** That removed the ordinary houses
+  sharing a place with the works or the glasshouses. Guides now list exclusion boxes (`no_auto_buildings_px`: the
+  works yard, the two glass ranges), and the overlap check handles the rest.
+
+Result: 1,471 buildings, namely 780 houses, 597 barns and sheds, 66 greenhouses, 16 cowsheds, 7 industrial halls,
+4 brutalist blocks and 1 school. 107–116 fps in the village and at the glasshouses.
+
+**Known limits:**
+- The art draws houses 4–5× their real size and they are built real-sized, so plots look generous.
+- Large irregular roofs and some dark ones are still missed; add them to `guides.json` where they matter.
+- BadBuilding's greenhouse is opaque white film (good enough for tunnels); a glass type is still on the BadBuilding list.
+
 ## D9 — The atmosphere is built fresh
 The earlier projects' lighting and atmosphere code was deliberately not studied (Tom wants to see a fresh take).
 Their streaming, vegetation and simulation lessons are used freely.

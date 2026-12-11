@@ -64,10 +64,14 @@ public class SettlementTests
     }
 
     [Fact]
-    public void Grey_roofs_are_farm_buildings_and_seeds_follow_ids()
+    public void Big_grey_roofs_are_barns_small_ones_sheds_and_seeds_follow_ids()
     {
-        var plan = SettlementPlanner.Plan(Recipe(Roof(100, 60, "grey"), Roof(-100, 60, "dark")), new Site(), out _);
+        var big = new RecipeBuilding("building@100,60", [100, 60], 0, "roof", "settlement@0,0", ArtLengthM: 60, ArtWidthM: 40, Roof: "grey");
+        var small = new RecipeBuilding("building@-100,60", [-100, 60], 0, "roof", "settlement@0,0", ArtLengthM: 14, ArtWidthM: 10, Roof: "dark");
+        var plan = SettlementPlanner.Plan(Recipe(big, small), new Site(), out _);
         Assert.All(plan, b => Assert.Equal("farm", b.Style));
+        Assert.InRange(plan.Single(b => b.X > 0).Length, 12, 26);
+        Assert.InRange(plan.Single(b => b.X < 0).Length, 4, 7);
         Assert.Equal(SettlementPlanner.Seed("building@100,60"), plan.Single(b => b.X > 0).Seed);
         Assert.NotEqual(plan[0].Seed, plan[1].Seed);
     }
@@ -113,8 +117,9 @@ public class SettlementTests
     public void The_traced_recipe_has_its_landmark_buildings()
     {
         var recipe = WorldRecipe.Load(Path.Combine(Repo.Root, "content", "world", "wierna", "wierna.world.json"));
-        Assert.True(recipe.Buildings.Count > 1500, $"{recipe.Buildings.Count} sites");
+        Assert.True(recipe.Buildings.Count > 1200, $"{recipe.Buildings.Count} sites");
         Assert.Contains(recipe.Buildings, b => b is { Id: "works_central_hall", Style: "industrial" });
+        Assert.Equal(66, recipe.Buildings.Count(b => b.Type == "greenhouse"));
         Assert.Equal(recipe.Buildings.Count, recipe.Buildings.Select(b => b.Id).Distinct().Count());
     }
 }

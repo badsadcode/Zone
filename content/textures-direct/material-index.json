@@ -1,0 +1,295 @@
+{
+  "title": "Zone: Direct ImageGen Material Study",
+  "texture_role": "sRGB base color",
+  "tileable": true,
+  "textures": [
+    {
+      "name": "01-railway-ballast",
+      "file": "01-railway-ballast.png",
+      "group": "Rail yard",
+      "source_sheet_size": [
+        1254,
+        1254
+      ],
+      "native_crop": [
+        57,
+        57,
+        569,
+        569
+      ],
+      "size_px": [
+        512,
+        512
+      ],
+      "roughness_hint": 0.86,
+      "repeat_edge_ratio": [
+        0.631,
+        0.717
+      ]
+    },
+    {
+      "name": "02-wet-footpath-mud",
+      "file": "02-wet-footpath-mud.png",
+      "group": "Rail yard",
+      "source_sheet_size": [
+        1254,
+        1254
+      ],
+      "native_crop": [
+        684,
+        57,
+        1196,
+        569
+      ],
+      "size_px": [
+        512,
+        512
+      ],
+      "roughness_hint": 0.57,
+      "repeat_edge_ratio": [
+        0.585,
+        0.654
+      ]
+    },
+    {
+      "name": "03-aged-asphalt",
+      "file": "03-aged-asphalt.png",
+      "group": "Rail yard",
+      "source_sheet_size": [
+        1254,
+        1254
+      ],
+      "native_crop": [
+        57,
+        684,
+        569,
+        1196
+      ],
+      "size_px": [
+        512,
+        512
+      ],
+      "roughness_hint": 0.82,
+      "repeat_edge_ratio": [
+        0.597,
+        0.726
+      ]
+    },
+    {
+      "name": "04-oak-leaf-litter",
+      "file": "04-oak-leaf-litter.png",
+      "group": "Rail yard",
+      "source_sheet_size": [
+        1254,
+        1254
+      ],
+      "native_crop": [
+        684,
+        684,
+        1196,
+        1196
+      ],
+      "size_px": [
+        512,
+        512
+      ],
+      "roughness_hint": 0.87,
+      "repeat_edge_ratio": [
+        0.582,
+        0.71
+      ]
+    },
+    {
+      "name": "05-red-workshop-brick",
+      "file": "05-red-workshop-brick.png",
+      "group": "Factory",
+      "source_sheet_size": [
+        1254,
+        1254
+      ],
+      "native_crop": [
+        43,
+        22,
+        611,
+        597
+      ],
+      "size_px": [
+        512,
+        512
+      ],
+      "roughness_hint": 0.85,
+      "repeat_edge_ratio": [
+        0.431,
+        0.8
+      ]
+    },
+    {
+      "name": "06-rain-worn-concrete",
+      "file": "06-rain-worn-concrete.png",
+      "group": "Factory",
+      "source_sheet_size": [
+        1254,
+        1254
+      ],
+      "native_crop": [
+        684,
+        57,
+        1196,
+        569
+      ],
+      "size_px": [
+        512,
+        512
+      ],
+      "roughness_hint": 0.77,
+      "repeat_edge_ratio": [
+        0.548,
+        0.651
+      ]
+    },
+    {
+      "name": "07-rusted-corrugated-steel",
+      "file": "07-rusted-corrugated-steel.png",
+      "group": "Factory",
+      "source_sheet_size": [
+        1254,
+        1254
+      ],
+      "native_crop": [
+        54,
+        670,
+        580,
+        1221
+      ],
+      "size_px": [
+        512,
+        512
+      ],
+      "roughness_hint": 0.81,
+      "repeat_edge_ratio": [
+        0.56,
+        0.537
+      ]
+    },
+    {
+      "name": "08-peeling-green-enamel",
+      "file": "08-peeling-green-enamel.png",
+      "group": "Factory",
+      "source_sheet_size": [
+        1254,
+        1254
+      ],
+      "native_crop": [
+        684,
+        684,
+        1196,
+        1196
+      ],
+      "size_px": [
+        512,
+        512
+      ],
+      "roughness_hint": 0.66,
+      "repeat_edge_ratio": [
+        0.664,
+        0.751
+      ]
+    },
+    {
+      "name": "09-grey-pine-boards",
+      "file": "09-grey-pine-boards.png",
+      "group": "Village and clinic",
+      "source_sheet_size": [
+        1254,
+        1254
+      ],
+      "native_crop": [
+        43,
+        73,
+        611,
+        598
+      ],
+      "size_px": [
+        512,
+        512
+      ],
+      "roughness_hint": 0.83,
+      "repeat_edge_ratio": [
+        0.168,
+        0.0
+      ]
+    },
+    {
+      "name": "10-mint-clinic-ceramic",
+      "file": "10-mint-clinic-ceramic.png",
+      "group": "Village and clinic",
+      "source_sheet_size": [
+        1254,
+        1254
+      ],
+      "native_crop": [
+        701,
+        62,
+        1218,
+        591
+      ],
+      "size_px": [
+        512,
+        512
+      ],
+      "roughness_hint": 0.6,
+      "repeat_edge_ratio": [
+        0.423,
+        0.664
+      ]
+    },
+    {
+      "name": "11-aged-lime-plaster",
+      "file": "11-aged-lime-plaster.png",
+      "group": "Village and clinic",
+      "source_sheet_size": [
+        1254,
+        1254
+      ],
+      "native_crop": [
+        57,
+        684,
+        569,
+        1196
+      ],
+      "size_px": [
+        512,
+        512
+      ],
+      "roughness_hint": 0.86,
+      "repeat_edge_ratio": [
+        0.437,
+        0.818
+      ]
+    },
+    {
+      "name": "12-layered-limestone",
+      "file": "12-layered-limestone.png",
+      "group": "Village and clinic",
+      "source_sheet_size": [
+        1254,
+        1254
+      ],
+      "native_crop": [
+        684,
+        684,
+        1196,
+        1196
+      ],
+      "size_px": [
+        512,
+        512
+      ],
+      "roughness_hint": 0.88,
+      "repeat_edge_ratio": [
+        0.475,
+        0.804
+      ]
+    }
+  ]
+}

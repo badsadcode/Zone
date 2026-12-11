@@ -1,0 +1,732 @@
+{
+  "title": "Zone: Direct Materials",
+  "count": 30,
+  "base_color": "sRGB",
+  "size": [
+    512,
+    512
+  ],
+  "wrap": "repeat on both axes",
+  "materials": [
+    {
+      "id": 13,
+      "name": "black-peat",
+      "category": "Ground",
+      "file": "textures/ground/013-black-peat.png",
+      "suggested_roughness": 0.71,
+      "source_sheet": 1,
+      "source_quadrant": 1,
+      "source_crop": [
+        57,
+        57,
+        569,
+        569
+      ],
+      "source_dimensions": [
+        1254,
+        1254
+      ],
+      "tile_edge_ratio": [
+        0.574,
+        0.604
+      ],
+      "image_sha": "24997bffeb5879aa665e70884513e15002f4b410d885f99b554f7a8c136bd9e7"
+    },
+    {
+      "id": 14,
+      "name": "dried-flood-silt",
+      "category": "Ground",
+      "file": "textures/ground/014-dried-flood-silt.png",
+      "suggested_roughness": 0.6,
+      "source_sheet": 1,
+      "source_quadrant": 2,
+      "source_crop": [
+        684,
+        57,
+        1196,
+        569
+      ],
+      "source_dimensions": [
+        1254,
+        1254
+      ],
+      "tile_edge_ratio": [
+        0.416,
+        0.834
+      ],
+      "image_sha": "b2f66592052bc7e5e64027027d68f7c6e00241ea9128451e9b7866cb426c4154"
+    },
+    {
+      "id": 15,
+      "name": "ochre-rutted-dirt",
+      "category": "Ground",
+      "file": "textures/ground/015-ochre-rutted-dirt.png",
+      "suggested_roughness": 0.78,
+      "source_sheet": 1,
+      "source_quadrant": 3,
+      "source_crop": [
+        57,
+        684,
+        569,
+        1196
+      ],
+      "source_dimensions": [
+        1254,
+        1254
+      ],
+      "tile_edge_ratio": [
+        0.515,
+        0.685
+      ],
+      "image_sha": "faaf859adb5cf7f01dc8ddea556912fc4f88bcd9c484fd0e724c6cd07e9daa62"
+    },
+    {
+      "id": 16,
+      "name": "roadside-gravel",
+      "category": "Ground",
+      "file": "textures/ground/016-roadside-gravel.png",
+      "suggested_roughness": 0.82,
+      "source_sheet": 1,
+      "source_quadrant": 4,
+      "source_crop": [
+        684,
+        684,
+        1196,
+        1196
+      ],
+      "source_dimensions": [
+        1254,
+        1254
+      ],
+      "tile_edge_ratio": [
+        0.522,
+        0.811
+      ],
+      "image_sha": "667d7d70a2335e19609aa77b672a80a1de5f5747da8b8ed83a48aa41fa51ecc3"
+    },
+    {
+      "id": 17,
+      "name": "compacted-yard-dust",
+      "category": "Ground",
+      "file": "textures/ground/017-compacted-yard-dust.png",
+      "suggested_roughness": 0.78,
+      "source_sheet": 2,
+      "source_quadrant": 1,
+      "source_crop": [
+        57,
+        57,
+        569,
+        569
+      ],
+      "source_dimensions": [
+        1254,
+        1254
+      ],
+      "tile_edge_ratio": [
+        0.529,
+        0.761
+      ],
+      "image_sha": "68771b6ebab3b3ad07b0782f23d64d008b1e6b7866413be521298467e5e9bbaf"
+    },
+    {
+      "id": 18,
+      "name": "coal-stockpile-ground",
+      "category": "Ground",
+      "file": "textures/ground/018-coal-stockpile-ground.png",
+      "suggested_roughness": 0.78,
+      "source_sheet": 2,
+      "source_quadrant": 2,
+      "source_crop": [
+        684,
+        57,
+        1196,
+        569
+      ],
+      "source_dimensions": [
+        1254,
+        1254
+      ],
+      "tile_edge_ratio": [
+        0.503,
+        0.706
+      ],
+      "image_sha": "ef3531b10df78e4233109f7130b916a23dc4b27eca223e66f769d9b907b42ffb"
+    },
+    {
+      "id": 19,
+      "name": "orange-clay-bank",
+      "category": "Ground",
+      "file": "textures/ground/019-orange-clay-bank.png",
+      "suggested_roughness": 0.71,
+      "source_sheet": 2,
+      "source_quadrant": 3,
+      "source_crop": [
+        57,
+        684,
+        569,
+        1196
+      ],
+      "source_dimensions": [
+        1254,
+        1254
+      ],
+      "tile_edge_ratio": [
+        0.518,
+        0.798
+      ],
+      "image_sha": "8e101a5009cdbd54c7b754861747d3ae2240dcd83d156401e17485d429681de2"
+    },
+    {
+      "id": 20,
+      "name": "village-path-stones",
+      "category": "Ground",
+      "file": "textures/ground/020-village-path-stones.png",
+      "suggested_roughness": 0.87,
+      "source_sheet": 2,
+      "source_quadrant": 4,
+      "source_crop": [
+        643,
+        643,
+        1193,
+        1234
+      ],
+      "source_dimensions": [
+        1254,
+        1254
+      ],
+      "tile_edge_ratio": [
+        0.523,
+        0.727
+      ],
+      "image_sha": "06683a3b543c47b58ac5c6581747fa98136672cce0d7feee718986a641f654ae"
+    },
+    {
+      "id": 21,
+      "name": "muddy-bog-margin",
+      "category": "Ground",
+      "file": "textures/ground/021-muddy-bog-margin.png",
+      "suggested_roughness": 0.48,
+      "source_sheet": 3,
+      "source_quadrant": 1,
+      "source_crop": [
+        57,
+        57,
+        569,
+        569
+      ],
+      "source_dimensions": [
+        1254,
+        1254
+      ],
+      "tile_edge_ratio": [
+        0.668,
+        0.608
+      ],
+      "image_sha": "c92c7e74e233fbed284b9eea9fbafd454485a04e011a98e32a4467026a00735b"
+    },
+    {
+      "id": 22,
+      "name": "wet-verge-grass",
+      "category": "Vegetation",
+      "file": "textures/vegetation/022-wet-verge-grass.png",
+      "suggested_roughness": 0.82,
+      "source_sheet": 3,
+      "source_quadrant": 2,
+      "source_crop": [
+        684,
+        57,
+        1196,
+        569
+      ],
+      "source_dimensions": [
+        1254,
+        1254
+      ],
+      "tile_edge_ratio": [
+        0.751,
+        0.591
+      ],
+      "image_sha": "76b8c29e5e2d032bf314fc9211b2adb9552c3b9bd592da382b3881606b75fc33"
+    },
+    {
+      "id": 23,
+      "name": "trampled-brown-grass",
+      "category": "Vegetation",
+      "file": "textures/vegetation/023-trampled-brown-grass.png",
+      "suggested_roughness": 0.87,
+      "source_sheet": 3,
+      "source_quadrant": 3,
+      "source_crop": [
+        57,
+        684,
+        569,
+        1196
+      ],
+      "source_dimensions": [
+        1254,
+        1254
+      ],
+      "tile_edge_ratio": [
+        0.544,
+        0.589
+      ],
+      "image_sha": "d927689406133019df628c0ed591611c6eb984e9aa964bd449f28aeb0c606134"
+    },
+    {
+      "id": 24,
+      "name": "oak-forest-duff",
+      "category": "Vegetation",
+      "file": "textures/vegetation/024-oak-forest-duff.png",
+      "suggested_roughness": 0.81,
+      "source_sheet": 3,
+      "source_quadrant": 4,
+      "source_crop": [
+        684,
+        684,
+        1196,
+        1196
+      ],
+      "source_dimensions": [
+        1254,
+        1254
+      ],
+      "tile_edge_ratio": [
+        0.612,
+        0.714
+      ],
+      "image_sha": "6798c002498a1c8ce2751845d842af8790c3147af5632c14c28e3bfe14bc99fe"
+    },
+    {
+      "id": 25,
+      "name": "reed-bed-litter",
+      "category": "Vegetation",
+      "file": "textures/vegetation/025-reed-bed-litter.png",
+      "suggested_roughness": 0.84,
+      "source_sheet": 4,
+      "source_quadrant": 1,
+      "source_crop": [
+        57,
+        57,
+        569,
+        569
+      ],
+      "source_dimensions": [
+        1254,
+        1254
+      ],
+      "tile_edge_ratio": [
+        0.608,
+        0.666
+      ],
+      "image_sha": "a900646ea844d18244374c6422a44f9cb63f21bb5fbfdd16e331f44a0ac76458"
+    },
+    {
+      "id": 26,
+      "name": "marsh-moss",
+      "category": "Vegetation",
+      "file": "textures/vegetation/026-marsh-moss.png",
+      "suggested_roughness": 0.93,
+      "source_sheet": 4,
+      "source_quadrant": 2,
+      "source_crop": [
+        684,
+        57,
+        1196,
+        569
+      ],
+      "source_dimensions": [
+        1254,
+        1254
+      ],
+      "tile_edge_ratio": [
+        0.576,
+        0.601
+      ],
+      "image_sha": "e177c78add4fe91f5556ea3ea5421a8c297ea0058f9abbcfb092fdab15f8d7aa"
+    },
+    {
+      "id": 27,
+      "name": "shade-moss-and-soil",
+      "category": "Vegetation",
+      "file": "textures/vegetation/027-shade-moss-and-soil.png",
+      "suggested_roughness": 0.76,
+      "source_sheet": 4,
+      "source_quadrant": 3,
+      "source_crop": [
+        57,
+        684,
+        569,
+        1196
+      ],
+      "source_dimensions": [
+        1254,
+        1254
+      ],
+      "tile_edge_ratio": [
+        0.57,
+        0.571
+      ],
+      "image_sha": "e6f8638e210d79485c15c425092a84b51a4fa0de661606d7d02a3ab90265d885"
+    },
+    {
+      "id": 28,
+      "name": "sun-bleached-fallow",
+      "category": "Vegetation",
+      "file": "textures/vegetation/028-sun-bleached-fallow.png",
+      "suggested_roughness": 0.92,
+      "source_sheet": 4,
+      "source_quadrant": 4,
+      "source_crop": [
+        684,
+        684,
+        1196,
+        1196
+      ],
+      "source_dimensions": [
+        1254,
+        1254
+      ],
+      "tile_edge_ratio": [
+        0.622,
+        0.581
+      ],
+      "image_sha": "90812e6ca0bf72fe561cc451a6c78b8ca93c6435db76fb60cf6f527901ec8d8c"
+    },
+    {
+      "id": 29,
+      "name": "pine-needle-mat",
+      "category": "Vegetation",
+      "file": "textures/vegetation/029-pine-needle-mat.png",
+      "suggested_roughness": 0.88,
+      "source_sheet": 5,
+      "source_quadrant": 1,
+      "source_crop": [
+        57,
+        57,
+        569,
+        569
+      ],
+      "source_dimensions": [
+        1254,
+        1254
+      ],
+      "tile_edge_ratio": [
+        0.624,
+        0.664
+      ],
+      "image_sha": "a65c8e3ff519e2668cf9ab9aa12398be1a3b72ea59494fb9a330635168fadda2"
+    },
+    {
+      "id": 30,
+      "name": "grass-and-exposed-earth",
+      "category": "Vegetation",
+      "file": "textures/vegetation/030-grass-and-exposed-earth.png",
+      "suggested_roughness": 0.83,
+      "source_sheet": 5,
+      "source_quadrant": 2,
+      "source_crop": [
+        684,
+        57,
+        1196,
+        569
+      ],
+      "source_dimensions": [
+        1254,
+        1254
+      ],
+      "tile_edge_ratio": [
+        0.693,
+        0.551
+      ],
+      "image_sha": "d572b78f943e907a8ecfcd0430fb583b199733093c2f7234e7c8f202937d57a4"
+    },
+    {
+      "id": 31,
+      "name": "river-rounded-pebbles",
+      "category": "Stone",
+      "file": "textures/stone/031-river-rounded-pebbles.png",
+      "suggested_roughness": 0.87,
+      "source_sheet": 5,
+      "source_quadrant": 3,
+      "source_crop": [
+        57,
+        684,
+        569,
+        1196
+      ],
+      "source_dimensions": [
+        1254,
+        1254
+      ],
+      "tile_edge_ratio": [
+        0.591,
+        0.689
+      ],
+      "image_sha": "bc66cedcea70540d12a59e6c35ccbc6b2497794bcfb0887affe63eb5f009fe38"
+    },
+    {
+      "id": 32,
+      "name": "dark-slate-bedrock",
+      "category": "Stone",
+      "file": "textures/stone/032-dark-slate-bedrock.png",
+      "suggested_roughness": 0.89,
+      "source_sheet": 5,
+      "source_quadrant": 4,
+      "source_crop": [
+        684,
+        684,
+        1196,
+        1196
+      ],
+      "source_dimensions": [
+        1254,
+        1254
+      ],
+      "tile_edge_ratio": [
+        0.53,
+        0.781
+      ],
+      "image_sha": "f3dba7f1c59e983cf0854c4ccfa45460adf807eed7c518308db7ed51798646fb"
+    },
+    {
+      "id": 33,
+      "name": "yellow-sandstone-face",
+      "category": "Stone",
+      "file": "textures/stone/033-yellow-sandstone-face.png",
+      "suggested_roughness": 0.79,
+      "source_sheet": 6,
+      "source_quadrant": 1,
+      "source_crop": [
+        57,
+        57,
+        569,
+        569
+      ],
+      "source_dimensions": [
+        1254,
+        1254
+      ],
+      "tile_edge_ratio": [
+        0.493,
+        0.784
+      ],
+      "image_sha": "7b0bbbf7b2df308596702d3799b75a622e17c7fd325c838c4f90766d1510744f"
+    },
+    {
+      "id": 34,
+      "name": "quarry-cut-limestone",
+      "category": "Stone",
+      "file": "textures/stone/034-quarry-cut-limestone.png",
+      "suggested_roughness": 0.85,
+      "source_sheet": 6,
+      "source_quadrant": 2,
+      "source_crop": [
+        658,
+        34,
+        1235,
+        546
+      ],
+      "source_dimensions": [
+        1254,
+        1254
+      ],
+      "tile_edge_ratio": [
+        0.488,
+        0.738
+      ],
+      "image_sha": "c71798c1d29b7d649aadff9c783c2891f5d86ffe5a71dff79fe88ca68dd43acd"
+    },
+    {
+      "id": 35,
+      "name": "grey-granite-setts",
+      "category": "Stone",
+      "file": "textures/stone/035-grey-granite-setts.png",
+      "suggested_roughness": 0.9,
+      "source_sheet": 6,
+      "source_quadrant": 3,
+      "source_crop": [
+        19,
+        696,
+        608,
+        1228
+      ],
+      "source_dimensions": [
+        1254,
+        1254
+      ],
+      "tile_edge_ratio": [
+        0.63,
+        0.566
+      ],
+      "image_sha": "2163e32dab37e3b246e9c994e3b793c897e6242290b991b8b84b726c43fb6ac7"
+    },
+    {
+      "id": 36,
+      "name": "mossy-river-boulders",
+      "category": "Stone",
+      "file": "textures/stone/036-mossy-river-boulders.png",
+      "suggested_roughness": 0.87,
+      "source_sheet": 6,
+      "source_quadrant": 4,
+      "source_crop": [
+        684,
+        684,
+        1196,
+        1196
+      ],
+      "source_dimensions": [
+        1254,
+        1254
+      ],
+      "tile_edge_ratio": [
+        0.665,
+        0.68
+      ],
+      "image_sha": "83a51e1a3fc9bdb294f3284ef65e8c9da449cd27af679292d636031b0e47bf03"
+    },
+    {
+      "id": 37,
+      "name": "white-chalk-scree",
+      "category": "Stone",
+      "file": "textures/stone/037-white-chalk-scree.png",
+      "suggested_roughness": 0.86,
+      "source_sheet": 7,
+      "source_quadrant": 1,
+      "source_crop": [
+        57,
+        57,
+        569,
+        569
+      ],
+      "source_dimensions": [
+        1254,
+        1254
+      ],
+      "tile_edge_ratio": [
+        0.636,
+        0.656
+      ],
+      "image_sha": "fc58dfd606b706e14a1816581436117fa97c061e008464cd9132ee5995e9a66f"
+    },
+    {
+      "id": 38,
+      "name": "loose-rubble-limestone",
+      "category": "Stone",
+      "file": "textures/stone/038-loose-rubble-limestone.png",
+      "suggested_roughness": 0.8,
+      "source_sheet": 7,
+      "source_quadrant": 2,
+      "source_crop": [
+        684,
+        57,
+        1196,
+        569
+      ],
+      "source_dimensions": [
+        1254,
+        1254
+      ],
+      "tile_edge_ratio": [
+        0.602,
+        0.683
+      ],
+      "image_sha": "43c23b0916d13a6f7845b29acb69447980afecd34d18437061c3a297cb1c2586"
+    },
+    {
+      "id": 39,
+      "name": "dark-schist-fracture",
+      "category": "Stone",
+      "file": "textures/stone/039-dark-schist-fracture.png",
+      "suggested_roughness": 0.8,
+      "source_sheet": 7,
+      "source_quadrant": 3,
+      "source_crop": [
+        57,
+        684,
+        569,
+        1196
+      ],
+      "source_dimensions": [
+        1254,
+        1254
+      ],
+      "tile_edge_ratio": [
+        0.572,
+        0.724
+      ],
+      "image_sha": "2e18f5f01572af851b70ed781a7554ff86eb3cd54ecdf6bc70902f0fb3f15f28"
+    },
+    {
+      "id": 40,
+      "name": "soot-darkened-brick",
+      "category": "Brick and block",
+      "file": "textures/brick-block/040-soot-darkened-brick.png",
+      "suggested_roughness": 0.89,
+      "source_sheet": 7,
+      "source_quadrant": 4,
+      "source_crop": [
+        646,
+        683,
+        1202,
+        1230
+      ],
+      "source_dimensions": [
+        1254,
+        1254
+      ],
+      "tile_edge_ratio": [
+        0.444,
+        0.688
+      ],
+      "image_sha": "1fb855eb04c5f53783c28f714a3976d0f3bca7509b0329ea4937320fcf6a94e4"
+    },
+    {
+      "id": 41,
+      "name": "pale-silicate-brick",
+      "category": "Brick and block",
+      "file": "textures/brick-block/041-pale-silicate-brick.png",
+      "suggested_roughness": 0.86,
+      "source_sheet": 8,
+      "source_quadrant": 1,
+      "source_crop": [
+        28,
+        33,
+        608,
+        566
+      ],
+      "source_dimensions": [
+        1254,
+        1254
+      ],
+      "tile_edge_ratio": [
+        0.387,
+        0.842
+      ],
+      "image_sha": "ca0d7d17ee315f8651c5e4a9e8db16ae600c63b55abb4ee90f691d8ee2830e07"
+    },
+    {
+      "id": 42,
+      "name": "cellar-clinker-brick",
+      "category": "Brick and block",
+      "file": "textures/brick-block/042-cellar-clinker-brick.png",
+      "suggested_roughness": 0.77,
+      "source_sheet": 8,
+      "source_quadrant": 2,
+      "source_crop": [
+        661,
+        19,
+        1231,
+        573
+      ],
+      "source_dimensions": [
+        1254,
+        1254
+      ],
+      "tile_edge_ratio": [
+        0.449,
+        0.816
+      ],
+      "image_sha": "3676eecee1cf70e2ac354e4380f5997904d5305c355a18637fec05dcc5a59eb2"
+    }
+  ]
+}

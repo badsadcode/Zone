@@ -24,10 +24,7 @@ NORMAL_STRENGTH = 1.5   # brightness is only a guess at height: keep the relief 
 def main():
     cfg = json.loads((pathlib.Path(__file__).parent / "layers.json").read_text(encoding="utf-8"))
     pack = ROOT / cfg["pack"]
-    hints = {}
-    with open(pack / "material-index.csv", encoding="utf-8") as f:
-        for row in csv.DictReader(f):
-            hints[row["path"]] = float(row["roughness_hint"])
+    hints = roughness_hints(pack)
     OUT.mkdir(parents=True, exist_ok=True)
     sheet = Image.new("RGB", (256 * len(cfg["layers"]), 512))
     for i, entry in enumerate(cfg["layers"]):
@@ -56,6 +53,23 @@ def main():
         {"layers": [e["layer"] for e in cfg["layers"]], "tile_m": [e.get("tile_m", 4) for e in cfg["layers"]],
          "tint": [e.get("tint", 0.4) for e in cfg["layers"]]}, indent=1),
         encoding="utf-8")
+
+
+def roughness_hints(pack):
+    """Suggested roughness per file, from whichever indexes the pack has: the first pack's CSV, or the Direct set's
+    JSON files (`textures[].roughness_hint` in the pilot, `materials[].suggested_roughness` in the continuation)."""
+    hints = {}
+    for csv_path in pack.glob("material-index*.csv"):
+        with open(csv_path, encoding="utf-8") as f:
+            for row in csv.DictReader(f):
+                hints[row["path"]] = float(row["roughness_hint"])
+    for json_path in pack.glob("material-index*.json"):
+        d = json.loads(json_path.read_text(encoding="utf-8"))
+        for item in d.get("textures", []) + d.get("materials", []):
+            value = item.get("roughness_hint", item.get("suggested_roughness"))
+            if value is not None and "file" in item:
+                hints[item["file"]] = float(value)
+    return hints
 
 
 if __name__ == "__main__":

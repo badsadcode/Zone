@@ -1,0 +1,708 @@
+{
+  "title": "Zone: Direct Materials",
+  "count": 29,
+  "base_color": "sRGB",
+  "size": [
+    512,
+    512
+  ],
+  "wrap": "repeat on both axes",
+  "materials": [
+    {
+      "id": 43,
+      "name": "yellow-factory-brick",
+      "category": "Brick and block",
+      "file": "textures/brick-block/043-yellow-factory-brick.png",
+      "suggested_roughness": 0.83,
+      "source_sheet": 8,
+      "source_quadrant": 3,
+      "source_crop": [
+        70,
+        673,
+        583,
+        1221
+      ],
+      "source_dimensions": [
+        1254,
+        1254
+      ],
+      "tile_edge_ratio": [
+        0.433,
+        0.929
+      ],
+      "image_sha": "1484899cd6f53a25f00cc1c9941c204aedcef8475809bd9409eba2e64785e869"
+    },
+    {
+      "id": 44,
+      "name": "rough-cinder-block",
+      "category": "Brick and block",
+      "file": "textures/brick-block/044-rough-cinder-block.png",
+      "suggested_roughness": 0.81,
+      "source_sheet": 8,
+      "source_quadrant": 4,
+      "source_crop": [
+        654,
+        643,
+        1186,
+        1204
+      ],
+      "source_dimensions": [
+        1254,
+        1254
+      ],
+      "tile_edge_ratio": [
+        0.439,
+        0.719
+      ],
+      "image_sha": "1c55adbc45d8de4fb03ce9b50c2c87ee60e3f8114f74f24414c6e0f0e9570b5e"
+    },
+    {
+      "id": 45,
+      "name": "cracked-cinder-block",
+      "category": "Brick and block",
+      "file": "textures/brick-block/045-cracked-cinder-block.png",
+      "suggested_roughness": 0.84,
+      "source_sheet": 9,
+      "source_quadrant": 1,
+      "source_crop": [
+        44,
+        61,
+        573,
+        609
+      ],
+      "source_dimensions": [
+        1254,
+        1254
+      ],
+      "tile_edge_ratio": [
+        0.471,
+        0.737
+      ],
+      "image_sha": "0d3f8727e9f8fa7a625e7364f80ea86312a62ecf1a8cd44368e310be7a884b8d"
+    },
+    {
+      "id": 46,
+      "name": "limewashed-brick",
+      "category": "Brick and block",
+      "file": "textures/brick-block/046-limewashed-brick.png",
+      "suggested_roughness": 0.76,
+      "source_sheet": 9,
+      "source_quadrant": 2,
+      "source_crop": [
+        663,
+        54,
+        1202,
+        587
+      ],
+      "source_dimensions": [
+        1254,
+        1254
+      ],
+      "tile_edge_ratio": [
+        0.414,
+        0.814
+      ],
+      "image_sha": "641aa5790e7ed9818dcb33aaa018f8bb88bcde2c0159b314ef22529ce239b1ec"
+    },
+    {
+      "id": 47,
+      "name": "stone-rubble-wall",
+      "category": "Brick and block",
+      "file": "textures/brick-block/047-stone-rubble-wall.png",
+      "suggested_roughness": 0.81,
+      "source_sheet": 9,
+      "source_quadrant": 3,
+      "source_crop": [
+        57,
+        684,
+        569,
+        1196
+      ],
+      "source_dimensions": [
+        1254,
+        1254
+      ],
+      "tile_edge_ratio": [
+        0.505,
+        0.726
+      ],
+      "image_sha": "0552cf96ba692be61a5a3bbe5ed0fe9245e12fb63ffcfe0a30809141bec5018d"
+    },
+    {
+      "id": 48,
+      "name": "damp-mossy-foundation",
+      "category": "Brick and block",
+      "file": "textures/brick-block/048-damp-mossy-foundation.png",
+      "suggested_roughness": 0.8,
+      "source_sheet": 9,
+      "source_quadrant": 4,
+      "source_crop": [
+        688,
+        702,
+        1236,
+        1217
+      ],
+      "source_dimensions": [
+        1254,
+        1254
+      ],
+      "tile_edge_ratio": [
+        0.504,
+        0.594
+      ],
+      "image_sha": "d448cc0c69f702dfce267d1ee8950c90059112cbc3e25b6ffb0c8847d9322228"
+    },
+    {
+      "id": 49,
+      "name": "poured-concrete-grey",
+      "category": "Concrete",
+      "file": "textures/concrete/049-poured-concrete-grey.png",
+      "suggested_roughness": 0.89,
+      "source_sheet": 10,
+      "source_quadrant": 1,
+      "source_crop": [
+        57,
+        57,
+        569,
+        569
+      ],
+      "source_dimensions": [
+        1254,
+        1254
+      ],
+      "tile_edge_ratio": [
+        0.581,
+        0.652
+      ],
+      "image_sha": "ff226f36773382bceaa741c3eabaf088571a341e06bb27abf82f8f069618c693"
+    },
+    {
+      "id": 50,
+      "name": "frost-spalled-concrete",
+      "category": "Concrete",
+      "file": "textures/concrete/050-frost-spalled-concrete.png",
+      "suggested_roughness": 0.87,
+      "source_sheet": 10,
+      "source_quadrant": 2,
+      "source_crop": [
+        684,
+        57,
+        1196,
+        569
+      ],
+      "source_dimensions": [
+        1254,
+        1254
+      ],
+      "tile_edge_ratio": [
+        0.566,
+        0.667
+      ],
+      "image_sha": "ed580dbf5e97725d72f7b1e4c43d93dba10b858450a781f73294985f23580521"
+    },
+    {
+      "id": 51,
+      "name": "board-formed-concrete",
+      "category": "Concrete",
+      "file": "textures/concrete/051-board-formed-concrete.png",
+      "suggested_roughness": 0.85,
+      "source_sheet": 10,
+      "source_quadrant": 3,
+      "source_crop": [
+        19,
+        664,
+        605,
+        1207
+      ],
+      "source_dimensions": [
+        1254,
+        1254
+      ],
+      "tile_edge_ratio": [
+        0.3,
+        0.0
+      ],
+      "image_sha": "31a0823694d3c4d2e719c597ba1c0dd50a4dd61c55f4b56d1fe1b276073fed18"
+    },
+    {
+      "id": 52,
+      "name": "precast-panel-joints",
+      "category": "Concrete",
+      "file": "textures/concrete/052-precast-panel-joints.png",
+      "suggested_roughness": 0.75,
+      "source_sheet": 10,
+      "source_quadrant": 4,
+      "source_crop": [
+        691,
+        672,
+        1234,
+        1204
+      ],
+      "source_dimensions": [
+        1254,
+        1254
+      ],
+      "tile_edge_ratio": [
+        0.52,
+        0.593
+      ],
+      "image_sha": "51198d78c73e4461316769f563b562e992195a48962f38df91c1a8bb3b4b557b"
+    },
+    {
+      "id": 53,
+      "name": "concrete-walkway-slabs",
+      "category": "Concrete",
+      "file": "textures/concrete/053-concrete-walkway-slabs.png",
+      "suggested_roughness": 0.87,
+      "source_sheet": 11,
+      "source_quadrant": 1,
+      "source_crop": [
+        60,
+        71,
+        575,
+        593
+      ],
+      "source_dimensions": [
+        1254,
+        1254
+      ],
+      "tile_edge_ratio": [
+        0.495,
+        0.634
+      ],
+      "image_sha": "23ea9494959d7f34d0d543c9d4bfeee779432f7faff0f7e9b772636e83358d71"
+    },
+    {
+      "id": 54,
+      "name": "pitted-bunker-concrete",
+      "category": "Concrete",
+      "file": "textures/concrete/054-pitted-bunker-concrete.png",
+      "suggested_roughness": 0.76,
+      "source_sheet": 11,
+      "source_quadrant": 2,
+      "source_crop": [
+        684,
+        57,
+        1196,
+        569
+      ],
+      "source_dimensions": [
+        1254,
+        1254
+      ],
+      "tile_edge_ratio": [
+        0.577,
+        0.692
+      ],
+      "image_sha": "f0b3122f7e24047f79208b19fddd61777d275eb2d3b155948dcb767d09849d61"
+    },
+    {
+      "id": 55,
+      "name": "warehouse-floor-concrete",
+      "category": "Concrete",
+      "file": "textures/concrete/055-warehouse-floor-concrete.png",
+      "suggested_roughness": 0.82,
+      "source_sheet": 11,
+      "source_quadrant": 3,
+      "source_crop": [
+        57,
+        684,
+        569,
+        1196
+      ],
+      "source_dimensions": [
+        1254,
+        1254
+      ],
+      "tile_edge_ratio": [
+        0.572,
+        0.684
+      ],
+      "image_sha": "5294e9b4107dc5149a9d961241edaf4ef2aeb64444b33fd117244dd51041f8c9"
+    },
+    {
+      "id": 56,
+      "name": "exposed-aggregate-concrete",
+      "category": "Concrete",
+      "file": "textures/concrete/056-exposed-aggregate-concrete.png",
+      "suggested_roughness": 0.8,
+      "source_sheet": 11,
+      "source_quadrant": 4,
+      "source_crop": [
+        684,
+        684,
+        1196,
+        1196
+      ],
+      "source_dimensions": [
+        1254,
+        1254
+      ],
+      "tile_edge_ratio": [
+        0.539,
+        0.739
+      ],
+      "image_sha": "3e89a4da189812112f7e3a4cbf0bf778aeb210849f89dec85012d72bf3f32069"
+    },
+    {
+      "id": 57,
+      "name": "damp-concrete-with-moss",
+      "category": "Concrete",
+      "file": "textures/concrete/057-damp-concrete-with-moss.png",
+      "suggested_roughness": 0.77,
+      "source_sheet": 12,
+      "source_quadrant": 1,
+      "source_crop": [
+        57,
+        57,
+        569,
+        569
+      ],
+      "source_dimensions": [
+        1254,
+        1254
+      ],
+      "tile_edge_ratio": [
+        0.558,
+        0.625
+      ],
+      "image_sha": "894f3b2f8873a2ff9d0c320172627e5e9dbed670e346c81dc2d307839c3bbd4b"
+    },
+    {
+      "id": 58,
+      "name": "pale-mint-clinic-plaster",
+      "category": "Plaster and paint",
+      "file": "textures/plaster-paint/058-pale-mint-clinic-plaster.png",
+      "suggested_roughness": 0.86,
+      "source_sheet": 12,
+      "source_quadrant": 2,
+      "source_crop": [
+        684,
+        57,
+        1196,
+        569
+      ],
+      "source_dimensions": [
+        1254,
+        1254
+      ],
+      "tile_edge_ratio": [
+        0.443,
+        0.765
+      ],
+      "image_sha": "2fdcbf71d252edf02c8195fe9e06ceb0a22518610bedd1f2058aa88ec48dd36a"
+    },
+    {
+      "id": 59,
+      "name": "flaking-turquoise-wall",
+      "category": "Plaster and paint",
+      "file": "textures/plaster-paint/059-flaking-turquoise-wall.png",
+      "suggested_roughness": 0.82,
+      "source_sheet": 12,
+      "source_quadrant": 3,
+      "source_crop": [
+        57,
+        684,
+        569,
+        1196
+      ],
+      "source_dimensions": [
+        1254,
+        1254
+      ],
+      "tile_edge_ratio": [
+        0.611,
+        0.61
+      ],
+      "image_sha": "9782002f73ec60182857e1c60487c5630980ca1a221cbaa7fd031d3d561d5315"
+    },
+    {
+      "id": 60,
+      "name": "smoke-stained-cream-wall",
+      "category": "Plaster and paint",
+      "file": "textures/plaster-paint/060-smoke-stained-cream-wall.png",
+      "suggested_roughness": 0.86,
+      "source_sheet": 12,
+      "source_quadrant": 4,
+      "source_crop": [
+        684,
+        684,
+        1196,
+        1196
+      ],
+      "source_dimensions": [
+        1254,
+        1254
+      ],
+      "tile_edge_ratio": [
+        0.613,
+        0.659
+      ],
+      "image_sha": "424c7a3c1761a015e7dee0ef5cfe655478543f97c9f7d4868d12fdb581ba26aa"
+    },
+    {
+      "id": 61,
+      "name": "old-olive-stairwell-paint",
+      "category": "Plaster and paint",
+      "file": "textures/plaster-paint/061-old-olive-stairwell-paint.png",
+      "suggested_roughness": 0.83,
+      "source_sheet": 13,
+      "source_quadrant": 1,
+      "source_crop": [
+        57,
+        57,
+        569,
+        569
+      ],
+      "source_dimensions": [
+        1254,
+        1254
+      ],
+      "tile_edge_ratio": [
+        0.547,
+        0.785
+      ],
+      "image_sha": "62c660fd7b1d47b155c9922acfd8787e513802ceab15d15f714e7f221272ae3d"
+    },
+    {
+      "id": 62,
+      "name": "chalk-blue-village-plaster",
+      "category": "Plaster and paint",
+      "file": "textures/plaster-paint/062-chalk-blue-village-plaster.png",
+      "suggested_roughness": 0.85,
+      "source_sheet": 13,
+      "source_quadrant": 2,
+      "source_crop": [
+        684,
+        57,
+        1196,
+        569
+      ],
+      "source_dimensions": [
+        1254,
+        1254
+      ],
+      "tile_edge_ratio": [
+        0.49,
+        0.67
+      ],
+      "image_sha": "a79c5756d4f032df59927e7caaba2f9b2e257532ca6e2dfa24d8fb9620e2cefe"
+    },
+    {
+      "id": 63,
+      "name": "cracked-peach-render",
+      "category": "Plaster and paint",
+      "file": "textures/plaster-paint/063-cracked-peach-render.png",
+      "suggested_roughness": 0.82,
+      "source_sheet": 13,
+      "source_quadrant": 3,
+      "source_crop": [
+        57,
+        684,
+        569,
+        1196
+      ],
+      "source_dimensions": [
+        1254,
+        1254
+      ],
+      "tile_edge_ratio": [
+        0.513,
+        0.76
+      ],
+      "image_sha": "285b379da6969f5ab89b61a8f4ea9bdf2f169415305179a52fd2820134573228"
+    },
+    {
+      "id": 64,
+      "name": "exposed-render-undercoat",
+      "category": "Plaster and paint",
+      "file": "textures/plaster-paint/064-exposed-render-undercoat.png",
+      "suggested_roughness": 0.76,
+      "source_sheet": 13,
+      "source_quadrant": 4,
+      "source_crop": [
+        684,
+        684,
+        1196,
+        1196
+      ],
+      "source_dimensions": [
+        1254,
+        1254
+      ],
+      "tile_edge_ratio": [
+        0.444,
+        0.806
+      ],
+      "image_sha": "f0cc68e3f2629c85e5993bd3522a756f657112b0452665b809d5ce7933c9dfed"
+    },
+    {
+      "id": 65,
+      "name": "salt-bloom-on-plaster",
+      "category": "Plaster and paint",
+      "file": "textures/plaster-paint/065-salt-bloom-on-plaster.png",
+      "suggested_roughness": 0.84,
+      "source_sheet": 14,
+      "source_quadrant": 1,
+      "source_crop": [
+        57,
+        57,
+        569,
+        569
+      ],
+      "source_dimensions": [
+        1254,
+        1254
+      ],
+      "tile_edge_ratio": [
+        0.507,
+        0.648
+      ],
+      "image_sha": "7d692dd54829e42cf96ed8d3f16bd3afaafaadb1e70eb6ec5f286d79f46f5639"
+    },
+    {
+      "id": 66,
+      "name": "water-damaged-white-plaster",
+      "category": "Plaster and paint",
+      "file": "textures/plaster-paint/066-water-damaged-white-plaster.png",
+      "suggested_roughness": 0.84,
+      "source_sheet": 14,
+      "source_quadrant": 2,
+      "source_crop": [
+        684,
+        57,
+        1196,
+        569
+      ],
+      "source_dimensions": [
+        1254,
+        1254
+      ],
+      "tile_edge_ratio": [
+        0.513,
+        0.806
+      ],
+      "image_sha": "e414e675abe516998f14b802206a0ffef572713b4fffe57825ac746f47523bb9"
+    },
+    {
+      "id": 67,
+      "name": "dull-milled-steel",
+      "category": "Metal",
+      "file": "textures/metal/067-dull-milled-steel.png",
+      "suggested_roughness": 0.78,
+      "source_sheet": 14,
+      "source_quadrant": 3,
+      "source_crop": [
+        57,
+        684,
+        569,
+        1196
+      ],
+      "source_dimensions": [
+        1254,
+        1254
+      ],
+      "tile_edge_ratio": [
+        0.427,
+        0.734
+      ],
+      "image_sha": "35a490d892f0156dd6f2b18c5973182a9b1105fa0ecfd41502d149f06b30d221"
+    },
+    {
+      "id": 68,
+      "name": "wet-black-iron",
+      "category": "Metal",
+      "file": "textures/metal/068-wet-black-iron.png",
+      "suggested_roughness": 0.82,
+      "source_sheet": 14,
+      "source_quadrant": 4,
+      "source_crop": [
+        684,
+        684,
+        1196,
+        1196
+      ],
+      "source_dimensions": [
+        1254,
+        1254
+      ],
+      "tile_edge_ratio": [
+        0.577,
+        0.672
+      ],
+      "image_sha": "5df590a6c188ad66c9e350b923f9c3f3d37f10f77b9b340c7efebcd02015ad88"
+    },
+    {
+      "id": 69,
+      "name": "red-iron-oxide",
+      "category": "Metal",
+      "file": "textures/metal/069-red-iron-oxide.png",
+      "suggested_roughness": 0.86,
+      "source_sheet": 15,
+      "source_quadrant": 1,
+      "source_crop": [
+        57,
+        57,
+        569,
+        569
+      ],
+      "source_dimensions": [
+        1254,
+        1254
+      ],
+      "tile_edge_ratio": [
+        0.471,
+        0.756
+      ],
+      "image_sha": "422bedda1e84b74a4f07167ce23ee16b9afb3ffe52ef55f025666a9956bc9453"
+    },
+    {
+      "id": 70,
+      "name": "faded-blue-enamel",
+      "category": "Metal",
+      "file": "textures/metal/070-faded-blue-enamel.png",
+      "suggested_roughness": 0.77,
+      "source_sheet": 15,
+      "source_quadrant": 2,
+      "source_crop": [
+        684,
+        57,
+        1196,
+        569
+      ],
+      "source_dimensions": [
+        1254,
+        1254
+      ],
+      "tile_edge_ratio": [
+        0.685,
+        0.544
+      ],
+      "image_sha": "c57de45ada368ffa051aebdd4f5da06cbd279448007d64eba6509e67dc0c06a7"
+    },
+    {
+      "id": 71,
+      "name": "safety-yellow-faded-enamel",
+      "category": "Metal",
+      "file": "textures/metal/071-safety-yellow-faded-enamel.png",
+      "suggested_roughness": 0.78,
+      "source_sheet": 15,
+      "source_quadrant": 3,
+      "source_crop": [
+        57,
+        684,
+        569,
+        1196
+      ],
+      "source_dimensions": [
+        1254,
+        1254
+      ],
+      "tile_edge_ratio": [
+        0.82,
+        0.696
+      ],
+      "image_sha": "a10e212d191163b6efcdcadc3c9ca922959ad47171b11aa705676a39b6855423"
+    }
+  ]
+}

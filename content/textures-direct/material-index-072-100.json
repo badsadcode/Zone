@@ -1,0 +1,708 @@
+{
+  "title": "Zone: Direct Materials",
+  "count": 29,
+  "base_color": "sRGB",
+  "size": [
+    512,
+    512
+  ],
+  "wrap": "repeat on both axes",
+  "materials": [
+    {
+      "id": 72,
+      "name": "galvanized-sheet",
+      "category": "Metal",
+      "file": "textures/metal/072-galvanized-sheet.png",
+      "suggested_roughness": 0.81,
+      "source_sheet": 15,
+      "source_quadrant": 4,
+      "source_crop": [
+        684,
+        684,
+        1196,
+        1196
+      ],
+      "source_dimensions": [
+        1254,
+        1254
+      ],
+      "tile_edge_ratio": [
+        0.624,
+        0.623
+      ],
+      "image_sha": "7d1e129d2650e2f68faae634a72477314947e53688e3581eba9cc5bc1793c848"
+    },
+    {
+      "id": 73,
+      "name": "painted-corrugated-siding",
+      "category": "Metal",
+      "file": "textures/metal/073-painted-corrugated-siding.png",
+      "suggested_roughness": 0.79,
+      "source_sheet": 16,
+      "source_quadrant": 1,
+      "source_crop": [
+        31,
+        73,
+        595,
+        597
+      ],
+      "source_dimensions": [
+        1254,
+        1254
+      ],
+      "tile_edge_ratio": [
+        0.683,
+        0.419
+      ],
+      "image_sha": "ca87acabcca17ebd6d6e22f33cc57afce048666a6bfe288a7474cffb2f29ad3e"
+    },
+    {
+      "id": 74,
+      "name": "workshop-diamond-plate",
+      "category": "Metal",
+      "file": "textures/metal/074-workshop-diamond-plate.png",
+      "suggested_roughness": 0.75,
+      "source_sheet": 16,
+      "source_quadrant": 2,
+      "source_crop": [
+        687,
+        28,
+        1225,
+        576
+      ],
+      "source_dimensions": [
+        1254,
+        1254
+      ],
+      "tile_edge_ratio": [
+        0.435,
+        0.723
+      ],
+      "image_sha": "8dbb80ce2d60d63d74b265e3ae919b855bff67a26197c13900d62a0597684226"
+    },
+    {
+      "id": 75,
+      "name": "black-wet-rail-sleeper",
+      "category": "Wood",
+      "file": "textures/wood/075-black-wet-rail-sleeper.png",
+      "suggested_roughness": 0.83,
+      "source_sheet": 16,
+      "source_quadrant": 3,
+      "source_crop": [
+        52,
+        643,
+        594,
+        1225
+      ],
+      "source_dimensions": [
+        1254,
+        1254
+      ],
+      "tile_edge_ratio": [
+        0.3,
+        1.183
+      ],
+      "image_sha": "384e912b7d77d0b72b099af420eeea505e89606e1f7ea1d4d65bfa70217077dd"
+    },
+    {
+      "id": 76,
+      "name": "aged-pine-floorboards",
+      "category": "Wood",
+      "file": "textures/wood/076-aged-pine-floorboards.png",
+      "suggested_roughness": 0.81,
+      "source_sheet": 16,
+      "source_quadrant": 4,
+      "source_crop": [
+        702,
+        654,
+        1216,
+        1180
+      ],
+      "source_dimensions": [
+        1254,
+        1254
+      ],
+      "tile_edge_ratio": [
+        0.187,
+        0.0
+      ],
+      "image_sha": "d9fce67b77c241244b6cccd5c499486f50b48e09044db10dcefe3ef87a8de042"
+    },
+    {
+      "id": 77,
+      "name": "reddish-oak-door-grain",
+      "category": "Wood",
+      "file": "textures/wood/077-reddish-oak-door-grain.png",
+      "suggested_roughness": 0.83,
+      "source_sheet": 17,
+      "source_quadrant": 1,
+      "source_crop": [
+        16,
+        52,
+        611,
+        604
+      ],
+      "source_dimensions": [
+        1254,
+        1254
+      ],
+      "tile_edge_ratio": [
+        0.207,
+        0.0
+      ],
+      "image_sha": "3541721ed5196ae077906484114222db67e3919bcbae60bedbc75d1b014c2ac2"
+    },
+    {
+      "id": 78,
+      "name": "green-flaking-shutter",
+      "category": "Wood",
+      "file": "textures/wood/078-green-flaking-shutter.png",
+      "suggested_roughness": 0.82,
+      "source_sheet": 17,
+      "source_quadrant": 2,
+      "source_crop": [
+        646,
+        19,
+        1229,
+        568
+      ],
+      "source_dimensions": [
+        1254,
+        1254
+      ],
+      "tile_edge_ratio": [
+        0.274,
+        0.0
+      ],
+      "image_sha": "e6a40dd7ea2a5ba474b2e5258997b6cceade2baf1886a31d145bf2cff6bd3a51"
+    },
+    {
+      "id": 79,
+      "name": "blue-painted-cottage-planks",
+      "category": "Wood",
+      "file": "textures/wood/079-blue-painted-cottage-planks.png",
+      "suggested_roughness": 0.83,
+      "source_sheet": 17,
+      "source_quadrant": 3,
+      "source_crop": [
+        53,
+        649,
+        582,
+        1202
+      ],
+      "source_dimensions": [
+        1254,
+        1254
+      ],
+      "tile_edge_ratio": [
+        0.244,
+        0.0
+      ],
+      "image_sha": "519ecbb5232ec819d23466305bbe35af6939415fa32b8cda12df69d259fb68d2"
+    },
+    {
+      "id": 80,
+      "name": "weathered-plywood",
+      "category": "Wood",
+      "file": "textures/wood/080-weathered-plywood.png",
+      "suggested_roughness": 0.89,
+      "source_sheet": 17,
+      "source_quadrant": 4,
+      "source_crop": [
+        688,
+        676,
+        1201,
+        1188
+      ],
+      "source_dimensions": [
+        1254,
+        1254
+      ],
+      "tile_edge_ratio": [
+        0.321,
+        1.109
+      ],
+      "image_sha": "f436818939b0e6fb03a720e89ee966c37d0acdaf5b3c5e709b997bfcc38770de"
+    },
+    {
+      "id": 81,
+      "name": "dark-barn-siding",
+      "category": "Wood",
+      "file": "textures/wood/081-dark-barn-siding.png",
+      "suggested_roughness": 0.81,
+      "source_sheet": 18,
+      "source_quadrant": 1,
+      "source_crop": [
+        19,
+        25,
+        594,
+        604
+      ],
+      "source_dimensions": [
+        1254,
+        1254
+      ],
+      "tile_edge_ratio": [
+        0.304,
+        0.0
+      ],
+      "image_sha": "24d07a543c2830232f09e5f10a16608cb56fc77a10d40e29fa489be342d9c321"
+    },
+    {
+      "id": 82,
+      "name": "faded-white-painted-wood",
+      "category": "Wood",
+      "file": "textures/wood/082-faded-white-painted-wood.png",
+      "suggested_roughness": 0.78,
+      "source_sheet": 18,
+      "source_quadrant": 2,
+      "source_crop": [
+        661,
+        64,
+        1228,
+        601
+      ],
+      "source_dimensions": [
+        1254,
+        1254
+      ],
+      "tile_edge_ratio": [
+        0.253,
+        0.0
+      ],
+      "image_sha": "f5b162d4d2d2ab31cd8eead60dd0576ac79bd9fd7e31c8b9ad50d16fc5d5b991"
+    },
+    {
+      "id": 83,
+      "name": "end-grain-log-section",
+      "category": "Wood",
+      "file": "textures/wood/083-end-grain-log-section.png",
+      "suggested_roughness": 0.84,
+      "source_sheet": 18,
+      "source_quadrant": 3,
+      "source_crop": [
+        57,
+        684,
+        569,
+        1196
+      ],
+      "source_dimensions": [
+        1254,
+        1254
+      ],
+      "tile_edge_ratio": [
+        0.551,
+        0.727
+      ],
+      "image_sha": "5b8d2b1306a5913e337f97f2a193787d5224f8f92fafbf94f8f08e6c8737acbe"
+    },
+    {
+      "id": 84,
+      "name": "clinic-white-ceramic",
+      "category": "Interior",
+      "file": "textures/interior/084-clinic-white-ceramic.png",
+      "suggested_roughness": 0.85,
+      "source_sheet": 18,
+      "source_quadrant": 4,
+      "source_crop": [
+        682,
+        679,
+        1195,
+        1197
+      ],
+      "source_dimensions": [
+        1254,
+        1254
+      ],
+      "tile_edge_ratio": [
+        0.423,
+        0.528
+      ],
+      "image_sha": "29f3e3014d8c05ece32ddb8094c7319bea04eacab18cf87225e1a425eded9ff1"
+    },
+    {
+      "id": 85,
+      "name": "bathroom-blue-square-tile",
+      "category": "Interior",
+      "file": "textures/interior/085-bathroom-blue-square-tile.png",
+      "suggested_roughness": 0.77,
+      "source_sheet": 19,
+      "source_quadrant": 1,
+      "source_crop": [
+        39,
+        41,
+        578,
+        582
+      ],
+      "source_dimensions": [
+        1254,
+        1254
+      ],
+      "tile_edge_ratio": [
+        0.393,
+        0.436
+      ],
+      "image_sha": "15ae2bb950000af006255b6f6b9f77c5daabd2af8652ef29ddb127a7bb52f8d3"
+    },
+    {
+      "id": 86,
+      "name": "cream-village-linoleum",
+      "category": "Interior",
+      "file": "textures/interior/086-cream-village-linoleum.png",
+      "suggested_roughness": 0.83,
+      "source_sheet": 19,
+      "source_quadrant": 2,
+      "source_crop": [
+        684,
+        57,
+        1196,
+        569
+      ],
+      "source_dimensions": [
+        1254,
+        1254
+      ],
+      "tile_edge_ratio": [
+        0.667,
+        0.678
+      ],
+      "image_sha": "b3c663d894cd8d519199785c676853d7d62b509914efa4b2578110a4579a1751"
+    },
+    {
+      "id": 87,
+      "name": "charcoal-speckled-lino",
+      "category": "Interior",
+      "file": "textures/interior/087-charcoal-speckled-lino.png",
+      "suggested_roughness": 0.8,
+      "source_sheet": 19,
+      "source_quadrant": 3,
+      "source_crop": [
+        57,
+        684,
+        569,
+        1196
+      ],
+      "source_dimensions": [
+        1254,
+        1254
+      ],
+      "tile_edge_ratio": [
+        0.664,
+        0.624
+      ],
+      "image_sha": "d9a6cae9de962f6271a36935aa8973451cb1913aafb375b96dcda65fab8d0082"
+    },
+    {
+      "id": 88,
+      "name": "old-rubber-mat",
+      "category": "Interior",
+      "file": "textures/interior/088-old-rubber-mat.png",
+      "suggested_roughness": 0.79,
+      "source_sheet": 19,
+      "source_quadrant": 4,
+      "source_crop": [
+        658,
+        661,
+        1209,
+        1233
+      ],
+      "source_dimensions": [
+        1254,
+        1254
+      ],
+      "tile_edge_ratio": [
+        0.361,
+        0.824
+      ],
+      "image_sha": "cae861d0808dec4bb35ab8754998dc3ac10af43c81f494d755c1c3bd8ebc8454"
+    },
+    {
+      "id": 89,
+      "name": "school-floor-ochre-checker",
+      "category": "Interior",
+      "file": "textures/interior/089-school-floor-ochre-checker.png",
+      "suggested_roughness": 0.81,
+      "source_sheet": 20,
+      "source_quadrant": 1,
+      "source_crop": [
+        31,
+        37,
+        550,
+        605
+      ],
+      "source_dimensions": [
+        1254,
+        1254
+      ],
+      "tile_edge_ratio": [
+        0.709,
+        0.842
+      ],
+      "image_sha": "a652061f8ca75e7a8e49f1703b50ebe046d3c1392201b03a49819ed513ccca6d"
+    },
+    {
+      "id": 90,
+      "name": "faded-vinyl-wallpaper",
+      "category": "Interior",
+      "file": "textures/interior/090-faded-vinyl-wallpaper.png",
+      "suggested_roughness": 0.84,
+      "source_sheet": 20,
+      "source_quadrant": 2,
+      "source_crop": [
+        661,
+        16,
+        1179,
+        574
+      ],
+      "source_dimensions": [
+        1254,
+        1254
+      ],
+      "tile_edge_ratio": [
+        0.698,
+        0.411
+      ],
+      "image_sha": "649d9ad084030733c6bfac91afd7375e65152cea84170ba095dd27ac9c9bc203"
+    },
+    {
+      "id": 91,
+      "name": "sackcloth-burlap",
+      "category": "Interior",
+      "file": "textures/interior/091-sackcloth-burlap.png",
+      "suggested_roughness": 0.84,
+      "source_sheet": 20,
+      "source_quadrant": 3,
+      "source_crop": [
+        31,
+        665,
+        583,
+        1211
+      ],
+      "source_dimensions": [
+        1254,
+        1254
+      ],
+      "tile_edge_ratio": [
+        0.346,
+        0.625
+      ],
+      "image_sha": "dd18e83f5441c6173632350a5d8fa8fdff15c52b6fc73788e73d37c20dfa6635"
+    },
+    {
+      "id": 92,
+      "name": "green-utility-canvas",
+      "category": "Interior",
+      "file": "textures/interior/092-green-utility-canvas.png",
+      "suggested_roughness": 0.79,
+      "source_sheet": 20,
+      "source_quadrant": 4,
+      "source_crop": [
+        659,
+        647,
+        1176,
+        1187
+      ],
+      "source_dimensions": [
+        1254,
+        1254
+      ],
+      "tile_edge_ratio": [
+        0.442,
+        0.837
+      ],
+      "image_sha": "ac1e2dbc9cc4df9d8e66d3d2f1cc8ce601ab9e1a4800a5d95f4314230185855a"
+    },
+    {
+      "id": 93,
+      "name": "broken-asphalt-hairlines",
+      "category": "Infrastructure",
+      "file": "textures/infrastructure/093-broken-asphalt-hairlines.png",
+      "suggested_roughness": 0.89,
+      "source_sheet": 21,
+      "source_quadrant": 1,
+      "source_crop": [
+        57,
+        57,
+        569,
+        569
+      ],
+      "source_dimensions": [
+        1254,
+        1254
+      ],
+      "tile_edge_ratio": [
+        0.577,
+        0.695
+      ],
+      "image_sha": "a91c1b961657bce173c7e4479bc0435a9ef43d040f4825c65bd470b5206d72a2"
+    },
+    {
+      "id": 94,
+      "name": "wet-road-shoulder",
+      "category": "Infrastructure",
+      "file": "textures/infrastructure/094-wet-road-shoulder.png",
+      "suggested_roughness": 0.82,
+      "source_sheet": 21,
+      "source_quadrant": 2,
+      "source_crop": [
+        684,
+        57,
+        1196,
+        569
+      ],
+      "source_dimensions": [
+        1254,
+        1254
+      ],
+      "tile_edge_ratio": [
+        0.576,
+        0.725
+      ],
+      "image_sha": "55455d95c6bc460cd43d4d993075dffec1e959045c6ac3a64827e728a89ba53e"
+    },
+    {
+      "id": 95,
+      "name": "yard-oil-stained-tarmac",
+      "category": "Infrastructure",
+      "file": "textures/infrastructure/095-yard-oil-stained-tarmac.png",
+      "suggested_roughness": 0.71,
+      "source_sheet": 21,
+      "source_quadrant": 3,
+      "source_crop": [
+        57,
+        684,
+        569,
+        1196
+      ],
+      "source_dimensions": [
+        1254,
+        1254
+      ],
+      "tile_edge_ratio": [
+        0.55,
+        0.743
+      ],
+      "image_sha": "129f12bd9946cbc9021e2a2185a08f4593523be1773b5bedad462b3ba60f4646"
+    },
+    {
+      "id": 96,
+      "name": "pedestrian-rectangular-pavers",
+      "category": "Infrastructure",
+      "file": "textures/infrastructure/096-pedestrian-rectangular-pavers.png",
+      "suggested_roughness": 0.85,
+      "source_sheet": 21,
+      "source_quadrant": 4,
+      "source_crop": [
+        687,
+        647,
+        1220,
+        1194
+      ],
+      "source_dimensions": [
+        1254,
+        1254
+      ],
+      "tile_edge_ratio": [
+        0.486,
+        0.642
+      ],
+      "image_sha": "8e4fff1c269f3ecb93d51e939e2bd25eb7cee9e1079cb0df9698e95d7f49a69b"
+    },
+    {
+      "id": 97,
+      "name": "roofing-felt",
+      "category": "Infrastructure",
+      "file": "textures/infrastructure/097-roofing-felt.png",
+      "suggested_roughness": 0.82,
+      "source_sheet": 22,
+      "source_quadrant": 1,
+      "source_crop": [
+        57,
+        57,
+        569,
+        569
+      ],
+      "source_dimensions": [
+        1254,
+        1254
+      ],
+      "tile_edge_ratio": [
+        0.464,
+        0.739
+      ],
+      "image_sha": "f9b1bdec2915aa7aaeac8b627733346a1ab3f8977370230f879005ba09ec3c36"
+    },
+    {
+      "id": 98,
+      "name": "aged-red-clay-roof-tiles",
+      "category": "Infrastructure",
+      "file": "textures/infrastructure/098-aged-red-clay-roof-tiles.png",
+      "suggested_roughness": 0.86,
+      "source_sheet": 22,
+      "source_quadrant": 2,
+      "source_crop": [
+        655,
+        25,
+        1235,
+        574
+      ],
+      "source_dimensions": [
+        1254,
+        1254
+      ],
+      "tile_edge_ratio": [
+        0.839,
+        0.482
+      ],
+      "image_sha": "040d871cd890bc3de3c62d7c12758b568eb6deb9b301af88677a40ca267b24c0"
+    },
+    {
+      "id": 99,
+      "name": "weathered-grey-fibre-cement",
+      "category": "Infrastructure",
+      "file": "textures/infrastructure/099-weathered-grey-fibre-cement.png",
+      "suggested_roughness": 0.77,
+      "source_sheet": 22,
+      "source_quadrant": 3,
+      "source_crop": [
+        16,
+        670,
+        604,
+        1235
+      ],
+      "source_dimensions": [
+        1254,
+        1254
+      ],
+      "tile_edge_ratio": [
+        0.569,
+        0.556
+      ],
+      "image_sha": "bdbdad9a11289d3427bfd3e9d89c4bb5f78ee12a84e91ba98ae0048da1562402"
+    },
+    {
+      "id": 100,
+      "name": "industrial-grate-painted",
+      "category": "Infrastructure",
+      "file": "textures/infrastructure/100-industrial-grate-painted.png",
+      "suggested_roughness": 0.86,
+      "source_sheet": 22,
+      "source_quadrant": 4,
+      "source_crop": [
+        664,
+        671,
+        1177,
+        1187
+      ],
+      "source_dimensions": [
+        1254,
+        1254
+      ],
+      "tile_edge_ratio": [
+        0.212,
+        0.612
+      ],
+      "image_sha": "1e6d21f1651e83a2a94f0195153075690a3986ca940bf3b2f6adac18ccb9d540"
+    }
+  ]
+}
